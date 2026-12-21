@@ -53,8 +53,11 @@ test("quiz asks for the next receiver and scores the answer", async ({ page }) =
   await page.goto("/?p=observer&step=2");
   await page.keyboard.press("q");
   await expect(page.getByText(/Which node receives/)).toBeVisible();
-  await page.locator(".react-flow__node").first().click();
-  await expect(page.getByText(/Correct!|It was/)).toBeVisible();
+  // The canvas may still be fitting its view; a click mid-pan can miss, so retry until scored.
+  await expect(async () => {
+    await page.locator(".react-flow__node").first().click();
+    await expect(page.getByText(/Correct!|It was/)).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(page.getByText("0/1").or(page.getByText("1/1"))).toBeVisible();
 });
 
@@ -111,4 +114,17 @@ test("scale-it-up walkthrough grows the naive setup into the final design", asyn
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
   for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: /Design complete/ })).toBeVisible();
+});
+
+test("infra track: Docker layers show a 2.5D stack with cached and rebuilt layers", async ({ page }) => {
+  await page.goto("/?p=observer");
+  await page.getByRole("tab", { name: /^Infra/ }).click();
+  await page.getByRole("button", { name: /^Docker Image Layers/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Docker Image Layers", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Dockerfile" })).toBeVisible();
+  for (let i = 1; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText("step 5/7");
+  const stack = page.locator(".react-flow__node-stack");
+  await expect(stack.getByText("rebuilt")).toHaveCount(1);
+  await expect(stack.getByText("cached")).toHaveCount(3);
 });

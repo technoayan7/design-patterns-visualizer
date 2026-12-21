@@ -42,17 +42,27 @@ function scaleHeap(nodes: SimNode[], edges: SimEdge[]): HeapEntry[] {
 function ghostOf(node: SimNode): SimNode {
   if (node.data.kind === "uml") return { ...node, data: { ...node.data, ghost: true, tone: "danger", activeMethod: undefined } };
   if (node.data.kind === "infra") return { ...node, data: { ...node.data, ghost: true, tone: "danger" } };
+  if (node.data.kind === "stack") return { ...node, data: { ...node.data, tone: "danger" } };
   return node;
 }
 
 /** Groups only keep members that are on stage; empty groups disappear. */
 function cleanGroups(nodes: SimNode[]): SimNode[] {
-  const ids = new Set(nodes.map((n) => n.id));
-  return nodes.flatMap((n) => {
-    if (n.data.kind !== "group") return [n];
-    const members = n.data.members.filter((m) => ids.has(m));
-    return members.length ? [{ ...n, data: { ...n.data, members } }] : [];
-  });
+  // Repeat until stable: dropping an empty inner group can empty its outer group.
+  let current = nodes;
+  for (;;) {
+    const ids = new Set(current.map((n) => n.id));
+    let changed = false;
+    const next = current.flatMap((n) => {
+      if (n.data.kind !== "group") return [n];
+      const members = n.data.members.filter((m) => ids.has(m));
+      if (members.length === n.data.members.length) return [n];
+      changed = true;
+      return members.length ? [{ ...n, data: { ...n.data, members } }] : [];
+    });
+    if (!changed) return next;
+    current = next;
+  }
 }
 
 /**
@@ -62,7 +72,7 @@ function cleanGroups(nodes: SimNode[]): SimNode[] {
 export function buildRefactor(def: PatternDefinition, config: PatternConfig = def.defaultConfig, problems: string[] = []): SimStep[] {
   const moves = def.refactor ?? [];
   if (moves.length === 0) return [];
-  const hld = CATEGORY_META[def.category].track === "hld";
+  const hld = CATEGORY_META[def.category].track !== "lld";
   const heapOf = (ns: SimNode[], es: SimEdge[], prev: number | null) => (hld ? scaleHeap(ns, es) : heapFor(ns, es, prev));
   const anti = union(def.anti.build(config));
   const target = union(def.build(config));

@@ -1,3 +1,17 @@
+import { apiGateway } from "./apiGateway";
+import { capTheorem } from "./capTheorem";
+import { cdn } from "./cdn";
+import { containerVsVm } from "./containerVsVm";
+import { dbReplication } from "./dbReplication";
+import { hpa } from "./hpa";
+import { idempotency } from "./idempotency";
+import { k8sBasics } from "./k8sBasics";
+import { microservices } from "./microservices";
+import { pubSub } from "./pubSub";
+import { rateLimiter } from "./rateLimiter";
+import { rollingUpdate } from "./rollingUpdate";
+import { selfHealing } from "./selfHealing";
+import { sharding } from "./sharding";
 import { abstractFactory } from "./abstractFactory";
 import { adapter } from "./adapter";
 import { cacheAside } from "./cacheAside";
@@ -9,6 +23,7 @@ import { command } from "./command";
 import { composite } from "./composite";
 import { cqrs } from "./cqrs";
 import { decorator } from "./decorator";
+import { dockerLayers } from "./dockerLayers";
 import { facade } from "./facade";
 import { factory } from "./factory";
 import { interpreter } from "./interpreter";
@@ -64,15 +79,44 @@ export const PATTERNS: PatternDefinition[] = [
   cqrs,
   // HLD
   loadBalancer,
+  apiGateway,
+  rateLimiter,
   cacheAside,
+  cdn,
+  dbReplication,
+  sharding,
+  capTheorem,
   kafkaGroups,
+  pubSub,
+  idempotency,
+  microservices,
+  // Infra
+  dockerLayers,
+  containerVsVm,
+  k8sBasics,
+  rollingUpdate,
+  hpa,
+  selfHealing,
 ];
 
 export const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map((p) => [p.id, p])) as Partial<
   Record<PatternId, PatternDefinition>
 >;
 
-export const CATEGORIES: Category[] = ["creational", "structural", "behavioral", "distributed", "scaling", "caching", "messaging"];
+export const CATEGORIES: Category[] = [
+  "creational",
+  "structural",
+  "behavioral",
+  "distributed",
+  "scaling",
+  "traffic",
+  "caching",
+  "databases",
+  "messaging",
+  "architecture",
+  "containers",
+  "orchestration",
+];
 
 export function isPatternId(value: string | null): value is PatternId {
   return value !== null && value in PATTERN_BY_ID;
