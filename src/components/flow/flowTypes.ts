@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { MarkerType, type Edge, type Node } from "@xyflow/react";
 import { ANTI_COLOR, toneColor } from "../../lib/theme";
-import type { EdgeVariant, PayloadNodeData, SimStep, UmlNodeData } from "../../patterns/types";
+import type { EdgeVariant, GroupNodeData, InfraNodeData, Packet, PayloadNodeData, SimStep, UmlNodeData } from "../../patterns/types";
 
 export type Emphasis = "active" | "idle" | "dim";
 export type Role = "caller" | "callee";
@@ -15,13 +15,19 @@ export type UmlFlowData = UmlNodeData & FlowExtras;
 export type PayloadFlowData = PayloadNodeData & FlowExtras;
 export type UmlFlowNode = Node<UmlFlowData, "uml">;
 export type PayloadFlowNode = Node<PayloadFlowData, "payload">;
-export type FlowNode = UmlFlowNode | PayloadFlowNode;
+export type InfraFlowData = InfraNodeData & FlowExtras;
+export type GroupFlowData = GroupNodeData & FlowExtras;
+export type InfraFlowNode = Node<InfraFlowData, "infra">;
+export type GroupFlowNode = Node<GroupFlowData, "group">;
+export type FlowNode = UmlFlowNode | PayloadFlowNode | InfraFlowNode | GroupFlowNode;
 
 export interface PacketData {
   key: string;
   label: string;
   color: string;
   reverse: boolean;
+  /** Seconds-free: multiples of the packet duration. */
+  delay: number;
 }
 
 export type PacketEdgeData = {
@@ -30,7 +36,8 @@ export type PacketEdgeData = {
   active: boolean;
   dim: boolean;
   label?: string;
-  packet?: PacketData;
+  /** Every packet riding this edge on this step (the main one plus any traffic). */
+  packets: PacketData[];
 };
 export type PacketFlowEdge = Edge<PacketEdgeData, "packet">;
 
@@ -49,24 +56,52 @@ export function toFlow(step: SimStep, stepKey: string, accent: string, idleEdge:
   const caller = packetEdge ? (step.packet!.reverse ? packetEdge.target : packetEdge.source) : undefined;
   const callee = packetEdge ? (step.packet!.reverse ? packetEdge.source : packetEdge.target) : undefined;
 
+  const emphasisOf = (id: string): Emphasis => (active.size === 0 ? "idle" : active.has(id) ? "active" : "dim");
+
   const nodes = step.nodes.map((n): FlowNode => {
-    const emphasis: Emphasis = active.size === 0 ? "idle" : active.has(n.id) ? "active" : "dim";
     const role: Role | undefined = n.id === caller ? "caller" : n.id === callee ? "callee" : undefined;
     const position = { x: n.x, y: n.y };
-    if (n.data.kind === "uml") {
-      return { id: n.id, type: "uml", position, data: { ...n.data, emphasis, role } };
+    const d = n.data;
+    if (d.kind === "group") {
+      // A group is lit when any member is; it never dims below its members.
+      const lit = active.size === 0 || active.has(n.id) || d.members.some((m) => active.has(m));
+      return {
+        id: n.id,
+        type: "group",
+        position,
+        width: d.width,
+        height: d.height,
+        zIndex: -1,
+        draggable: false,
+        selectable: false,
+        data: { ...d, emphasis: lit ? (active.size === 0 ? "idle" : "active") : "dim" },
+      };
     }
-    return { id: n.id, type: "payload", position, data: { ...n.data, emphasis, role } };
+    const emphasis = emphasisOf(n.id);
+    if (d.kind === "uml") return { id: n.id, type: "uml", position, data: { ...d, emphasis, role } };
+    if (d.kind === "infra") return { id: n.id, type: "infra", position, data: { ...d, emphasis, role } };
+    return { id: n.id, type: "payload", position, data: { ...d, emphasis, role } };
+  });
+  // Groups first so they paint underneath their members.
+  nodes.sort((a, b) => Number(b.type === "group") - Number(a.type === "group"));
+
+  const riding = new Map<string, Array<{ p: Packet; i: number }>>();
+  [step.packet, ...(step.traffic ?? [])].forEach((p, i) => {
+    if (!p) return;
+    const list = riding.get(p.edgeId) ?? [];
+    list.push({ p, i });
+    riding.set(p.edgeId, list);
   });
 
   const edges = step.edges.map((e): PacketFlowEdge => {
-    const carrying = step.packet?.edgeId === e.id;
+    const carried = riding.get(e.id) ?? [];
+    const carrying = carried.length > 0;
     const touchesActive = active.has(e.source) && active.has(e.target);
     const color =
       e.variant === "chaos"
         ? ANTI_COLOR
         : carrying
-          ? toneColor(step.packet!.tone, accent)
+          ? toneColor(carried[0].p.tone, accent)
           : touchesActive
             ? accent
             : idleEdge;
@@ -90,14 +125,13 @@ export function toFlow(step: SimStep, stepKey: string, accent: string, idleEdge:
         active: carrying,
         dim: active.size > 0 && !touchesActive && !carrying,
         label: e.label ?? (e.variant === "inherit" ? "extends" : undefined),
-        packet: carrying
-          ? {
-              key: `${stepKey}:${e.id}`,
-              label: step.packet!.label,
-              color: toneColor(step.packet!.tone, accent),
-              reverse: !!step.packet!.reverse,
-            }
-          : undefined,
+        packets: carried.map(({ p, i }) => ({
+          key: `${stepKey}:${e.id}:${i}`,
+          label: p.label,
+          color: toneColor(p.tone, accent),
+          reverse: !!p.reverse,
+          delay: p.delay ?? 0,
+        })),
       },
     };
   });

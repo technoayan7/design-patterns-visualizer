@@ -1,5 +1,6 @@
 import { abstractFactory } from "./abstractFactory";
 import { adapter } from "./adapter";
+import { cacheAside } from "./cacheAside";
 import { chain } from "./chain";
 import { circuitBreaker } from "./circuitBreaker";
 import { bridge } from "./bridge";
@@ -11,11 +12,13 @@ import { decorator } from "./decorator";
 import { facade } from "./facade";
 import { factory } from "./factory";
 import { interpreter } from "./interpreter";
+import { loadBalancer } from "./loadBalancer";
 import { iterator } from "./iterator";
+import { kafkaGroups } from "./kafkaGroups";
 import { mediator } from "./mediator";
 import { memento } from "./memento";
 import { flyweight } from "./flyweight";
-import { applyAutoLayout } from "./layout";
+import { applyAutoLayout, fitGroups } from "./layout";
 import { observer } from "./observer";
 import { outbox } from "./outbox";
 import { prototype } from "./prototype";
@@ -59,13 +62,17 @@ export const PATTERNS: PatternDefinition[] = [
   saga,
   outbox,
   cqrs,
+  // HLD
+  loadBalancer,
+  cacheAside,
+  kafkaGroups,
 ];
 
 export const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map((p) => [p.id, p])) as Partial<
   Record<PatternId, PatternDefinition>
 >;
 
-export const CATEGORIES: Category[] = ["creational", "structural", "behavioral", "distributed"];
+export const CATEGORIES: Category[] = ["creational", "structural", "behavioral", "distributed", "scaling", "caching", "messaging"];
 
 export function isPatternId(value: string | null): value is PatternId {
   return value !== null && value in PATTERN_BY_ID;
@@ -78,7 +85,7 @@ export function getPattern(id: PatternId): PatternDefinition {
 /** Runs the scene builder and, for `layout: "auto"` patterns, the dagre pass. */
 export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean): SimStep[] {
   const steps = anti ? pattern.anti.build(config) : pattern.build(config);
-  return pattern.layout === "auto" ? applyAutoLayout(steps) : steps;
+  return pattern.layout === "auto" ? applyAutoLayout(steps) : fitGroups(steps);
 }
 
 const snippetCache = new Map<PatternId, Promise<PatternSnippets>>();

@@ -1,6 +1,19 @@
 import type { IconName } from "../components/flow/icons";
 
-export type Category = "creational" | "structural" | "behavioral" | "distributed";
+/** Tracks are the top-level sections of the library; each category belongs to one. */
+export type Track = "lld" | "hld";
+export const TRACKS: readonly Track[] = ["lld", "hld"];
+
+export type Category =
+  // LLD: design patterns
+  | "creational"
+  | "structural"
+  | "behavioral"
+  | "distributed"
+  // HLD: system-design building blocks
+  | "scaling"
+  | "caching"
+  | "messaging";
 
 /** Every id the app knows about, in no particular order (the drawer order lives in index.ts). */
 export const ALL_PATTERN_IDS = [
@@ -36,10 +49,24 @@ export const ALL_PATTERN_IDS = [
   "saga",
   "outbox",
   "cqrs",
+  // HLD building blocks
+  "loadBalancer",
+  "cacheAside",
+  "kafkaGroups",
 ] as const;
 export type PatternId = (typeof ALL_PATTERN_IDS)[number];
-export type Lang = "java" | "cpp" | "go" | "python" | "rust";
-export const LANGS: readonly Lang[] = ["java", "cpp", "go", "python", "rust"];
+/** Languages whose listings are complete programs (compiled and run by `npm run snippets`). */
+export type ProgramLang = "java" | "cpp" | "go" | "python" | "rust";
+export const PROGRAM_LANGS: readonly ProgramLang[] = ["java", "cpp", "go", "python", "rust"];
+/** Real-world reference listings for system-design lessons: config files and CLI sessions. */
+export type RefLang = "nginx" | "redis" | "kafka";
+export const REF_LANGS: readonly RefLang[] = ["nginx", "redis", "kafka"];
+export type Lang = ProgramLang | RefLang;
+/** Every code tab, in display order. A lesson shows the ones its snippets provide. */
+export const LANGS: readonly Lang[] = [...PROGRAM_LANGS, ...REF_LANGS];
+export function isProgramLang(lang: Lang): lang is ProgramLang {
+  return (PROGRAM_LANGS as readonly string[]).includes(lang);
+}
 export type Tone = "accent" | "neutral" | "success" | "danger" | "warning";
 export type Side = "l" | "r" | "t" | "b";
 
@@ -85,7 +112,40 @@ export type PayloadNodeData = {
   hash: string;
 };
 
-export type SimNodeData = UmlNodeData | PayloadNodeData;
+/** Health of an infrastructure box. "down" greys it out with a cross. */
+export type InfraStatus = "up" | "busy" | "down";
+
+/** A piece of infrastructure (client, load balancer, server, Redis, Kafka partition, database…). */
+export type InfraNodeData = {
+  kind: "infra";
+  title: string;
+  /** Small caption above the title, e.g. "load balancer", "redis · cache". */
+  caption: string;
+  icon: IconName;
+  props: NodeProp[];
+  status?: InfraStatus;
+  /** 0–1: drawn as a load bar (CPU, memory, queue depth…). */
+  load?: number;
+  tone?: Tone;
+  ghost?: boolean;
+};
+
+/**
+ * A labelled box drawn behind its members (a Kafka topic around its partitions, a consumer
+ * group around its consumers). Groups cannot be edge endpoints; size is computed from members.
+ */
+export type GroupNodeData = {
+  kind: "group";
+  title: string;
+  members: string[];
+  icon?: IconName;
+  tone?: Tone;
+  /** Filled in by the layout pass. */
+  width?: number;
+  height?: number;
+};
+
+export type SimNodeData = UmlNodeData | PayloadNodeData | InfraNodeData | GroupNodeData;
 
 export interface SimNode {
   id: string;
@@ -112,6 +172,17 @@ export interface Packet {
   tone: Tone;
   /** Travel target → source (return values). */
   reverse?: boolean;
+  /** Start later, in packet-durations (traffic bursts stagger their packets). */
+  delay?: number;
+}
+
+/** A live number shown as a tile above the state panel (hit rate, latency, lag…). */
+export interface Metric {
+  label: string;
+  value: string;
+  tone?: Tone;
+  /** 0–1: optional fill bar under the value. */
+  bar?: number;
 }
 
 export type HeapKind = "ref" | "value" | "new" | "null" | "error";
@@ -132,6 +203,9 @@ export interface SimStep {
   edges: SimEdge[];
   active: string[];
   packet?: Packet;
+  /** Extra packets that fly at the same time as `packet` (a burst of requests). */
+  traffic?: Packet[];
+  metrics?: Metric[];
   heap: HeapEntry[];
 }
 
@@ -150,7 +224,8 @@ export type Control =
   | { type: "append"; key: string; label: string; icon: IconName; value: string; max: number }
   | { type: "reset"; key: string; label: string; icon: IconName; to: string[] };
 
-export type CodeSource = Record<Lang, string>;
+/** LLD patterns provide all five program languages; HLD lessons pick a few plus reference tabs. */
+export type CodeSource = Partial<Record<Lang, string>>;
 
 export interface PatternPreview {
   nodes: Array<[number, number]>;
@@ -180,6 +255,8 @@ export interface PatternDefinition {
   layout?: "manual" | "auto";
   /** When to reach for it, when not to, and how it relates to its neighbours. */
   guide?: PatternGuide;
+  /** How to talk about it in an interview. */
+  interview?: InterviewCard;
   /**
    * Refactoring walkthrough: an ordered list of moves that turn the anti-pattern
    * graph (union of `anti.build(defaultConfig)`) into the pattern graph
@@ -195,6 +272,17 @@ export interface PatternGuide {
   avoidWhen: string[];
   /** 2–4 related patterns, each with one line on how it differs or combines. */
   related: Array<{ id: PatternId; note: string }>;
+}
+
+export interface InterviewCard {
+  /** What to say in the first 60 seconds. 2–4 sentences. */
+  pitch: string;
+  /** The follow-ups interviewers usually ask, each with a short answer. */
+  followUps: Array<{ q: string; a: string }>;
+  /** The trade-offs worth naming out loud. */
+  tradeoffs: string[];
+  /** Back-of-envelope numbers worth remembering. */
+  numbers?: string[];
 }
 
 export interface RefactorMove {

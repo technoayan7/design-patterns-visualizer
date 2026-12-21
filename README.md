@@ -1,6 +1,11 @@
 # Interactive Design Patterns Visualizer
 
-An animated, step-through playground for 28 patterns (the 23 Gang-of-Four patterns plus 5 distributed-systems patterns), built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide.
+An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has two tracks:
+
+- **LLD (low-level design):** 28 patterns, the 23 Gang-of-Four patterns plus 5 distributed-systems patterns.
+- **HLD (system design):** building blocks shown as live infrastructure, with traffic, failures and metrics. Each one comes with an interview card.
+
+### LLD track
 
 | Category | Patterns |
 | --- | --- |
@@ -9,16 +14,26 @@ An animated, step-through playground for 28 patterns (the 23 Gang-of-Four patter
 | Behavioral | Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
 | Distributed | Circuit Breaker, Retry with Backoff, Saga, Transactional Outbox, CQRS |
 
+### HLD track
+
+| Category | Lessons |
+| --- | --- |
+| Scaling | Load Balancer (round robin vs least connections, health checks, crash a server) |
+| Caching | Cache-Aside with Redis (hit / miss, TTL, invalidation, Redis down) |
+| Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers) |
+
 Each pattern tells an everyday story — coffee add-ons for Decorator, a travel plug for Adapter, a vending machine for State, a YouTube channel for Observer, redialling a busy friend for Retry — with trigger chips that change the run. Every listing is a short (≈20–35 line), complete program with a tiny `main` that compiles and runs with only the standard library.
 
 ## Features
 
-- **Compare Without Pattern** (`A`): the tightly coupled anti-pattern version of every simulation.
-- **Refactor walkthrough** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the coupling score dropping as you go.
+- **Compare Without Pattern / Without It** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
+- **Refactor walkthrough** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the coupling score dropping as you go. On the HLD track the same mode is **Scale it up**: the naive setup grows one piece at a time, each added for a reason.
+- **Interview tab** (HLD): a 60-second answer, the follow-up questions interviewers usually ask (with short answers), trade-offs to name and numbers worth remembering.
+- **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and trigger chips that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Split compare** (`S`): pattern and anti-pattern side by side, each with a coupling score (max fan-out + hard-wired dependencies). Click a half to focus it.
 - **Quiz mode** (`Q`): before each call, click the node you think receives it. Score is tracked per run.
-- **Code in Java, C++, Go, Python and Rust**, loaded lazily per pattern. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD lessons ship runnable Java, Go and Python plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share State URL**: pattern, step, mode, speed, language and trigger config in the address bar.
 - Light and dark themes (`T`, follows the OS by default), honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
@@ -33,7 +48,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every pattern × every trigger variant × both modes is checked for missing code tags in all 5 languages, dangling edges, unknown nodes |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; HLD lessons must have an interview card |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
@@ -44,7 +59,7 @@ The project deploys to Vercel with zero configuration (Vite preset).
 
 ## Keyboard
 
-`↑` / `↓` switch pattern · `Space` play/pause · `←` / `→` step · `R` reset · `A` anti-pattern · `F` refactor walkthrough · `S` split compare · `Q` quiz · `T` light/dark
+`↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` anti-pattern · `F` refactor walkthrough · `S` split compare · `Q` quiz · `T` light/dark
 
 ## Layout
 
@@ -52,7 +67,7 @@ The project deploys to Vercel with zero configuration (Vite preset).
 src/
   patterns/            one file per pattern, Scene builder, types, dagre auto-layout, validator, coupling metrics
   patterns/snippets/   code listings per pattern (lazy-loaded chunks)
-  components/flow/     React Flow stage, UML node, payload node, packet edge, dock, chips
+  components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
   components/layout/   top bar, pattern drawer, mini previews
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
@@ -65,6 +80,12 @@ Each pattern exports a `PatternDefinition`. Its `build(config)` drives a `Scene`
 
 Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows.
 
-`guide` holds the use / avoid bullets and related patterns. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
+System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 
-Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so all five listings stay in sync with the animation. The markers are stripped before rendering.
+`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers (required on the HLD track). `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
+
+Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`) whose tags are optional.
+
+## License
+
+[MIT](LICENSE)

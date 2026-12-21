@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Circle, Columns2, GraduationCap, Hammer, Link2, Menu, Moon, Square, Sun, Volume2, VolumeX, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 import type { RecorderState } from "../../hooks/useRecorder";
-import { ANTI_COLOR, CATEGORY_META, SPRING, withAlpha } from "../../lib/theme";
+import { ANTI_COLOR, CATEGORY_META, TRACK_META, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternDefinition } from "../../patterns/types";
 import type { ThemeMode } from "../../lib/themeMode";
 
@@ -65,6 +65,7 @@ export function TopBar(props: Props) {
   const { pattern, anti, onAntiChange, audio, onAudioChange, onShare, theme, onThemeChange } = props;
   const { split, onSplitChange, quiz, onQuizChange, recorder, onRecord, compact, onMenu, refactor, onRefactorChange, canRefactor } = props;
   const meta = CATEGORY_META[pattern.category];
+  const trackMeta = TRACK_META[meta.track];
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
@@ -80,7 +81,7 @@ export function TopBar(props: Props) {
         <button
           type="button"
           onClick={onMenu}
-          aria-label="Open pattern library"
+          aria-label="Open library"
           className="grid size-9 shrink-0 place-items-center rounded-xl border border-zinc-800 text-zinc-300"
         >
           <Menu size={16} />
@@ -90,7 +91,7 @@ export function TopBar(props: Props) {
         <div className="grid size-8 place-items-center rounded-lg border border-zinc-800 bg-gradient-to-br from-zinc-800 to-zinc-950">
           <Workflow size={16} className="text-zinc-200" />
         </div>
-        <span className="hidden text-[12px] font-medium text-zinc-500 lg:inline">Design Patterns</span>
+        <span className="hidden text-[12px] font-medium text-zinc-500 lg:inline">{trackMeta.label}</span>
         <span className="hidden text-zinc-700 lg:inline">/</span>
       </div>
 
@@ -129,12 +130,12 @@ export function TopBar(props: Props) {
             borderColor: anti ? withAlpha(ANTI_COLOR, 0.55) : "var(--color-zinc-800)",
             background: anti ? withAlpha(ANTI_COLOR, 0.1) : "transparent",
           }}
-          title="Compare Without Pattern (A)"
-          aria-label="Compare without pattern"
+          title={`${trackMeta.compare} (A)`}
+          aria-label={trackMeta.compare.charAt(0) + trackMeta.compare.slice(1).toLowerCase()}
         >
           <span className="hidden flex-col items-start leading-tight md:flex">
-            <span className="text-[11.5px] font-medium text-zinc-200">Compare Without Pattern</span>
-            <span className="text-[9.5px] text-zinc-500">anti-pattern spaghetti</span>
+            <span className="text-[11.5px] font-medium text-zinc-200">{trackMeta.compare}</span>
+            <span className="text-[9.5px] text-zinc-500">{trackMeta.compareHint}</span>
           </span>
           <span className="relative h-5 w-9 rounded-full transition-colors" style={{ background: anti ? ANTI_COLOR : "var(--color-zinc-700)" }}>
             <motion.span
@@ -146,7 +147,7 @@ export function TopBar(props: Props) {
         </button>
 
         {canRefactor && (
-          <IconToggle on={refactor} onClick={() => onRefactorChange(!refactor)} label="Refactor walkthrough: anti-pattern → pattern (F)" color={meta.color}>
+          <IconToggle on={refactor} onClick={() => onRefactorChange(!refactor)} label={meta.track === "lld" ? "Refactor walkthrough: anti-pattern → pattern (F)" : "Scale it up: naive setup → final design (F)"} color={meta.color}>
             <Hammer size={16} />
           </IconToggle>
         )}

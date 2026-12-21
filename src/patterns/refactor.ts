@@ -1,3 +1,4 @@
+import { CATEGORY_META } from "../lib/theme";
 import { applyAutoLayout } from "./layout";
 import { couplingStats } from "./metrics";
 import type { HeapEntry, PatternConfig, PatternDefinition, SimEdge, SimNode, SimStep } from "./types";
@@ -29,9 +30,29 @@ function heapFor(nodes: SimNode[], edges: SimEdge[], prevScore: number | null): 
   ];
 }
 
+/** System design counts boxes and links rather than coupling. */
+function scaleHeap(nodes: SimNode[], edges: SimEdge[]): HeapEntry[] {
+  const boxes = nodes.filter((n) => n.data.kind !== "group");
+  return [
+    { name: "boxes on stage", value: String(boxes.length), kind: "value" },
+    { name: "connections", value: String(edges.length), kind: "value" },
+  ];
+}
+
 function ghostOf(node: SimNode): SimNode {
-  if (node.data.kind !== "uml") return node;
-  return { ...node, data: { ...node.data, ghost: true, tone: "danger", activeMethod: undefined } };
+  if (node.data.kind === "uml") return { ...node, data: { ...node.data, ghost: true, tone: "danger", activeMethod: undefined } };
+  if (node.data.kind === "infra") return { ...node, data: { ...node.data, ghost: true, tone: "danger" } };
+  return node;
+}
+
+/** Groups only keep members that are on stage; empty groups disappear. */
+function cleanGroups(nodes: SimNode[]): SimNode[] {
+  const ids = new Set(nodes.map((n) => n.id));
+  return nodes.flatMap((n) => {
+    if (n.data.kind !== "group") return [n];
+    const members = n.data.members.filter((m) => ids.has(m));
+    return members.length ? [{ ...n, data: { ...n.data, members } }] : [];
+  });
 }
 
 /**
@@ -41,6 +62,8 @@ function ghostOf(node: SimNode): SimNode {
 export function buildRefactor(def: PatternDefinition, config: PatternConfig = def.defaultConfig, problems: string[] = []): SimStep[] {
   const moves = def.refactor ?? [];
   if (moves.length === 0) return [];
+  const hld = CATEGORY_META[def.category].track === "hld";
+  const heapOf = (ns: SimNode[], es: SimEdge[], prev: number | null) => (hld ? scaleHeap(ns, es) : heapFor(ns, es, prev));
   const anti = union(def.anti.build(config));
   const target = union(def.build(config));
   const nodes = new Map(anti.nodes);
@@ -57,13 +80,17 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
   const startStats = couplingStats([start as SimStep]);
   steps.push({
     title: `Start: ${def.anti.title}`,
-    narrative: `This is the anti-pattern after a full run: **${startStats.hardWired} hard-wired** dependencies, and **${startStats.hub}** reaches into ${startStats.maxFanOut} classes. Each move below cuts one coupling while the program keeps working.`,
-    insight: "Refactor in small, behaviour-preserving moves: after every step the code still compiles and the tests still pass.",
+    narrative: hld
+      ? "This is the naive setup. Each move below adds one piece and names the problem it fixes."
+      : `This is the anti-pattern after a full run: **${startStats.hardWired} hard-wired** dependencies, and **${startStats.hub}** reaches into ${startStats.maxFanOut} classes. Each move below cuts one coupling while the program keeps working.`,
+    insight: hld
+      ? "Grow a design one bottleneck at a time. That is exactly how interviewers expect you to scale a system."
+      : "Refactor in small, behaviour-preserving moves: after every step the code still compiles and the tests still pass.",
     codeTag: moves[0].code,
     nodes: start.nodes,
     edges: start.edges,
     active: [...new Set(start.edges.filter((e) => e.variant === "chaos").map((e) => e.source))],
-    heap: heapFor(start.nodes, start.edges, null),
+    heap: heapOf(start.nodes, start.edges, null),
   });
   let prevScore = startStats.score;
 
@@ -134,9 +161,9 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
       packet: packetEdge
         ? wired[0]
           ? { edgeId: packetEdge.id, label: wired[0].label ?? "new seam", tone: "success" }
-          : { edgeId: packetEdge.id, label: "✂ cut", tone: "danger" }
+          : { edgeId: packetEdge.id, label: hld ? "✂ removed" : "✂ cut", tone: "danger" }
         : undefined,
-      heap: heapFor(now.nodes, now.edges, prevScore),
+      heap: heapOf(now.nodes, now.edges, prevScore),
     });
     prevScore = stats.score;
   });
@@ -144,16 +171,18 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
   const final = { nodes: [...target.nodes.values()], edges: [...target.edges.values()] };
   const finalStats = couplingStats([final as SimStep]);
   steps.push({
-    title: `Refactor complete: ${def.name}`,
-    narrative: `Coupling score **${startStats.score} → ${finalStats.score}**, hard-wired dependencies **${startStats.hardWired} → ${finalStats.hardWired}**. Press **A** to replay the old design, or leave refactor mode to run the new one.`,
+    title: hld ? `Design complete: ${def.name}` : `Refactor complete: ${def.name}`,
+    narrative: hld
+      ? `From the naive setup to **${final.nodes.filter((n) => n.data.kind !== "group").length} boxes**, each one added for a reason you can say out loud. Press **A** to replay the naive version, or leave this mode to run the final design.`
+      : `Coupling score **${startStats.score} → ${finalStats.score}**, hard-wired dependencies **${startStats.hardWired} → ${finalStats.hardWired}**. Press **A** to replay the old design, or leave refactor mode to run the new one.`,
     insight: def.guide?.useWhen[0] ?? def.intent,
     codeTag: moves[moves.length - 1].code,
     nodes: final.nodes,
     edges: final.edges,
     // Light the whole finished design rather than dimming everything.
     active: final.nodes.map((n) => n.id),
-    heap: heapFor(final.nodes, final.edges, prevScore),
+    heap: heapOf(final.nodes, final.edges, prevScore),
   });
 
-  return applyAutoLayout(steps);
+  return applyAutoLayout(steps.map((step) => ({ ...step, nodes: cleanGroups(step.nodes) })));
 }

@@ -3,6 +3,9 @@ import { PATTERNS, buildSteps, loadSnippets } from "./index";
 import { parseCode } from "./code";
 import { tokenize } from "../components/inspector/highlight";
 import { validatePattern } from "./validate";
+import { Scene } from "./scene";
+import { applyAutoLayout, estimateSize } from "./layout";
+import { loadBalancer } from "./loadBalancer";
 
 describe("parseCode", () => {
   it("strips «tag» markers and records zero-based line numbers", () => {
@@ -20,7 +23,7 @@ describe("tokenize", () => {
 });
 
 describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
-  it("is consistent across steps, edges and all five languages", async () => {
+  it("is consistent across steps, edges and every language it ships", async () => {
     const snippets = await loadSnippets(pattern);
     expect(validatePattern(pattern, snippets)).toEqual([]);
   });
@@ -31,5 +34,69 @@ describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
       expect(steps.length).toBeGreaterThan(1);
       for (const s of steps) for (const n of s.nodes) expect(Number.isFinite(n.x + n.y)).toBe(true);
     }
+  });
+});
+
+describe("system-design engine", () => {
+  const scene = () => {
+    const s = new Scene();
+    s.infra("prod", 0, 0, { caption: "producer", title: "Shop", icon: "cart" });
+    for (const p of ["p0", "p1", "p2"]) {
+      s.infra(p, 0, 0, { caption: "partition", title: p, icon: "partition" });
+      s.edge(`prod-${p}`, "prod", p);
+    }
+    s.group("topic", { title: "orders", members: ["p0", "p1", "p2"] });
+    return s;
+  };
+
+  it("freezes traffic bursts and metrics into the step", () => {
+    const s = scene();
+    s.metric("lag", 3, { tone: "warning", bar: 0.3 });
+    s.step({
+      title: "burst",
+      narrative: "n",
+      insight: "i",
+      code: "x",
+      packet: { edge: "prod-p0", label: "m1" },
+      traffic: [{ edge: "prod-p1", label: "m2", delay: 0.5 }],
+    });
+    const [step] = s.steps;
+    expect(step.traffic).toEqual([{ edgeId: "prod-p1", label: "m2", tone: "accent", reverse: undefined, delay: 0.5 }]);
+    expect(step.metrics).toEqual([{ label: "lag", value: "3", tone: "warning", bar: 0.3 }]);
+  });
+
+  it("rejects traffic on an edge that doesn't exist", () => {
+    const s = scene();
+    expect(() => s.step({ title: "t", narrative: "n", insight: "i", code: "x", traffic: [{ edge: "nope", label: "?" }] })).toThrow(/unknown edge/);
+  });
+
+  it("drops removed nodes from their group", () => {
+    const s = scene();
+    s.remove("p1").step({ title: "t", narrative: "n", insight: "i", code: "x" });
+    const group = s.steps[0].nodes.find((n) => n.id === "topic");
+    expect(group?.data.kind === "group" && group.data.members).toEqual(["p0", "p2"]);
+  });
+
+  it("sizes a group box around all of its members", () => {
+    const s = scene();
+    s.step({ title: "t", narrative: "n", insight: "i", code: "x" });
+    const [step] = applyAutoLayout(s.steps);
+    const group = step.nodes.find((n) => n.id === "topic")!;
+    if (group.data.kind !== "group") throw new Error("not a group");
+    for (const id of ["p0", "p1", "p2"]) {
+      const m = step.nodes.find((n) => n.id === id)!;
+      const { w, h } = estimateSize(m);
+      expect(m.x).toBeGreaterThanOrEqual(group.x);
+      expect(m.y).toBeGreaterThanOrEqual(group.y);
+      expect(m.x + w).toBeLessThanOrEqual(group.x + group.data.width!);
+      expect(m.y + h).toBeLessThanOrEqual(group.y + group.data.height!);
+    }
+  });
+
+  it("stacks interchangeable siblings in creation order", () => {
+    const [step] = buildSteps(loadBalancer, loadBalancer.defaultConfig, false);
+    const y = (id: string) => step.nodes.find((n) => n.id === id)!.y;
+    expect(y("s1")).toBeLessThan(y("s2"));
+    expect(y("s2")).toBeLessThan(y("s3"));
   });
 });

@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
-import { CATEGORY_META, SPRING, withAlpha } from "../../lib/theme";
-import { CATEGORIES, PATTERNS } from "../../patterns";
-import type { PatternId } from "../../patterns/types";
+import { CATEGORY_META, SPRING, TRACK_META, withAlpha } from "../../lib/theme";
+import { CATEGORIES, PATTERNS, getPattern } from "../../patterns";
+import { TRACKS, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "./MiniPreview";
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 }
 
 const SHORTCUTS: Array<[string, string]> = [
-  ["↑ ↓", "switch pattern"],
+  ["↑ ↓", "switch lesson"],
   ["Space", "play / pause"],
   ["← →", "step"],
   ["R", "reset"],
@@ -58,13 +59,20 @@ export function PatternDrawer({ open, onToggle, current, onSelect, overlay }: Pr
   return <DrawerBody open={open} onToggle={onToggle} current={current} onSelect={onSelect} />;
 }
 
+const countIn = (track: Track) => PATTERNS.filter((p) => CATEGORY_META[p.category].track === track).length;
+
 function DrawerBody({ open, onToggle, current, onSelect }: Props) {
+  const currentTrack = CATEGORY_META[getPattern(current).category].track;
+  // Which track the list shows. Follows the current lesson when it changes track (↑/↓, links).
+  const [picked, setPicked] = useState<{ track: Track; for: PatternId }>({ track: currentTrack, for: current });
+  const track = picked.for === current ? picked.track : currentTrack;
+  const pick = (t: Track) => setPicked({ track: t, for: current });
   return (
     <motion.aside
       animate={{ width: open ? 288 : 64 }}
       initial={false}
       transition={SPRING}
-      aria-label="Pattern library"
+      aria-label="Lesson library"
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md"
     >
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
@@ -76,7 +84,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
               exit={{ opacity: 0 }}
               className="pl-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500"
             >
-              Pattern library
+              Library
             </motion.span>
           )}
         </AnimatePresence>
@@ -90,8 +98,31 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
         </button>
       </div>
 
-      <nav className="scroll-thin flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 pb-4">
-        {CATEGORIES.map((cat) => {
+      {open && (
+        <LayoutGroup id="track-tabs">
+          <div className="mx-3 mb-3 flex rounded-xl bg-zinc-900/80 p-1" role="tablist" aria-label="Track">
+            {TRACKS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={track === t}
+                onClick={() => pick(t)}
+                title={TRACK_META[t].label}
+                className="relative z-0 flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold"
+                style={{ color: track === t ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
+              >
+                {track === t && <motion.span layoutId="trackTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-lg bg-zinc-800" />}
+                {TRACK_META[t].short}
+                <span className="font-mono text-[10px] font-normal text-zinc-500">{countIn(t)}</span>
+              </button>
+            ))}
+          </div>
+        </LayoutGroup>
+      )}
+
+      <nav className="scroll-thin flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 pb-4" aria-label={TRACK_META[track].label}>
+        {CATEGORIES.filter((cat) => CATEGORY_META[cat].track === track).map((cat) => {
           const meta = CATEGORY_META[cat];
           const items = PATTERNS.filter((p) => p.category === cat);
           return (
