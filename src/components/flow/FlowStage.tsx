@@ -20,13 +20,15 @@ import { ANTI_COLOR, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternConfig, PatternDefinition, SimStep } from "../../patterns/types";
 import { PALETTE, type ThemeMode } from "../../lib/themeMode";
 import { PacketEdge } from "./PacketEdge";
+import { GroupNode } from "./GroupNode";
+import { InfraNode } from "./InfraNode";
 import { PayloadNode } from "./PayloadNode";
 import { PlaybackDock } from "./PlaybackDock";
 import { TriggerChips } from "./TriggerChips";
 import { UmlNode } from "./UmlNode";
 import { StageContext, toFlow, type FlowNode } from "./flowTypes";
 
-const nodeTypes: NodeTypes = { uml: UmlNode, payload: PayloadNode };
+const nodeTypes: NodeTypes = { uml: UmlNode, payload: PayloadNode, infra: InfraNode, group: GroupNode };
 const edgeTypes: EdgeTypes = { packet: PacketEdge };
 const FIT = { padding: { top: "84px", bottom: "128px", left: "56px", right: "56px" }, maxZoom: 1.05 } as const;
 

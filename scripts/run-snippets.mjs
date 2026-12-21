@@ -83,6 +83,8 @@ try {
     const snippets = (await def.snippets()).default;
     for (const [kind, set] of [["code", snippets.code], ["anti", snippets.anti]]) {
       for (const lang of LANGS) {
+        // System-design lessons only ship some languages (plus config/CLI tabs, which aren't run).
+        if (set[lang] === undefined) continue;
         if (!TOOLS[lang]) {
           skipped.add(lang);
           continue;

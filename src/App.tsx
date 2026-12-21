@@ -12,7 +12,7 @@ import { usePlayback, type Playback } from "./hooks/usePlayback";
 import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
-import { ANTI_COLOR, CATEGORY_META, SPRING, withAlpha } from "./lib/theme";
+import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, withAlpha } from "./lib/theme";
 import { useThemeMode } from "./lib/themeMode";
 import { PATTERNS, buildSteps, getPattern } from "./patterns";
 import { couplingStats, packetReceiver, type CouplingStats } from "./patterns/metrics";
@@ -102,6 +102,7 @@ export default function App() {
   const step = steps[playback.index];
   const accent = anti && !refactorOn ? ANTI_COLOR : CATEGORY_META[pattern.category].color;
   const patternAccent = CATEGORY_META[pattern.category].color;
+  const track = CATEGORY_META[pattern.category].track;
 
   const { reset: resetMain, pause: pauseMain } = mainPlayback;
   const { reset: resetAnti, pause: pauseAnti } = antiPlayback;
@@ -332,9 +333,14 @@ export default function App() {
         onNodeClick={quiz && isFocused && expected ? answer : undefined}
         overlay={isFocused ? quizOverlay : undefined}
         caption={
-          splitView ? (
+          !splitView ? undefined : track === "lld" ? (
             <CouplingBadge stats={isAnti ? antiStats : mainStats} accent={isAnti ? ANTI_COLOR : patternAccent} label={isAnti ? "Without pattern" : "With pattern"} />
-          ) : undefined
+          ) : (
+            // Coupling scores describe class graphs; for system design just name the two setups.
+            <div className="glass pointer-events-auto rounded-xl px-3 py-1.5 text-[11.5px] font-semibold text-zinc-100">
+              {isAnti ? `Without it · ${pattern.anti.title}` : `With ${pattern.name}`}
+            </div>
+          )
         }
       />
     );
@@ -365,7 +371,7 @@ export default function App() {
       />
       {/* Screen readers hear each step as it happens. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {`Step ${playback.index + 1} of ${steps.length}${anti ? ", anti-pattern" : ""}: ${step.title}. ${step.narrative.replace(/[`*]/g, "")}`}
+        {`Step ${playback.index + 1} of ${steps.length}${anti ? `, ${TRACK_META[track].compareHint}` : ""}: ${step.title}. ${step.narrative.replace(/[`*]/g, "")}`}
       </div>
       <main className={`flex min-h-0 flex-1 ${compact ? "flex-col" : ""}`}>
         <PatternDrawer
@@ -407,7 +413,7 @@ export default function App() {
                 caption={
                   <div className="glass pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 text-[11.5px] font-medium text-zinc-200">
                     <Hammer size={13} color={patternAccent} />
-                    Refactoring · {pattern.anti.title} → {pattern.name}
+                    {track === "lld" ? "Refactoring" : "Scaling up"} · {pattern.anti.title} → {pattern.name}
                   </div>
                 }
               />
@@ -426,8 +432,10 @@ export default function App() {
           accent={accent}
           fileName={anti && !refactorOn ? `${pattern.id}.spaghetti` : pattern.id}
           anti={anti && !refactorOn}
-          insightLabel={refactorOn ? "Refactoring note" : undefined}
+          insightLabel={refactorOn ? (track === "lld" ? "Refactoring note" : "Why this piece") : undefined}
           guide={pattern.guide}
+          interview={pattern.interview}
+          track={track}
           onSelectPattern={selectPattern}
           onSeekTag={seekTag}
           compact={compact}

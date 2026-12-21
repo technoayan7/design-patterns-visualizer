@@ -80,10 +80,35 @@ test("guide tab lists use/avoid and links to related patterns", async ({ page })
 test("small screens get a menu sheet and a tabbed inspector", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1000 });
   await page.goto("/?p=strategy");
-  await expect(page.getByRole("complementary", { name: "Pattern library" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Open pattern library" }).click();
+  await expect(page.getByRole("complementary", { name: "Lesson library" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Open library" }).click();
   await page.getByRole("button", { name: "Observer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Observer", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "code" }).click();
   await expect(page.getByRole("tab", { name: "Rust" })).toBeVisible();
+});
+
+test("system-design track: switch tracks, lesson-specific code tabs and the interview card", async ({ page }) => {
+  await page.goto("/?p=observer&lang=rust");
+  await page.getByRole("tab", { name: /^HLD/ }).click();
+  await page.getByRole("button", { name: /^Load Balancer/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
+  // Rust isn't shipped for this lesson: its tabs replace the LLD set and the first one is shown.
+  await expect(page.getByRole("tab", { name: "nginx.conf" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Rust" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Java" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Live metrics")).toBeVisible();
+  await page.getByRole("tab", { name: "Interview" }).click();
+  await expect(page.getByText("Say this first (60 seconds)")).toBeVisible();
+  await page.getByText("Isn't the load balancer itself a single point of failure?").click();
+  await expect(page.getByText(/floating IP/)).toBeVisible();
+});
+
+test("scale-it-up walkthrough grows the naive setup into the final design", async ({ page }) => {
+  await page.goto("/?p=loadBalancer");
+  await page.keyboard.press("f");
+  await expect(page.getByText(/Scaling up ·/)).toBeVisible();
+  const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
+  for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: /Design complete/ })).toBeVisible();
 });

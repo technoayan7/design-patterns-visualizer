@@ -40,7 +40,23 @@ const RUST_KEYWORDS = [
   "u32", "u64", "usize", "i32", "i64", "f64", "str",
 ];
 
+const NGINX_KEYWORDS = [
+  "http", "upstream", "server", "location", "listen", "proxy_pass", "proxy_next_upstream",
+  "proxy_connect_timeout", "least_conn", "ip_hash", "max_fails", "fail_timeout", "backup", "weight",
+];
+
+const REDIS_KEYWORDS = [
+  "GET", "SET", "DEL", "EX", "PX", "NX", "EXPIRE", "TTL", "INCR", "HGET", "HSET", "MGET", "INFO",
+  "CONFIG", "maxmemory", "policy", "nil", "OK",
+];
+
+/** The tokenizer splits on "-", so CLI names and flags are matched word by word. */
+const KAFKA_KEYWORDS = ["kafka", "topics", "console", "producer", "consumer", "groups", "create", "describe", "topic", "group", "partitions"];
+
 const KEYWORDS: Record<Lang, Set<string>> = {
+  nginx: new Set(NGINX_KEYWORDS),
+  redis: new Set(REDIS_KEYWORDS),
+  kafka: new Set(KAFKA_KEYWORDS),
   python: new Set(PYTHON_KEYWORDS),
   rust: new Set(RUST_KEYWORDS),
   java: new Set(JAVA_KEYWORDS),
@@ -60,7 +76,7 @@ const TOKEN_RE: Record<"slash" | "hash", RegExp> = {
 export function tokenize(line: string, lang: Lang): Token[] {
   const tokens: Token[] = [];
   const keywords = KEYWORDS[lang];
-  const re = TOKEN_RE[lang === "python" ? "hash" : "slash"];
+  const re = TOKEN_RE[lang === "java" || lang === "cpp" || lang === "go" || lang === "rust" ? "slash" : "hash"];
   let match: RegExpExecArray | null;
   re.lastIndex = 0;
   while ((match = re.exec(line))) {

@@ -1,10 +1,37 @@
-import type { Category, Tone } from "../patterns/types";
+import type { Category, Tone, Track } from "../patterns/types";
 
-export const CATEGORY_META: Record<Category, { label: string; color: string }> = {
-  creational: { label: "Creational", color: "#10b981" },
-  structural: { label: "Structural", color: "#8b5cf6" },
-  behavioral: { label: "Behavioral", color: "#0ea5e9" },
-  distributed: { label: "Distributed", color: "#f97316" },
+export const CATEGORY_META: Record<Category, { label: string; color: string; track: Track }> = {
+  creational: { label: "Creational", color: "#10b981", track: "lld" },
+  structural: { label: "Structural", color: "#8b5cf6", track: "lld" },
+  behavioral: { label: "Behavioral", color: "#0ea5e9", track: "lld" },
+  distributed: { label: "Distributed", color: "#f97316", track: "lld" },
+  scaling: { label: "Scaling", color: "#14b8a6", track: "hld" },
+  caching: { label: "Caching", color: "#eab308", track: "hld" },
+  messaging: { label: "Messaging", color: "#d946ef", track: "hld" },
+};
+
+export const TRACK_META: Record<
+  Track,
+  { label: string; short: string; insight: string; antiInsight: string; compare: string; compareHint: string; state: string }
+> = {
+  lld: {
+    label: "Low-level design",
+    short: "LLD",
+    insight: "Why it decouples",
+    antiInsight: "Why it hurts",
+    compare: "Compare Without Pattern",
+    compareHint: "anti-pattern spaghetti",
+    state: "heap / references",
+  },
+  hld: {
+    label: "System design",
+    short: "HLD",
+    insight: "Why it matters",
+    antiInsight: "What goes wrong",
+    compare: "Compare Without It",
+    compareHint: "the naive setup",
+    state: "system state",
+  },
 };
 
 export const ANTI_COLOR = "#f43f5e";

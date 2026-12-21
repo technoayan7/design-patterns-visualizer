@@ -27,10 +27,11 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
   const filterId = `packet-glow-${edgeId}`;
   const labelWidth = packet.label.length * CHAR_W + 18;
   // The animation restarts only for a new packet (key); read the rest through a ref.
-  const latest = useRef({ reverse: packet.reverse, duration });
+  const latest = useRef({ reverse: packet.reverse, duration, delay: packet.delay });
   useEffect(() => {
-    latest.current = { reverse: packet.reverse, duration };
+    latest.current = { reverse: packet.reverse, duration, delay: packet.delay };
   });
+  const [started, setStarted] = useState(packet.delay === 0);
 
   useEffect(() => {
     const measure = measureRef.current;
@@ -38,7 +39,7 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
     const orb = orbRef.current;
     if (!measure || !tail || !orb) return;
 
-    const { reverse, duration: ms } = latest.current;
+    const { reverse, duration: ms, delay } = latest.current;
     const place = (v: number) => {
       const len = measure.getTotalLength();
       const t = reverse ? 1 - v : v;
@@ -47,10 +48,19 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
       tail.setAttribute("stroke-dashoffset", String(reverse ? v - 1 : TAIL - v));
     };
     place(0);
+    let shown = false;
     const controls = animate(0, 1, {
       duration: ms / 1000,
+      delay: (delay * ms) / 1000,
       ease: [0.45, 0, 0.2, 1],
-      onUpdate: place,
+      onUpdate: (v) => {
+        // Staggered packets stay hidden until their own departure.
+        if (!shown) {
+          shown = true;
+          setStarted(true);
+        }
+        place(v);
+      },
       onComplete: () => {
         const len = measure.getTotalLength();
         const p = measure.getPointAtLength(reverse ? 0 : len);
@@ -62,7 +72,7 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
   }, []);
 
   return (
-    <g className="pointer-events-none">
+    <g className="pointer-events-none" style={{ visibility: started ? "visible" : "hidden" }}>
       <defs>
         <filter id={filterId} x="-200%" y="-200%" width="500%" height="500%">
           <feGaussianBlur stdDeviation="3.5" />
@@ -173,9 +183,9 @@ function PacketEdgeImpl({
           </div>
         </EdgeLabelRenderer>
       )}
-      {data.packet && (
-        <PacketOrb key={data.packet.key} edgeId={id} path={path} packet={data.packet} duration={PACKET_BASE_MS / speed} />
-      )}
+      {data.packets.map((packet, i) => (
+        <PacketOrb key={packet.key} edgeId={`${id}-${i}`} path={path} packet={packet} duration={PACKET_BASE_MS / speed} />
+      ))}
     </>
   );
 }

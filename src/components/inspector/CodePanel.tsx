@@ -7,14 +7,28 @@ import type { CodeSource, Lang } from "../../patterns/types";
 import { TOKEN_CLASS, tokenize } from "./highlight";
 
 const LINE_H = 20;
-const LANGS: Array<{ id: Lang; label: string; file: string }> = [
+const TABS: Array<{ id: Lang; label: string; file: string }> = [
   { id: "java", label: "Java", file: ".java" },
   { id: "cpp", label: "C++", file: ".cpp" },
   { id: "go", label: "Go", file: ".go" },
   { id: "python", label: "Python", file: ".py" },
   { id: "rust", label: "Rust", file: ".rs" },
+  { id: "nginx", label: "nginx.conf", file: ".conf" },
+  { id: "redis", label: "redis-cli", file: ".redis" },
+  { id: "kafka", label: "Kafka CLI", file: ".sh" },
 ];
 const EMPTY: ParsedCode = { lines: [], tags: {} };
+
+/** A lesson shows only the tabs it ships (all five languages while the listing loads). */
+function tabsFor(source: CodeSource | null) {
+  return source ? TABS.filter((t) => source[t.id] !== undefined) : TABS.slice(0, 5);
+}
+
+/** The preferred tab if this lesson has it, else its first tab; the user's choice is kept for later lessons. */
+function resolveLang(source: CodeSource | null, preferred: Lang): Lang {
+  const tabs = tabsFor(source);
+  return tabs.some((t) => t.id === preferred) ? preferred : (tabs[0]?.id ?? preferred);
+}
 
 interface Props {
   source: CodeSource | null;
@@ -27,10 +41,11 @@ interface Props {
   onSeekTag?: (tag: string) => void;
 }
 
-export function CodePanel({ source, codeTag, lang, onLangChange, accent, fileName, onSeekTag }: Props) {
+export function CodePanel({ source, codeTag, lang: preferred, onLangChange, accent, fileName, onSeekTag }: Props) {
   const all = source ? parseSource(source) : null;
-  // Fall back to Java if an unknown language ever reaches us (e.g. a stale hot-reloaded state).
-  const parsed = all ? (all[lang] ?? all.java) : EMPTY;
+  const tabs = tabsFor(source);
+  const lang = resolveLang(source, preferred);
+  const parsed = all ? all[lang] : EMPTY;
   const activeLine = parsed.tags[codeTag] ?? -1;
   const scrollRef = useRef<HTMLDivElement>(null);
   const tagByLine = useMemo(() => new Map(Object.entries(parsed.tags).map(([tag, line]) => [line, tag])), [parsed]);
@@ -68,7 +83,7 @@ export function CodePanel({ source, codeTag, lang, onLangChange, accent, fileNam
     el.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
   }, [activeLine, parsed]);
 
-  const ext = LANGS.find((l) => l.id === lang)?.file ?? "";
+  const ext = TABS.find((l) => l.id === lang)?.file ?? "";
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
@@ -93,7 +108,7 @@ export function CodePanel({ source, codeTag, lang, onLangChange, accent, fileNam
         </button>
         <LayoutGroup id="lang-tabs">
           <div className="flex rounded-lg bg-zinc-950/70 p-0.5" role="tablist" aria-label="Language">
-            {LANGS.map((l) => (
+            {tabs.map((l) => (
               <button
                 key={l.id}
                 type="button"
