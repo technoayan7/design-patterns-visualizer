@@ -13,6 +13,7 @@ import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, withAlpha } from "./lib/theme";
+import { SITE_NAME } from "./lib/site";
 import { useThemeMode } from "./lib/themeMode";
 import { PATTERNS, buildSteps, getPattern } from "./patterns";
 import { couplingStats, packetReceiver, type CouplingStats } from "./patterns/metrics";
@@ -103,6 +104,10 @@ export default function App() {
   const accent = anti && !refactorOn ? ANTI_COLOR : CATEGORY_META[pattern.category].color;
   const patternAccent = CATEGORY_META[pattern.category].color;
   const track = CATEGORY_META[pattern.category].track;
+
+  useEffect(() => {
+    document.title = `${pattern.name} · ${SITE_NAME}`;
+  }, [pattern.name]);
 
   const { reset: resetMain, pause: pauseMain } = mainPlayback;
   const { reset: resetAnti, pause: pauseAnti } = antiPlayback;

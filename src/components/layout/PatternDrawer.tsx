@@ -78,14 +78,15 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
         <AnimatePresence initial={false}>
           {open && (
-            <motion.span
+            <motion.a
+              href="/"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="pl-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500"
+              className="pl-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-200"
             >
-              Library
-            </motion.span>
+              ← All lessons
+            </motion.a>
           )}
         </AnimatePresence>
         <button

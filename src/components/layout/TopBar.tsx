@@ -88,9 +88,14 @@ export function TopBar(props: Props) {
         </button>
       )}
       <div className="hidden items-center gap-2.5 sm:flex">
-        <div className="grid size-8 place-items-center rounded-lg border border-zinc-800 bg-gradient-to-br from-zinc-800 to-zinc-950">
+        <a
+          href="/"
+          aria-label="Home: all lessons"
+          title="All lessons"
+          className="grid size-8 place-items-center rounded-lg border border-zinc-800 bg-gradient-to-br from-zinc-800 to-zinc-950 transition-colors hover:border-zinc-600"
+        >
           <Workflow size={16} className="text-zinc-200" />
-        </div>
+        </a>
         <span className="hidden text-[12px] font-medium text-zinc-500 lg:inline">{trackMeta.label}</span>
         <span className="hidden text-zinc-700 lg:inline">/</span>
       </div>
