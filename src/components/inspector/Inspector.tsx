@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { SPRING } from "../../lib/theme";
+import type { CodeSource, Lang, PatternGuide, PatternId, SimStep } from "../../patterns/types";
+import { CodePanel } from "./CodePanel";
+import { NarrativeCard } from "./NarrativeCard";
+
+interface Props {
+  source: CodeSource | null;
+  step: SimStep;
+  index: number;
+  total: number;
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  accent: string;
+  fileName: string;
+  anti: boolean;
+  onSeekTag?: (tag: string) => void;
+  /** Small screens: a bottom sheet with Code / Narrative tabs instead of a side column. */
+  compact?: boolean;
+  insightLabel?: string;
+  guide?: PatternGuide;
+  onSelectPattern?: (id: PatternId) => void;
+}
+
+type Tab = "narrative" | "code";
+
+export function Inspector(props: Props) {
+  const { source, step, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, onSelectPattern } = props;
+  const [tab, setTab] = useState<Tab>("narrative");
+  const code = (
+    <CodePanel
+      source={source}
+      codeTag={step.codeTag}
+      lang={lang}
+      onLangChange={onLangChange}
+      accent={accent}
+      fileName={fileName}
+      onSeekTag={onSeekTag}
+    />
+  );
+  const narrative = (
+    <NarrativeCard
+      step={step}
+      index={index}
+      total={total}
+      accent={accent}
+      anti={anti}
+      fill={compact}
+      insightLabel={insightLabel}
+      guide={guide}
+      onSelectPattern={onSelectPattern}
+    />
+  );
+
+  if (compact) {
+    return (
+      <aside className="flex h-[44%] min-h-[240px] shrink-0 flex-col border-t border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+        <div className="flex gap-1 border-b border-zinc-800/80 px-3 py-1.5" role="tablist" aria-label="Inspector">
+          {(["narrative", "code"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className="relative z-0 rounded-md px-3 py-1 text-[12px] font-medium capitalize"
+              style={{ color: tab === t ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
+            >
+              {tab === t && <motion.span layoutId="inspectorTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />}
+              {t}
+            </button>
+          ))}
+        </div>
+        {tab === "code" ? code : narrative}
+      </aside>
+    );
+  }
+
+  return (
+    <aside className="flex h-full w-[440px] shrink-0 flex-col border-l border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md max-xl:w-[380px]">
+      {code}
+      {narrative}
+    </aside>
+  );
+}

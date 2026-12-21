@@ -1,0 +1,159 @@
+import { applyAutoLayout } from "./layout";
+import { couplingStats } from "./metrics";
+import type { HeapEntry, PatternConfig, PatternDefinition, SimEdge, SimNode, SimStep } from "./types";
+
+interface Graph {
+  nodes: Map<string, SimNode>;
+  edges: Map<string, SimEdge>;
+}
+
+/** Latest version of every node / edge that appears anywhere in a run. */
+function union(steps: SimStep[]): Graph {
+  const nodes = new Map<string, SimNode>();
+  const edges = new Map<string, SimEdge>();
+  for (const step of steps) {
+    for (const n of step.nodes) nodes.set(n.id, n);
+    for (const e of step.edges) edges.set(e.id, e);
+  }
+  return { nodes, edges };
+}
+
+function heapFor(nodes: SimNode[], edges: SimEdge[], prevScore: number | null): HeapEntry[] {
+  const stats = couplingStats([{ nodes, edges } as SimStep]);
+  const dropped = prevScore !== null && stats.score < prevScore;
+  return [
+    { name: "coupling score", value: `${stats.score}${prevScore !== null && prevScore !== stats.score ? `  (was ${prevScore})` : ""}`, kind: dropped ? "new" : "value" },
+    { name: "hard-wired deps", value: String(stats.hardWired), kind: stats.hardWired ? "error" : "value" },
+    { name: "max fan-out", value: `${stats.maxFanOut} · ${stats.hub}`, kind: "value" },
+    { name: "classes on stage", value: String(nodes.length), kind: "value" },
+  ];
+}
+
+function ghostOf(node: SimNode): SimNode {
+  if (node.data.kind !== "uml") return node;
+  return { ...node, data: { ...node.data, ghost: true, tone: "danger", activeMethod: undefined } };
+}
+
+/**
+ * Turns `def.refactor` into playable steps: start from the anti-pattern graph, apply each
+ * move (cut / add / wire), end on the full pattern graph. Problems are pushed into `problems`.
+ */
+export function buildRefactor(def: PatternDefinition, config: PatternConfig = def.defaultConfig, problems: string[] = []): SimStep[] {
+  const moves = def.refactor ?? [];
+  if (moves.length === 0) return [];
+  const anti = union(def.anti.build(config));
+  const target = union(def.build(config));
+  const nodes = new Map(anti.nodes);
+  const edges = new Map(anti.edges);
+  const steps: SimStep[] = [];
+
+  const live = (): { nodes: SimNode[]; edges: SimEdge[] } => {
+    const ns = [...nodes.values()];
+    const es = [...edges.values()].filter((e) => nodes.has(e.source) && nodes.has(e.target));
+    return { nodes: ns, edges: es };
+  };
+
+  const start = live();
+  const startStats = couplingStats([start as SimStep]);
+  steps.push({
+    title: `Start: ${def.anti.title}`,
+    narrative: `This is the anti-pattern after a full run: **${startStats.hardWired} hard-wired** dependencies, and **${startStats.hub}** reaches into ${startStats.maxFanOut} classes. Each move below cuts one coupling while the program keeps working.`,
+    insight: "Refactor in small, behaviour-preserving moves: after every step the code still compiles and the tests still pass.",
+    codeTag: moves[0].code,
+    nodes: start.nodes,
+    edges: start.edges,
+    active: [...new Set(start.edges.filter((e) => e.variant === "chaos").map((e) => e.source))],
+    heap: heapFor(start.nodes, start.edges, null),
+  });
+  let prevScore = startStats.score;
+
+  moves.forEach((move, i) => {
+    const at = `refactor move ${i + 1} "${move.title}"`;
+    const cutNodes: SimNode[] = [];
+    const cutEdges: SimEdge[] = [];
+    for (const id of move.cut ?? []) {
+      const node = nodes.get(id);
+      const edge = edges.get(id);
+      if (node) {
+        cutNodes.push(node);
+        nodes.delete(id);
+        for (const e of [...edges.values()]) {
+          if (e.source === id || e.target === id) {
+            cutEdges.push(e);
+            edges.delete(e.id);
+          }
+        }
+      } else if (edge) {
+        cutEdges.push(edge);
+        edges.delete(id);
+      } else problems.push(`${at}: cut id "${id}" is not on stage`);
+    }
+    const added: string[] = [];
+    for (const id of move.add ?? []) {
+      const node = target.nodes.get(id);
+      if (!node) {
+        problems.push(`${at}: add id "${id}" is not a node in the pattern run`);
+        continue;
+      }
+      nodes.set(id, node);
+      added.push(id);
+    }
+    const wired: SimEdge[] = [];
+    for (const id of move.wire ?? []) {
+      const edge = target.edges.get(id);
+      if (!edge) {
+        problems.push(`${at}: wire id "${id}" is not an edge in the pattern run`);
+        continue;
+      }
+      if (!nodes.has(edge.source) || !nodes.has(edge.target)) {
+        problems.push(`${at}: wire "${id}" needs ${edge.source} and ${edge.target} on stage first`);
+        continue;
+      }
+      edges.set(id, edge);
+      wired.push(edge);
+    }
+
+    const now = live();
+    // Show what was cut one last time, red and dashed, so the change is visible.
+    const shownNodes = [...now.nodes, ...cutNodes.map(ghostOf)];
+    const shownIds = new Set(shownNodes.map((n) => n.id));
+    const shownEdges = [
+      ...now.edges,
+      ...cutEdges.filter((e) => shownIds.has(e.source) && shownIds.has(e.target) && !now.edges.some((x) => x.id === e.id)).map((e) => ({ ...e, variant: "chaos" as const })),
+    ];
+    const packetEdge = wired[0] ?? shownEdges.find((e) => cutEdges.some((c) => c.id === e.id));
+    const stats = couplingStats([now as SimStep]);
+    steps.push({
+      title: move.title,
+      narrative: move.narrative,
+      insight: move.insight,
+      codeTag: move.code,
+      nodes: shownNodes,
+      edges: shownEdges,
+      active: [...new Set([...added, ...wired.flatMap((e) => [e.source, e.target])])].filter((id) => shownIds.has(id)),
+      packet: packetEdge
+        ? wired[0]
+          ? { edgeId: packetEdge.id, label: wired[0].label ?? "new seam", tone: "success" }
+          : { edgeId: packetEdge.id, label: "✂ cut", tone: "danger" }
+        : undefined,
+      heap: heapFor(now.nodes, now.edges, prevScore),
+    });
+    prevScore = stats.score;
+  });
+
+  const final = { nodes: [...target.nodes.values()], edges: [...target.edges.values()] };
+  const finalStats = couplingStats([final as SimStep]);
+  steps.push({
+    title: `Refactor complete: ${def.name}`,
+    narrative: `Coupling score **${startStats.score} → ${finalStats.score}**, hard-wired dependencies **${startStats.hardWired} → ${finalStats.hardWired}**. Press **A** to replay the old design, or leave refactor mode to run the new one.`,
+    insight: def.guide?.useWhen[0] ?? def.intent,
+    codeTag: moves[moves.length - 1].code,
+    nodes: final.nodes,
+    edges: final.edges,
+    // Light the whole finished design rather than dimming everything.
+    active: final.nodes.map((n) => n.id),
+    heap: heapFor(final.nodes, final.edges, prevScore),
+  });
+
+  return applyAutoLayout(steps);
+}

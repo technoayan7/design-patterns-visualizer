@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Zinc scale + surfaces. Light mode re-maps the scale so every zinc utility flips. */
+:root {
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+  --color-zinc-950: #09090b;
+  --canvas: #09090b;
+  --node-border: rgb(63 63 70 / 0.9);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.8);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.85);
+  --packet-label-bg: rgb(9 9 11 / 0.92);
+  color-scheme: dark;
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+}
+
+html.light {
+  --color-zinc-50: #09090b;
+  --color-zinc-100: #18181b;
+  --color-zinc-200: #27272a;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-400: #52525b;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #a1a1aa;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-800: #e4e4e7;
+  --color-zinc-900: #ffffff;
+  --color-zinc-950: #fafafa;
+  --canvas: #f4f4f5;
+  --node-border: rgb(212 212 216 / 0.95);
+  --shadow-card: 0 10px 28px -14px rgb(24 24 27 / 0.22);
+  --shadow-glass: 0 18px 40px -20px rgb(24 24 27 / 0.28);
+  --packet-label-bg: rgb(255 255 255 / 0.95);
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--canvas);
+  transition: background-color 250ms ease;
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--color-zinc-900) 76%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--color-zinc-700) 75%, transparent);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+    var(--shadow-glass);
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-zinc-700) transparent;
+}
+
+/* ── React Flow dark polish ───────────────────────────────────────────── */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+}
+
+.react-flow__node {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.react-flow__node:hover {
+  box-shadow: none;
+}
+
+/* Center panels span the canvas so their content can use the full width. */
+.react-flow__panel.stretch-panel {
+  left: 0 !important;
+  right: 0;
+  transform: none !important;
+  display: flex;
+  justify-content: center;
+  padding: 0 64px;
+  pointer-events: none;
+}
+
+.flow-handle {
+  opacity: 0;
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+.glass-controls {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--color-zinc-700) 75%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-controls .react-flow__controls-button {
+  background: color-mix(in oklab, var(--color-zinc-900) 88%, transparent);
+  border-bottom: 1px solid var(--color-zinc-800);
+  color: var(--color-zinc-400);
+  fill: var(--color-zinc-400);
+}
+
+.glass-controls .react-flow__controls-button:hover {
+  background: var(--color-zinc-800);
+  color: var(--color-zinc-50);
+  fill: var(--color-zinc-50);
+}
+
+.edge-chaos path,
+path.edge-chaos {
+  animation: chaos-dash 0.9s linear infinite;
+}
+
+.edge-live path,
+path.edge-live {
+  stroke-dasharray: 6 6;
+  animation: chaos-dash 0.6s linear infinite;
+}
+
+@keyframes chaos-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+kbd {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ── accessibility ─────────────────────────────────────────────────── */
+:where(button, a, [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Quiz mode: nodes are answers. */
+.quiz-mode .react-flow__node {
+  cursor: pointer;
+}
+.quiz-mode .react-flow__node:hover {
+  filter: drop-shadow(0 0 10px rgb(56 189 248 / 0.55));
+}
+
+/* React Flow attribution: kept (MIT, no Pro plan) but styled to sit quietly on the canvas. */
+.react-flow__attribution {
+  background: transparent !important;
+  opacity: 0.55;
+  font-size: 9px;
+}
+.react-flow__attribution a {
+  color: var(--color-zinc-500) !important;
+}

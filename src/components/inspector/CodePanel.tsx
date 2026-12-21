@@ -1,0 +1,178 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { LayoutGroup, motion } from "framer-motion";
+import { Check, Code2, Copy } from "lucide-react";
+import { SPRING, withAlpha } from "../../lib/theme";
+import { parseSource, type ParsedCode } from "../../patterns/code";
+import type { CodeSource, Lang } from "../../patterns/types";
+import { TOKEN_CLASS, tokenize } from "./highlight";
+
+const LINE_H = 20;
+const LANGS: Array<{ id: Lang; label: string; file: string }> = [
+  { id: "java", label: "Java", file: ".java" },
+  { id: "cpp", label: "C++", file: ".cpp" },
+  { id: "go", label: "Go", file: ".go" },
+  { id: "python", label: "Python", file: ".py" },
+  { id: "rust", label: "Rust", file: ".rs" },
+];
+const EMPTY: ParsedCode = { lines: [], tags: {} };
+
+interface Props {
+  source: CodeSource | null;
+  codeTag: string;
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  accent: string;
+  fileName: string;
+  /** Clicking a tagged line jumps to the step that executes it. */
+  onSeekTag?: (tag: string) => void;
+}
+
+export function CodePanel({ source, codeTag, lang, onLangChange, accent, fileName, onSeekTag }: Props) {
+  const all = source ? parseSource(source) : null;
+  // Fall back to Java if an unknown language ever reaches us (e.g. a stale hot-reloaded state).
+  const parsed = all ? (all[lang] ?? all.java) : EMPTY;
+  const activeLine = parsed.tags[codeTag] ?? -1;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const tagByLine = useMemo(() => new Map(Object.entries(parsed.tags).map(([tag, line]) => [line, tag])), [parsed]);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(parsed.lines.join("\n"));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked (insecure context): nothing sensible to fall back to */
+    }
+  };
+  const seekProps = (tag: string, i: number) => ({
+    role: "button" as const,
+    tabIndex: 0,
+    "aria-label": `Line ${i + 1}: jump to the step that runs it`,
+    // Mouse clicks shouldn't focus (focus would scroll the wide line horizontally); keyboard still can.
+    onMouseDown: (e: MouseEvent) => e.preventDefault(),
+    onClick: () => onSeekTag?.(tag),
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onSeekTag?.(tag);
+    },
+  });
+  const highlighted = useMemo(() => parsed.lines.map((line) => tokenize(line, lang)), [parsed, lang]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    // Re-centre whenever the line or the listing (language / pattern / mode) changes.
+    if (!el || activeLine < 0 || parsed.lines.length === 0) return;
+    const target = activeLine * LINE_H - el.clientHeight / 2 + LINE_H * 2;
+    el.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+  }, [activeLine, parsed]);
+
+  const ext = LANGS.find((l) => l.id === lang)?.file ?? "";
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col">
+      <header className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-2.5">
+        <div className="flex items-center gap-2 text-[12px] text-zinc-400">
+          <Code2 size={14} color={accent} />
+          <span className="font-mono text-zinc-300">
+            {fileName}
+            <span className="text-zinc-500">{ext}</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={copy}
+          disabled={!source}
+          aria-label={copied ? "Copied" : "Copy code"}
+          title="Copy code"
+          className="grid size-7 place-items-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-40"
+        >
+          {copied ? <Check size={13} color={accent} /> : <Copy size={13} />}
+        </button>
+        <LayoutGroup id="lang-tabs">
+          <div className="flex rounded-lg bg-zinc-950/70 p-0.5" role="tablist" aria-label="Language">
+            {LANGS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="tab"
+                aria-selected={lang === l.id}
+                onClick={() => onLangChange(l.id)}
+                className="relative z-0 rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
+                style={{ color: lang === l.id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
+              >
+                {lang === l.id && (
+                  <motion.span layoutId="langTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />
+                )}
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </LayoutGroup>
+        </div>
+      </header>
+
+      <div ref={scrollRef} className="scroll-thin relative min-h-0 flex-1 overflow-auto py-2">
+        {!source && (
+          <div className="space-y-2 px-4 py-2" aria-label="Loading code">
+            {[72, 54, 88, 40, 66, 58].map((w, i) => (
+              <div key={i} className="h-3 animate-pulse rounded bg-zinc-800/70" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        )}
+        <LayoutGroup id="code-lines">
+          <motion.div
+            key={lang}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="min-w-max font-mono text-[11.5px] [tab-size:4]"
+          >
+            {highlighted.map((tokens, i) => {
+              const active = i === activeLine;
+              const tag = tagByLine.get(i);
+              const seekable = !!(tag && onSeekTag);
+              return (
+                <div
+                  key={i}
+                  className={`relative flex pr-4 ${seekable ? "group/line cursor-pointer" : ""}`}
+                  style={{ height: LINE_H, lineHeight: `${LINE_H}px` }}
+                  {...(seekable ? seekProps(tag as string, i) : {})}
+                  title={seekable && !active ? "Jump to the step that runs this line" : undefined}
+                >
+                  {seekable && !active && <span className="absolute inset-0 bg-zinc-800/0 transition-colors group-hover/line:bg-zinc-800/40" />}
+                  {active && (
+                    <motion.div
+                      layoutId="activeCodeLine"
+                      transition={SPRING}
+                      className="absolute inset-0"
+                      style={{
+                        background: `linear-gradient(90deg, ${withAlpha(accent, 0.22)}, ${withAlpha(accent, 0.06)} 70%, transparent)`,
+                        boxShadow: `inset 2px 0 0 ${accent}`,
+                      }}
+                    />
+                  )}
+                  <span
+                    className="relative w-11 shrink-0 select-none pr-3 text-right tabular-nums"
+                    style={{ color: active ? accent : "var(--color-zinc-600)" }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="relative whitespace-pre">
+                    {tokens.map((t, j) => (
+                      <span key={j} className={TOKEN_CLASS[t.kind]}>
+                        {t.text}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              );
+            })}
+          </motion.div>
+        </LayoutGroup>
+      </div>
+    </section>
+  );
+}
