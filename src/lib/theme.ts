@@ -11,6 +11,7 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   databases: { label: "Databases", color: "#84cc16", track: "hld" },
   messaging: { label: "Messaging", color: "#d946ef", track: "hld" },
   architecture: { label: "Architecture", color: "#f472b6", track: "hld" },
+  caseStudies: { label: "Case studies", color: "#22d3ee", track: "hld" },
   containers: { label: "Containers", color: "#2496ed", track: "infra" },
   orchestration: { label: "Kubernetes", color: "#6d8ff0", track: "infra" },
 };
