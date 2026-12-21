@@ -128,7 +128,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 export function isPatternId(value: string | null): value is PatternId {
-  return value !== null && value in PATTERN_BY_ID;
+  return value !== null && Object.hasOwn(PATTERN_BY_ID, value);
 }
 
 export function getPattern(id: PatternId): PatternDefinition {

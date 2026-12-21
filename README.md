@@ -1,4 +1,4 @@
-# Interactive Design Patterns Visualizer
+# Software Design Visualizer
 
 An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has three tracks:
 
@@ -38,6 +38,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 
 ## Features
 
+- **Landing page** at `/`: where to start, and every lesson by track. Lessons open at `/?p=<id>`.
 - **Compare Without Pattern / Without It** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Refactor walkthrough** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the coupling score dropping as you go. On the HLD track the same mode is **Scale it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab** (HLD): a 60-second answer, the follow-up questions interviewers usually ask (with short answers), trade-offs to name and numbers worth remembering.
@@ -67,7 +68,7 @@ npm run dev
 | `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek and the small-screen layout (uses your installed Chrome locally) |
 | `npm run ci` | lint + typecheck + unit tests + build + e2e (also runs in GitHub Actions) |
 
-The project deploys to Vercel with zero configuration (Vite preset).
+The project deploys to Vercel with zero configuration (Vite preset). Link-preview images need the site's full address: Vercel supplies it at build time, and on other hosts set `SITE_URL=https://your.site` when building.
 
 ## Keyboard
 
@@ -81,10 +82,13 @@ src/
   patterns/snippets/   code listings per pattern (lazy-loaded chunks)
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
+  components/home/     landing page
   components/layout/   top bar, pattern drawer, mini previews
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs
 ```
+
+Want to add a lesson? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### How a pattern is defined
 

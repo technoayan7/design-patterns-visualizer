@@ -8,6 +8,15 @@ function trackErrors(page: Page): string[] {
   return errors;
 }
 
+// Tests shouldn't depend on Google being reachable; the page falls back to system fonts.
+test.beforeEach(({ page }) => page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" })));
+
+/** Opens a lesson and waits for its player, which loads separately, so key presses aren't missed. */
+async function openLesson(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+}
+
 const counter = (page: Page) => page.locator("text=/step \\d+\\/\\d+/").first();
 
 for (const pattern of PATTERNS) {
@@ -26,8 +35,42 @@ for (const pattern of PATTERNS) {
   });
 }
 
+test("landing page: lists every lesson, opens one and comes back", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/");
+  await expect(page).toHaveTitle("Software Design Visualizer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+  const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(listed.toSorted()).toEqual(PATTERNS.map((p) => `/?p=${p.id}`).toSorted());
+
+  await page.getByRole("button", { name: /^Stage 5/ }).click();
+  await expect(page.getByText("Count in batches", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: /^Load Balancer/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
+  await expect(page).toHaveTitle("Load Balancer · Software Design Visualizer");
+  await page.getByRole("link", { name: "Home: all lessons" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("pages open even when the web fonts never arrive", async ({ page }) => {
+  await page.route("https://fonts.googleapis.com/**", () => {}); // never answered
+  await page.goto("/", { timeout: 10_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+});
+
+test("an unknown lesson link falls back to the landing page", async ({ page }) => {
+  for (const id of ["nope", "constructor"]) {
+    await page.goto(`/?p=${id}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+  }
+});
+
 test("language tabs swap the listing and keep a highlighted line", async ({ page }) => {
-  await page.goto("/?p=observer&step=3");
+  await openLesson(page, "/?p=observer&step=3");
   for (const label of ["C++", "Go", "Python", "Rust", "Java"]) {
     await page.getByRole("tab", { name: label }).click();
     await expect(page.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
@@ -36,13 +79,13 @@ test("language tabs swap the listing and keep a highlighted line", async ({ page
 });
 
 test("clicking a code line seeks to its step", async ({ page }) => {
-  await page.goto("/?p=observer");
+  await openLesson(page, "/?p=observer");
   await page.getByRole("button", { name: /jump to the step/ }).last().click();
   await expect(counter(page)).not.toHaveText(/^step 1\//);
 });
 
 test("split compare shows two stages with coupling scores", async ({ page }) => {
-  await page.goto("/?p=observer");
+  await openLesson(page, "/?p=observer");
   await page.keyboard.press("s");
   await expect(page.getByRole("application")).toHaveCount(2);
   await expect(page.getByText("With pattern", { exact: true })).toBeVisible();
@@ -50,7 +93,7 @@ test("split compare shows two stages with coupling scores", async ({ page }) => 
 });
 
 test("quiz asks for the next receiver and scores the answer", async ({ page }) => {
-  await page.goto("/?p=observer&step=2");
+  await openLesson(page, "/?p=observer&step=2");
   await page.keyboard.press("q");
   await expect(page.getByText(/Which node receives/)).toBeVisible();
   // The canvas may still be fitting its view; a click mid-pan can miss, so retry until scored.
@@ -62,7 +105,7 @@ test("quiz asks for the next receiver and scores the answer", async ({ page }) =
 });
 
 test("refactor walkthrough runs from anti-pattern to pattern", async ({ page }) => {
-  await page.goto("/?p=observer");
+  await openLesson(page, "/?p=observer");
   await page.keyboard.press("f");
   await expect(page.getByText(/Refactoring ·/)).toBeVisible();
   await expect(page).toHaveURL(/mode=refactor/);
@@ -72,7 +115,7 @@ test("refactor walkthrough runs from anti-pattern to pattern", async ({ page }) 
 });
 
 test("guide tab lists use/avoid and links to related patterns", async ({ page }) => {
-  await page.goto("/?p=observer");
+  await openLesson(page, "/?p=observer");
   await page.getByRole("tab", { name: "When to use" }).click();
   await expect(page.getByText("Use it when")).toBeVisible();
   await expect(page.getByText("Avoid it when")).toBeVisible();
@@ -82,7 +125,7 @@ test("guide tab lists use/avoid and links to related patterns", async ({ page })
 
 test("small screens get a menu sheet and a tabbed inspector", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1000 });
-  await page.goto("/?p=strategy");
+  await openLesson(page, "/?p=strategy");
   await expect(page.getByRole("complementary", { name: "Lesson library" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open library" }).click();
   await page.getByRole("button", { name: "Observer" }).click();
@@ -92,7 +135,7 @@ test("small screens get a menu sheet and a tabbed inspector", async ({ page }) =
 });
 
 test("system-design track: switch tracks, lesson-specific code tabs and the interview card", async ({ page }) => {
-  await page.goto("/?p=observer&lang=rust");
+  await openLesson(page, "/?p=observer&lang=rust");
   await page.getByRole("tab", { name: /^HLD/ }).click();
   await page.getByRole("button", { name: /^Load Balancer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
@@ -108,7 +151,7 @@ test("system-design track: switch tracks, lesson-specific code tabs and the inte
 });
 
 test("scale-it-up walkthrough grows the naive setup into the final design", async ({ page }) => {
-  await page.goto("/?p=loadBalancer");
+  await openLesson(page, "/?p=loadBalancer");
   await page.keyboard.press("f");
   await expect(page.getByText(/Scaling up ·/)).toBeVisible();
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
@@ -117,7 +160,7 @@ test("scale-it-up walkthrough grows the naive setup into the final design", asyn
 });
 
 test("case studies: listed under HLD, scale up from the naive design and link to their building blocks", async ({ page }) => {
-  await page.goto("/?p=loadBalancer");
+  await openLesson(page, "/?p=loadBalancer");
   await page.getByRole("button", { name: /^Design a News Feed/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Design a News Feed", exact: true })).toBeVisible();
   await page.keyboard.press("f");
@@ -131,7 +174,7 @@ test("case studies: listed under HLD, scale up from the naive design and link to
 });
 
 test("infra track: Docker layers show a 2.5D stack with cached and rebuilt layers", async ({ page }) => {
-  await page.goto("/?p=observer");
+  await openLesson(page, "/?p=observer");
   await page.getByRole("tab", { name: /^Infra/ }).click();
   await page.getByRole("button", { name: /^Docker Image Layers/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Docker Image Layers", exact: true })).toBeVisible();
