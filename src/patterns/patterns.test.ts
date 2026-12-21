@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PATTERNS, buildSteps, loadSnippets } from "./index";
 import { parseCode } from "./code";
+import { LANGS } from "./types";
 import { tokenize } from "../components/inspector/highlight";
 import { validatePattern } from "./validate";
 import { Scene } from "./scene";
@@ -22,10 +23,22 @@ describe("tokenize", () => {
   });
 });
 
+/** Lines of a lesson's listings that the highlighter would display differently from the source. */
+async function garbledLines(pattern: (typeof PATTERNS)[number]) {
+  const { code, anti } = await loadSnippets(pattern);
+  return [code, anti].flatMap((set) =>
+    LANGS.flatMap((lang) => parseCode(set[lang] ?? "").lines.filter((line) => tokenize(line, lang).map((t) => t.text).join("") !== line)),
+  );
+}
+
 describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
   it("is consistent across steps, edges and every language it ships", async () => {
     const snippets = await loadSnippets(pattern);
     expect(validatePattern(pattern, snippets)).toEqual([]);
+  });
+
+  it("highlights every listing without losing a character", async () => {
+    expect(await garbledLines(pattern)).toEqual([]);
   });
 
   it("lays out without throwing in both modes", () => {

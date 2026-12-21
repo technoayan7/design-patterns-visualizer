@@ -47,7 +47,7 @@ const NGINX_KEYWORDS = [
 
 const REDIS_KEYWORDS = [
   "GET", "SET", "DEL", "EX", "PX", "NX", "EXPIRE", "TTL", "INCR", "HGET", "HSET", "MGET", "INFO",
-  "CONFIG", "maxmemory", "policy", "nil", "OK",
+  "INCRBY", "HINCRBY", "ZADD", "ZRANGE", "GEOADD", "GEOSEARCH", "CONFIG", "maxmemory", "policy", "nil", "OK",
 ];
 
 /** The tokenizer splits on "-", so CLI names and flags are matched word by word. */
@@ -82,8 +82,9 @@ const KEYWORDS: Record<Lang, Set<string>> = {
   go: new Set(GO_KEYWORDS),
 };
 
+// Numbers take any letters or underscores stuck to them (100_000, 256mb, 10ms), so no character is skipped.
 const TOKEN_BODY =
-  String.raw`(R"\(.*?\)"|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([^\sA-Za-z_$\d])`;
+  String.raw`(R"\(.*?\)"|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)|(\d[\w]*(?:\.\d+)?)|([A-Za-z_$][\w$]*)|(\s+)|([^\sA-Za-z_$\d])`;
 /** C-family comments start with `//`, SQL with `--`, Python and config / shell tabs with `#`. */
 const TOKEN_RE: Record<"slash" | "hash" | "dash", RegExp> = {
   dash: new RegExp(String.raw`(--.*$)|` + TOKEN_BODY, "g"),

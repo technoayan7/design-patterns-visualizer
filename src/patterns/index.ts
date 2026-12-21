@@ -3,15 +3,19 @@ import { capTheorem } from "./capTheorem";
 import { cdn } from "./cdn";
 import { containerVsVm } from "./containerVsVm";
 import { dbReplication } from "./dbReplication";
+import { chatSystem } from "./chatSystem";
 import { hpa } from "./hpa";
 import { idempotency } from "./idempotency";
 import { k8sBasics } from "./k8sBasics";
 import { microservices } from "./microservices";
+import { newsFeed } from "./newsFeed";
 import { pubSub } from "./pubSub";
 import { rateLimiter } from "./rateLimiter";
+import { rideSharing } from "./rideSharing";
 import { rollingUpdate } from "./rollingUpdate";
 import { selfHealing } from "./selfHealing";
 import { sharding } from "./sharding";
+import { urlShortener } from "./urlShortener";
 import { abstractFactory } from "./abstractFactory";
 import { adapter } from "./adapter";
 import { cacheAside } from "./cacheAside";
@@ -90,6 +94,10 @@ export const PATTERNS: PatternDefinition[] = [
   pubSub,
   idempotency,
   microservices,
+  urlShortener,
+  newsFeed,
+  chatSystem,
+  rideSharing,
   // Infra
   dockerLayers,
   containerVsVm,
@@ -114,6 +122,7 @@ export const CATEGORIES: Category[] = [
   "databases",
   "messaging",
   "architecture",
+  "caseStudies",
   "containers",
   "orchestration",
 ];

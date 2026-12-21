@@ -17,6 +17,7 @@ export type Category =
   | "databases"
   | "messaging"
   | "architecture"
+  | "caseStudies"
   // Infra: containers and Kubernetes
   | "containers"
   | "orchestration";
@@ -68,6 +69,11 @@ export const ALL_PATTERN_IDS = [
   "pubSub",
   "idempotency",
   "microservices",
+  // HLD case studies: whole systems built from the blocks above
+  "urlShortener",
+  "newsFeed",
+  "chatSystem",
+  "rideSharing",
   // Infra
   "dockerLayers",
   "containerVsVm",

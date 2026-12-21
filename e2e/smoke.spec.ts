@@ -116,6 +116,20 @@ test("scale-it-up walkthrough grows the naive setup into the final design", asyn
   await expect(page.getByRole("heading", { name: /Design complete/ })).toBeVisible();
 });
 
+test("case studies: listed under HLD, scale up from the naive design and link to their building blocks", async ({ page }) => {
+  await page.goto("/?p=loadBalancer");
+  await page.getByRole("button", { name: /^Design a News Feed/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Design a News Feed", exact: true })).toBeVisible();
+  await page.keyboard.press("f");
+  await expect(page.getByText(/Scaling up ·/)).toBeVisible();
+  const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
+  for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: /Design complete: Design a News Feed/ })).toBeVisible();
+  await page.getByRole("tab", { name: "When to use" }).click();
+  await page.getByRole("button", { name: /^Open Queue vs Pub/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Queue vs Pub/ })).toBeVisible();
+});
+
 test("infra track: Docker layers show a 2.5D stack with cached and rebuilt layers", async ({ page }) => {
   await page.goto("/?p=observer");
   await page.getByRole("tab", { name: /^Infra/ }).click();

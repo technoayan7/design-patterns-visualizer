@@ -1,9 +1,9 @@
 # Interactive Design Patterns Visualizer
 
-An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has two tracks:
+An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has three tracks:
 
 - **LLD (low-level design):** 28 patterns, the 23 Gang-of-Four patterns plus 5 distributed-systems patterns.
-- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics. Each one comes with an interview card.
+- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 4 case studies that combine them into whole systems. Each one comes with an interview card.
 - **Infra (Docker & Kubernetes):** 6 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
 
 ### LLD track
@@ -25,6 +25,7 @@ An animated, step-through playground for software design, built with React 19, T
 | Databases | Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
 | Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers), Queue vs Pub/Sub (one worker vs every subscriber, offline catch-up) |
 | Architecture | Idempotency Keys (safe retries, no double charges), Monolith vs Microservices (failure isolation, scaling one service) |
+| Case studies | Design a URL Shortener (id blocks, base62, 301 vs 302, click counts), Design a News Feed (fan-out on write, celebrities), Design a Chat App (WebSockets, ticks, offline catch-up), Design a Ride-Sharing App (map cells, driver locks, throwaway positions) |
 
 ### Infra track
 
