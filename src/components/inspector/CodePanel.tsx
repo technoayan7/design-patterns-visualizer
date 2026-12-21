@@ -16,6 +16,10 @@ const TABS: Array<{ id: Lang; label: string; file: string }> = [
   { id: "nginx", label: "nginx.conf", file: ".conf" },
   { id: "redis", label: "redis-cli", file: ".redis" },
   { id: "kafka", label: "Kafka CLI", file: ".sh" },
+  { id: "dockerfile", label: "Dockerfile", file: "" },
+  { id: "yaml", label: "YAML", file: ".yaml" },
+  { id: "shell", label: "Shell", file: ".sh" },
+  { id: "sql", label: "SQL", file: ".sql" },
 ];
 const EMPTY: ParsedCode = { lines: [], tags: {} };
 

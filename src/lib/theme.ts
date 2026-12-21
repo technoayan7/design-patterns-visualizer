@@ -6,8 +6,13 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   behavioral: { label: "Behavioral", color: "#0ea5e9", track: "lld" },
   distributed: { label: "Distributed", color: "#f97316", track: "lld" },
   scaling: { label: "Scaling", color: "#14b8a6", track: "hld" },
+  traffic: { label: "Traffic control", color: "#3b82f6", track: "hld" },
   caching: { label: "Caching", color: "#eab308", track: "hld" },
+  databases: { label: "Databases", color: "#84cc16", track: "hld" },
   messaging: { label: "Messaging", color: "#d946ef", track: "hld" },
+  architecture: { label: "Architecture", color: "#f472b6", track: "hld" },
+  containers: { label: "Containers", color: "#2496ed", track: "infra" },
+  orchestration: { label: "Kubernetes", color: "#6d8ff0", track: "infra" },
 };
 
 export const TRACK_META: Record<
@@ -22,6 +27,15 @@ export const TRACK_META: Record<
     compare: "Compare Without Pattern",
     compareHint: "anti-pattern spaghetti",
     state: "heap / references",
+  },
+  infra: {
+    label: "Infrastructure",
+    short: "Infra",
+    insight: "Why it matters",
+    antiInsight: "What goes wrong",
+    compare: "Compare Without It",
+    compareHint: "the manual way",
+    state: "system state",
   },
   hld: {
     label: "System design",

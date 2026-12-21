@@ -93,6 +93,40 @@ describe("system-design engine", () => {
     }
   });
 
+  it("wraps nested groups: cluster around node around pods", () => {
+    const s = new Scene();
+    for (const p of ["pod-a", "pod-b"]) s.infra(p, 0, 0, { caption: "pod", title: p, icon: "box" });
+    s.infra("lb", 0, 0, { caption: "service", title: "svc", icon: "split" });
+    s.edge("lb-a", "lb", "pod-a").edge("lb-b", "lb", "pod-b");
+    s.group("node", { title: "node-1", members: ["pod-a", "pod-b"] });
+    s.group("cluster", { title: "cluster", members: ["node"] });
+    s.step({ title: "t", narrative: "n", insight: "i", code: "x" });
+    const [step] = applyAutoLayout(s.steps);
+    const box = (id: string) => {
+      const n = step.nodes.find((x) => x.id === id)!;
+      if (n.data.kind !== "group") throw new Error("not a group");
+      return { x0: n.x, y0: n.y, x1: n.x + n.data.width!, y1: n.y + n.data.height! };
+    };
+    const node = box("node");
+    const cluster = box("cluster");
+    expect(cluster.x0).toBeLessThan(node.x0);
+    expect(cluster.y0).toBeLessThan(node.y0);
+    expect(cluster.x1).toBeGreaterThan(node.x1);
+    expect(cluster.y1).toBeGreaterThan(node.y1);
+  });
+
+  it("grows a stack's height as its layers spread apart", () => {
+    const s = new Scene();
+    const layers = ["os", "deps", "app"].map((id) => ({ id, label: id }));
+    s.stack("img", 0, 0, { title: "image", caption: "docker", icon: "layers", layers });
+    s.step({ title: "t", narrative: "n", insight: "i", code: "x" });
+    s.patchStack("img", { spread: 1, focus: "app" }).layer("img", "app", { state: "rebuilt" });
+    s.step({ title: "t", narrative: "n", insight: "i", code: "x" });
+    const [packed, exploded] = s.steps.map((st) => st.nodes[0]);
+    expect(estimateSize(exploded).h).toBeGreaterThan(estimateSize(packed).h);
+    expect(exploded.data.kind === "stack" && exploded.data.layers[2].state).toBe("rebuilt");
+  });
+
   it("stacks interchangeable siblings in creation order", () => {
     const [step] = buildSteps(loadBalancer, loadBalancer.defaultConfig, false);
     const y = (id: string) => step.nodes.find((n) => n.id === id)!.y;

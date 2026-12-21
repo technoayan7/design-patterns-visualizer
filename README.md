@@ -3,7 +3,8 @@
 An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has two tracks:
 
 - **LLD (low-level design):** 28 patterns, the 23 Gang-of-Four patterns plus 5 distributed-systems patterns.
-- **HLD (system design):** building blocks shown as live infrastructure, with traffic, failures and metrics. Each one comes with an interview card.
+- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics. Each one comes with an interview card.
+- **Infra (Docker & Kubernetes):** 6 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
 
 ### LLD track
 
@@ -19,8 +20,18 @@ An animated, step-through playground for software design, built with React 19, T
 | Category | Lessons |
 | --- | --- |
 | Scaling | Load Balancer (round robin vs least connections, health checks, crash a server) |
-| Caching | Cache-Aside with Redis (hit / miss, TTL, invalidation, Redis down) |
-| Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers) |
+| Traffic control | API Gateway (one front door: auth, rate limits, routing, request ids), Rate Limiter (token bucket vs fixed window, 429s) |
+| Caching | Cache-Aside with Redis (hit / miss, TTL, invalidation, Redis down), CDN (edge hits vs origin trips, new deploys, personal pages that must not be cached) |
+| Databases | Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
+| Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers), Queue vs Pub/Sub (one worker vs every subscriber, offline catch-up) |
+| Architecture | Idempotency Keys (safe retries, no double charges), Monolith vs Microservices (failure isolation, scaling one service) |
+
+### Infra track
+
+| Category | Lessons |
+| --- | --- |
+| Containers | Docker Image Layers (layer cache, ordering, `.dockerignore`), Containers vs Virtual Machines (shared kernel, start time, density) |
+| Kubernetes | Pods, Deployments & Services (desired state, scheduling, a pod or node dies), Rolling Updates (maxSurge, readiness, rollback), Autoscaling (HPA) (the formula, maxReplicas, CPU requests), Self-Healing (liveness, OOMKilled, CrashLoopBackOff) |
 
 Each pattern tells an everyday story — coffee add-ons for Decorator, a travel plug for Adapter, a vending machine for State, a YouTube channel for Observer, redialling a busy friend for Retry — with trigger chips that change the run. Every listing is a short (≈20–35 line), complete program with a tiny `main` that compiles and runs with only the standard library.
 
@@ -33,7 +44,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Split compare** (`S`): pattern and anti-pattern side by side, each with a coupling score (max fan-out + hard-wired dependencies). Click a half to focus it.
 - **Quiz mode** (`Q`): before each call, click the node you think receives it. Score is tracked per run.
-- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD lessons ship runnable Java, Go and Python plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
+- **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share State URL**: pattern, step, mode, speed, language and trigger config in the address bar.
 - Light and dark themes (`T`, follows the OS by default), honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
@@ -48,7 +59,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; HLD lessons must have an interview card |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; HLD and Infra lessons must have an interview card |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
@@ -80,11 +91,11 @@ Each pattern exports a `PatternDefinition`. Its `build(config)` drives a `Scene`
 
 Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows.
 
-System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
+System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). Groups can contain groups, so a Kubernetes cluster wraps its nodes and each node wraps its pods. A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. `s.stack()` draws a 2.5D layer stack (layers listed bottom first, each `cached` / `rebuilt` / `new` / `removed`); `spread` (0–1) pulls the planes apart and `focus` lifts one, and `s.layer()` / `s.patchStack()` change them between steps. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 
 `guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers (required on the HLD track). `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
 
-Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`) whose tags are optional.
+Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`) whose tags are optional.
 
 ## License
 

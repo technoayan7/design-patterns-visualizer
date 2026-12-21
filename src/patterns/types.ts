@@ -1,8 +1,8 @@
 import type { IconName } from "../components/flow/icons";
 
 /** Tracks are the top-level sections of the library; each category belongs to one. */
-export type Track = "lld" | "hld";
-export const TRACKS: readonly Track[] = ["lld", "hld"];
+export type Track = "lld" | "hld" | "infra";
+export const TRACKS: readonly Track[] = ["lld", "hld", "infra"];
 
 export type Category =
   // LLD: design patterns
@@ -12,8 +12,14 @@ export type Category =
   | "distributed"
   // HLD: system-design building blocks
   | "scaling"
+  | "traffic"
   | "caching"
-  | "messaging";
+  | "databases"
+  | "messaging"
+  | "architecture"
+  // Infra: containers and Kubernetes
+  | "containers"
+  | "orchestration";
 
 /** Every id the app knows about, in no particular order (the drawer order lives in index.ts). */
 export const ALL_PATTERN_IDS = [
@@ -53,14 +59,30 @@ export const ALL_PATTERN_IDS = [
   "loadBalancer",
   "cacheAside",
   "kafkaGroups",
+  "apiGateway",
+  "rateLimiter",
+  "cdn",
+  "dbReplication",
+  "sharding",
+  "capTheorem",
+  "pubSub",
+  "idempotency",
+  "microservices",
+  // Infra
+  "dockerLayers",
+  "containerVsVm",
+  "k8sBasics",
+  "rollingUpdate",
+  "hpa",
+  "selfHealing",
 ] as const;
 export type PatternId = (typeof ALL_PATTERN_IDS)[number];
 /** Languages whose listings are complete programs (compiled and run by `npm run snippets`). */
 export type ProgramLang = "java" | "cpp" | "go" | "python" | "rust";
 export const PROGRAM_LANGS: readonly ProgramLang[] = ["java", "cpp", "go", "python", "rust"];
 /** Real-world reference listings for system-design lessons: config files and CLI sessions. */
-export type RefLang = "nginx" | "redis" | "kafka";
-export const REF_LANGS: readonly RefLang[] = ["nginx", "redis", "kafka"];
+export type RefLang = "nginx" | "redis" | "kafka" | "dockerfile" | "yaml" | "shell" | "sql";
+export const REF_LANGS: readonly RefLang[] = ["nginx", "redis", "kafka", "dockerfile", "yaml", "shell", "sql"];
 export type Lang = ProgramLang | RefLang;
 /** Every code tab, in display order. A lesson shows the ones its snippets provide. */
 export const LANGS: readonly Lang[] = [...PROGRAM_LANGS, ...REF_LANGS];
@@ -130,6 +152,34 @@ export type InfraNodeData = {
   ghost?: boolean;
 };
 
+/** What happened to a layer on this step (drives its colour and badge). */
+export type LayerState = "cached" | "rebuilt" | "new" | "idle" | "removed";
+
+export interface StackLayer {
+  id: string;
+  label: string;
+  /** Small right-hand detail: size, command, version… */
+  detail?: string;
+  state?: LayerState;
+}
+
+/**
+ * A 2.5D stack of tilted planes: Docker image layers, hardware → OS → runtime → app,
+ * the network stack. `spread` pulls the planes apart (0 = packed, 1 = exploded).
+ */
+export type StackNodeData = {
+  kind: "stack";
+  title: string;
+  caption: string;
+  icon: IconName;
+  /** Bottom first: the first layer is drawn at the bottom of the stack. */
+  layers: StackLayer[];
+  spread: number;
+  /** Highlighted layer id. */
+  focus?: string;
+  tone?: Tone;
+};
+
 /**
  * A labelled box drawn behind its members (a Kafka topic around its partitions, a consumer
  * group around its consumers). Groups cannot be edge endpoints; size is computed from members.
@@ -137,6 +187,7 @@ export type InfraNodeData = {
 export type GroupNodeData = {
   kind: "group";
   title: string;
+  /** Node ids, or other group ids (a Kubernetes node inside a cluster, a pod inside a node). */
   members: string[];
   icon?: IconName;
   tone?: Tone;
@@ -145,7 +196,7 @@ export type GroupNodeData = {
   height?: number;
 };
 
-export type SimNodeData = UmlNodeData | PayloadNodeData | InfraNodeData | GroupNodeData;
+export type SimNodeData = UmlNodeData | PayloadNodeData | InfraNodeData | GroupNodeData | StackNodeData;
 
 export interface SimNode {
   id: string;

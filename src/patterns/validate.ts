@@ -59,6 +59,14 @@ function checkSteps(label: string, steps: SimStep[], code: CodeSource, errors: s
       if (n.data.kind !== "group") continue;
       for (const m of n.data.members) if (!ids.has(m)) errors.push(`${at}: group "${n.id}" member "${m}" not on stage`);
     }
+    for (const n of step.nodes) {
+      if (n.data.kind !== "stack") continue;
+      const layerIds = n.data.layers.map((l) => l.id);
+      if (new Set(layerIds).size !== layerIds.length) errors.push(`${at}: stack "${n.id}" has duplicate layer ids`);
+      if (n.data.layers.length > 7) errors.push(`${at}: stack "${n.id}" has more than 7 layers`);
+      if (n.data.spread < 0 || n.data.spread > 1) errors.push(`${at}: stack "${n.id}" spread must be 0–1`);
+      if (n.data.focus && !layerIds.includes(n.data.focus)) errors.push(`${at}: stack "${n.id}" focuses unknown layer "${n.data.focus}"`);
+    }
     const groups = new Set(step.nodes.filter((n) => n.data.kind === "group").map((n) => n.id));
     for (const e of step.edges) {
       if (groups.has(e.source) || groups.has(e.target)) errors.push(`${at}: edge "${e.id}" touches a group (connect its members instead)`);
@@ -112,7 +120,7 @@ export function validatePattern(def: PatternDefinition, snippets: PatternSnippet
     }
   }
   // Interview card: required for system-design lessons.
-  if (track === "hld" && !def.interview) errors.push(`${def.id}: missing interview card`);
+  if (track !== "lld" && !def.interview) errors.push(`${def.id}: missing interview card`);
   if (def.interview) {
     if (def.interview.followUps.length < 2) errors.push(`${def.id}: interview needs at least 2 follow-ups`);
     if (def.interview.tradeoffs.length < 2) errors.push(`${def.id}: interview needs at least 2 trade-offs`);

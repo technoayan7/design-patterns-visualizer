@@ -23,12 +23,13 @@ import { PacketEdge } from "./PacketEdge";
 import { GroupNode } from "./GroupNode";
 import { InfraNode } from "./InfraNode";
 import { PayloadNode } from "./PayloadNode";
+import { StackNode } from "./StackNode";
 import { PlaybackDock } from "./PlaybackDock";
 import { TriggerChips } from "./TriggerChips";
 import { UmlNode } from "./UmlNode";
 import { StageContext, toFlow, type FlowNode } from "./flowTypes";
 
-const nodeTypes: NodeTypes = { uml: UmlNode, payload: PayloadNode, infra: InfraNode, group: GroupNode };
+const nodeTypes: NodeTypes = { uml: UmlNode, payload: PayloadNode, infra: InfraNode, group: GroupNode, stack: StackNode };
 const edgeTypes: EdgeTypes = { packet: PacketEdge };
 const FIT = { padding: { top: "84px", bottom: "128px", left: "56px", right: "56px" }, maxZoom: 1.05 } as const;
 

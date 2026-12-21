@@ -53,7 +53,25 @@ const REDIS_KEYWORDS = [
 /** The tokenizer splits on "-", so CLI names and flags are matched word by word. */
 const KAFKA_KEYWORDS = ["kafka", "topics", "console", "producer", "consumer", "groups", "create", "describe", "topic", "group", "partitions"];
 
+const DOCKERFILE_KEYWORDS = ["FROM", "RUN", "COPY", "ADD", "WORKDIR", "ENV", "EXPOSE", "CMD", "ENTRYPOINT", "ARG", "USER", "AS", "HEALTHCHECK"];
+
+const YAML_KEYWORDS = [
+  "apiVersion", "kind", "metadata", "spec", "replicas", "selector", "template", "containers", "image", "ports",
+  "resources", "limits", "requests", "strategy", "livenessProbe", "readinessProbe", "true", "false",
+];
+
+const SHELL_KEYWORDS = ["kubectl", "docker", "curl", "get", "apply", "describe", "logs", "rollout", "scale", "build", "run", "push", "echo"];
+
+const SQL_KEYWORDS = [
+  "SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "INDEX",
+  "PRIMARY", "KEY", "UNIQUE", "BEGIN", "COMMIT", "ROLLBACK", "AND", "OR", "NOT", "NULL", "ON", "CONFLICT", "DO", "NOTHING",
+];
+
 const KEYWORDS: Record<Lang, Set<string>> = {
+  dockerfile: new Set(DOCKERFILE_KEYWORDS),
+  yaml: new Set(YAML_KEYWORDS),
+  shell: new Set(SHELL_KEYWORDS),
+  sql: new Set(SQL_KEYWORDS),
   nginx: new Set(NGINX_KEYWORDS),
   redis: new Set(REDIS_KEYWORDS),
   kafka: new Set(KAFKA_KEYWORDS),
@@ -66,8 +84,9 @@ const KEYWORDS: Record<Lang, Set<string>> = {
 
 const TOKEN_BODY =
   String.raw`(R"\(.*?\)"|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([^\sA-Za-z_$\d])`;
-/** Python comments start with `#`; everything else here uses `//`. */
-const TOKEN_RE: Record<"slash" | "hash", RegExp> = {
+/** C-family comments start with `//`, SQL with `--`, Python and config / shell tabs with `#`. */
+const TOKEN_RE: Record<"slash" | "hash" | "dash", RegExp> = {
+  dash: new RegExp(String.raw`(--.*$)|` + TOKEN_BODY, "g"),
   slash: new RegExp(String.raw`(\/\/.*$)|` + TOKEN_BODY, "g"),
   hash: new RegExp(String.raw`(#.*$)|` + TOKEN_BODY, "g"),
 };
@@ -76,7 +95,8 @@ const TOKEN_RE: Record<"slash" | "hash", RegExp> = {
 export function tokenize(line: string, lang: Lang): Token[] {
   const tokens: Token[] = [];
   const keywords = KEYWORDS[lang];
-  const re = TOKEN_RE[lang === "java" || lang === "cpp" || lang === "go" || lang === "rust" ? "slash" : "hash"];
+  const style = lang === "sql" ? "dash" : lang === "java" || lang === "cpp" || lang === "go" || lang === "rust" ? "slash" : "hash";
+  const re = TOKEN_RE[style];
   let match: RegExpExecArray | null;
   re.lastIndex = 0;
   while ((match = re.exec(line))) {

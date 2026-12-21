@@ -5,12 +5,19 @@ const UML_W = 244;
 export const INFRA_W = 196;
 const GROUP_PAD = 18;
 const GROUP_HEAD = 30;
+/** Stack (2.5D layers) geometry, shared with StackNode. */
+export const STACK = { w: 380, head: 46, plane: 112, packed: 16, exploded: 50 } as const;
+
+export function stackGap(spread: number): number {
+  return STACK.packed + (STACK.exploded - STACK.packed) * Math.max(0, Math.min(1, spread));
+}
 const RANK_SEP = 110;
 const NODE_SEP = 46;
 
 export function estimateSize(node: SimNode): { w: number; h: number } {
   const d = node.data;
   if (d.kind === "group") return { w: d.width ?? 0, h: d.height ?? 0 };
+  if (d.kind === "stack") return { w: STACK.w, h: STACK.head + STACK.plane + Math.max(0, d.layers.length - 1) * stackGap(d.spread) + 12 };
   if (d.kind === "infra") return { w: INFRA_W, h: 58 + d.props.length * 18 + (d.load !== undefined ? 14 : 0) };
   if (d.kind === "payload") {
     const n = d.layers.length;
@@ -108,9 +115,12 @@ export function applyAutoLayout(steps: SimStep[]): SimStep[] {
   for (const [id, { w, h }] of sizes) g.setNode(id, { width: w, height: h });
   // Members of a group are laid out together (dagre compound nodes); the group box itself
   // is sized afterwards by fitGroups, so it never takes part in ranking.
+  // Groups can nest (cluster → node → pod), so a member may itself be a group.
+  const groupIds = new Set(parents.values());
   for (const [member, group] of parents) {
-    if (!sizes.has(member)) continue;
+    if (!sizes.has(member) && !groupIds.has(member)) continue;
     if (!g.hasNode(group)) g.setNode(group, { paddingTop: GROUP_HEAD });
+    if (!g.hasNode(member)) g.setNode(member, { paddingTop: GROUP_HEAD });
     g.setParent(member, group);
   }
 
@@ -157,34 +167,56 @@ export function applyAutoLayout(steps: SimStep[]): SimStep[] {
 
 /**
  * Sizes and places every group box around its members' largest appearance across the run,
- * so the box stays put while members come and go.
+ * so the box stays put while members come and go. Groups may contain groups: inner boxes
+ * are sized first and the outer box wraps them.
  */
 export function fitGroups(steps: SimStep[]): SimStep[] {
-  const bounds = new Map<string, { x0: number; y0: number; x1: number; y1: number }>();
+  type Rect = { x0: number; y0: number; x1: number; y1: number };
+  const grow = (a: Rect | undefined, b: Rect): Rect =>
+    a ? { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } : b;
+
+  const boxes = new Map<string, Rect>();
+  const members = new Map<string, Set<string>>();
   for (const step of steps) {
-    const byId = new Map(step.nodes.map((n) => [n.id, n]));
-    for (const node of step.nodes) {
-      if (node.data.kind !== "group") continue;
-      for (const id of node.data.members) {
-        const m = byId.get(id);
-        if (!m || m.data.kind === "group") continue;
-        const { w, h } = estimateSize(m);
-        const b = bounds.get(node.id) ?? { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-        bounds.set(node.id, { x0: Math.min(b.x0, m.x), y0: Math.min(b.y0, m.y), x1: Math.max(b.x1, m.x + w), y1: Math.max(b.y1, m.y + h) });
+    for (const n of step.nodes) {
+      if (n.data.kind === "group") {
+        members.set(n.id, new Set([...(members.get(n.id) ?? []), ...n.data.members]));
+        continue;
       }
+      const { w, h } = estimateSize(n);
+      boxes.set(n.id, grow(boxes.get(n.id), { x0: n.x, y0: n.y, x1: n.x + w, y1: n.y + h }));
     }
   }
-  if (bounds.size === 0) return steps;
+  if (members.size === 0) return steps;
+
+  const groupRects = new Map<string, Rect>();
+  const resolve = (id: string, path: Set<string>): Rect | undefined => {
+    if (groupRects.has(id)) return groupRects.get(id);
+    if (path.has(id)) return undefined; // a cycle: ignore rather than loop forever
+    path.add(id);
+    let inner: Rect | undefined;
+    for (const m of members.get(id) ?? []) {
+      const r = members.has(m) ? resolve(m, path) : boxes.get(m);
+      if (r) inner = grow(inner, r);
+    }
+    path.delete(id);
+    if (!inner) return undefined;
+    const rect = { x0: inner.x0 - GROUP_PAD, y0: inner.y0 - GROUP_PAD - GROUP_HEAD, x1: inner.x1 + GROUP_PAD, y1: inner.y1 + GROUP_PAD };
+    groupRects.set(id, rect);
+    return rect;
+  };
+  for (const id of members.keys()) resolve(id, new Set());
+
   return steps.map((step) => ({
     ...step,
     nodes: step.nodes.map((node) => {
-      const b = bounds.get(node.id);
-      if (!b || node.data.kind !== "group") return node;
+      const r = groupRects.get(node.id);
+      if (!r || node.data.kind !== "group") return node;
       return {
         ...node,
-        x: Math.round(b.x0 - GROUP_PAD),
-        y: Math.round(b.y0 - GROUP_PAD - GROUP_HEAD),
-        data: { ...node.data, width: Math.round(b.x1 - b.x0 + GROUP_PAD * 2), height: Math.round(b.y1 - b.y0 + GROUP_PAD * 2 + GROUP_HEAD) },
+        x: Math.round(r.x0),
+        y: Math.round(r.y0),
+        data: { ...node.data, width: Math.round(r.x1 - r.x0), height: Math.round(r.y1 - r.y0) },
       };
     }),
   }));

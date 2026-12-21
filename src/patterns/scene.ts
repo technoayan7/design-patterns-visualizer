@@ -4,6 +4,8 @@ import type {
   HeapEntry,
   HeapKind,
   InfraNodeData,
+  StackLayer,
+  StackNodeData,
   Metric,
   NodeProp,
   PatternConfig,
@@ -88,6 +90,27 @@ export class Scene {
   /** Labelled box drawn around `members` (use with `layout: "auto"`). */
   group(id: string, input: Omit<GroupNodeData, "kind" | "width" | "height">): this {
     this.nodes.set(id, { id, x: 0, y: 0, data: { kind: "group", ...input } });
+    return this;
+  }
+
+  /** 2.5D stack of tilted layers (bottom first). */
+  stack(id: string, x: number, y: number, input: Omit<StackNodeData, "kind" | "spread"> & { spread?: number }): this {
+    this.nodes.set(id, { id, x, y, data: { kind: "stack", spread: 0, ...input } });
+    return this;
+  }
+
+  patchStack(id: string, patch: Partial<Omit<StackNodeData, "kind">>): this {
+    const node = this.nodes.get(id);
+    if (node && node.data.kind === "stack") node.data = { ...node.data, ...patch };
+    return this;
+  }
+
+  /** Change one layer of a stack (its state, detail or label). */
+  layer(id: string, layerId: string, patch: Partial<StackLayer>): this {
+    const node = this.nodes.get(id);
+    if (node && node.data.kind === "stack") {
+      node.data = { ...node.data, layers: node.data.layers.map((l) => (l.id === layerId ? { ...l, ...patch } : l)) };
+    }
     return this;
   }
 
