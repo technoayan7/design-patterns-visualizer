@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from "@xyflow/react";
 import { animate, motion } from "framer-motion";
-import { PACKET_BASE_MS } from "../../lib/theme";
+import { PACKET_BASE_MS, ink } from "../../lib/theme";
 import { useStage, type PacketData, type PacketFlowEdge } from "./flowTypes";
 
 const TAIL = 0.16;
@@ -110,7 +110,7 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
             <text
               textAnchor="middle"
               dominantBaseline="central"
-              fill={packet.color}
+              style={{ fill: ink(packet.color) }}
               fontFamily="'JetBrains Mono', ui-monospace, monospace"
               fontSize={12}
               fontWeight={600}

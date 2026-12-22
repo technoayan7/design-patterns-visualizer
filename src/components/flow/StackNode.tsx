@@ -1,7 +1,7 @@
 import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { SPRING, TONE_COLOR, toneColor, withAlpha } from "../../lib/theme";
+import { SPRING, TONE_COLOR, ink, toneColor, withAlpha } from "../../lib/theme";
 import { STACK, stackGap } from "../../patterns/layout";
 import type { LayerState } from "../../patterns/types";
 import { ICONS } from "./icons";
@@ -46,10 +46,10 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
       >
         <div className="flex items-center gap-2.5 px-3" style={{ height: STACK.head }}>
           <div className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: withAlpha(color, 0.14), border: `1px solid ${withAlpha(color, 0.35)}` }}>
-            <Icon size={15} color={color} />
+            <Icon size={15} color={ink(color)} />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: withAlpha(color, 0.9) }}>
+            <div className="truncate text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: ink(color) }}>
               {data.caption}
             </div>
             <div className="truncate text-[15px] font-semibold leading-tight text-zinc-100">{data.title}</div>
@@ -91,7 +91,7 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
                 <div className="absolute flex items-center gap-1.5" style={{ left: 206, top: STACK.plane / 2 - 10, right: 10 }}>
                   <span className="h-px w-3 shrink-0" style={{ background: withAlpha(tint, 0.6) }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold leading-tight" style={{ color: focused ? tint : "var(--color-zinc-200)" }}>
+                    <span className="block truncate text-[13px] font-semibold leading-tight" style={{ color: focused ? ink(tint) : "var(--color-zinc-200)" }}>
                       {layer.label}
                     </span>
                     <span className="flex items-center gap-1 truncate font-mono text-[11px] text-zinc-500">
@@ -104,7 +104,7 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
                             className="rounded px-1 font-semibold uppercase"
-                            style={{ color: tint, background: withAlpha(tint, 0.14) }}
+                            style={{ color: ink(tint), background: withAlpha(tint, 0.14) }}
                           >
                             {state.label}
                           </motion.span>

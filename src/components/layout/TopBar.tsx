@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Circle, Columns2, GraduationCap, Hammer, Link2, Menu, Moon, Square, Sun, Volume2, VolumeX, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 import type { RecorderState } from "../../hooks/useRecorder";
-import { ANTI_COLOR, CATEGORY_META, TRACK_META, SPRING, withAlpha } from "../../lib/theme";
+import { ANTI_COLOR, CATEGORY_META, TRACK_META, SPRING, ink, withAlpha } from "../../lib/theme";
 import type { PatternDefinition } from "../../patterns/types";
 import type { ThemeMode } from "../../lib/themeMode";
 import { MoreMenu } from "./MoreMenu";
@@ -58,7 +58,7 @@ function IconToggle({
       aria-label={label}
       title={label}
       className={`flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-800 text-[12.5px] font-medium transition-colors hover:border-zinc-700 max-sm:hidden ${text ? "xl:px-2.5" : ""}`}
-      style={{ color: on ? color : "var(--color-zinc-400)", background: on ? withAlpha(color, 0.1) : "transparent" }}
+      style={{ color: on ? ink(color) : "var(--color-zinc-400)", background: on ? withAlpha(color, 0.1) : "transparent" }}
     >
       {children}
       {text && <span className="hidden xl:inline">{text}</span>}
@@ -123,7 +123,7 @@ export function TopBar(props: Props) {
           layout
           transition={SPRING}
           className="hidden rounded-full 2xl:inline px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
-          style={{ color: meta.color, background: withAlpha(meta.color, 0.12), boxShadow: `inset 0 0 0 1px ${withAlpha(meta.color, 0.4)}` }}
+          style={{ color: ink(meta.color), background: withAlpha(meta.color, 0.12), boxShadow: `inset 0 0 0 1px ${withAlpha(meta.color, 0.4)}` }}
         >
           {meta.label}
         </motion.span>
@@ -191,7 +191,7 @@ export function TopBar(props: Props) {
           title={audio ? "Turn sound off" : "Turn sound on"}
           aria-label={audio ? "Turn sound off" : "Turn sound on"}
           className="grid size-9 place-items-center rounded-xl border border-zinc-800 transition-colors hover:border-zinc-700 max-sm:hidden"
-          style={{ color: audio ? meta.color : "var(--color-zinc-500)", background: audio ? withAlpha(meta.color, 0.1) : "transparent" }}
+          style={{ color: audio ? ink(meta.color) : "var(--color-zinc-500)", background: audio ? withAlpha(meta.color, 0.1) : "transparent" }}
         >
           {audio ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </motion.button>

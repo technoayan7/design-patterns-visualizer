@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { SPRING, TONE_COLOR, toneColor, withAlpha } from "../../lib/theme";
+import { SPRING, TONE_COLOR, ink, toneColor, withAlpha } from "../../lib/theme";
 import { INFRA_W, propLines } from "../../patterns/layout";
 import { ICONS } from "./icons";
 import { Handles } from "./Handles";
@@ -55,7 +55,7 @@ function InfraNodeImpl({ data }: NodeProps<InfraFlowNode>) {
             className="relative grid size-9 shrink-0 place-items-center rounded-xl"
             style={{ background: withAlpha(color, 0.14), border: `1px solid ${withAlpha(color, 0.35)}` }}
           >
-            <Icon size={17} color={color} strokeWidth={2} />
+            <Icon size={17} color={ink(color)} strokeWidth={2} />
             <AnimatePresence>
               {down && (
                 <motion.span
@@ -72,7 +72,7 @@ function InfraNodeImpl({ data }: NodeProps<InfraFlowNode>) {
             </AnimatePresence>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="line-clamp-2 text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: withAlpha(color, 0.9) }}>
+            <div className="line-clamp-2 text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: ink(color) }}>
               {data.caption}
             </div>
             <div className="truncate text-[15px] font-semibold leading-tight text-zinc-100">{data.title}</div>
@@ -80,7 +80,7 @@ function InfraNodeImpl({ data }: NodeProps<InfraFlowNode>) {
           {data.status && (
             <span
               className="flex shrink-0 items-center gap-1 rounded-full font-mono text-[11px] font-semibold uppercase"
-              style={{ color: STATUS_COLOR[data.status] }}
+              style={{ color: ink(STATUS_COLOR[data.status]) }}
               title={STATUS_LABEL[data.status]}
             >
               <motion.span
@@ -119,7 +119,7 @@ function InfraNodeImpl({ data }: NodeProps<InfraFlowNode>) {
                           exit={{ opacity: 0, y: 8 }}
                           transition={{ duration: 0.6, ease: "easeOut" }}
                           className={`block rounded px-1 text-right ${propLines("infra", p) ? "break-words" : "truncate"}`}
-                          style={{ color: toned ?? "var(--color-zinc-200)" }}
+                          style={{ color: toned ? ink(toned) : "var(--color-zinc-200)" }}
                           title={p.value}
                         >
                           {p.value}

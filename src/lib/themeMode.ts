@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 export type ThemeMode = "dark" | "light";
 
@@ -10,16 +11,29 @@ export const PALETTE: Record<ThemeMode, { idleEdge: string; dots: string; canvas
   light: { idleEdge: "#a1a1aa", dots: "#d4d4d8", canvas: "#f4f4f5" },
 };
 
-export function readInitialTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+/** The theme picked on an earlier visit, if any. Storage can be blocked; the site must still open. */
+function readChoice(): ThemeMode | null {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === "dark" || stored === "light" ? stored : null;
+  } catch {
+    return null;
+  }
 }
 
-/** Owns the theme: persists it and mirrors it onto <html> so the CSS palette swaps. */
+function saveChoice(mode: ThemeMode) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    /* storage is blocked: the choice lasts until the page closes */
+  }
+}
+
+/** Owns the theme: follows the OS until the user picks one, and mirrors it onto <html> so the CSS palette swaps. */
 export function useThemeMode() {
-  const [mode, setMode] = useState<ThemeMode>(readInitialTheme);
+  const [choice, setChoice] = useState(readChoice);
+  const osLight = useMediaQuery("(prefers-color-scheme: light)");
+  const mode: ThemeMode = choice ?? (osLight ? "light" : "dark");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -27,8 +41,11 @@ export function useThemeMode() {
     root.classList.toggle("dark", mode === "dark");
     root.style.colorScheme = mode;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTE[mode].canvas);
-    window.localStorage.setItem(STORAGE_KEY, mode);
   }, [mode]);
 
-  return [mode, setMode] as const;
+  const pick = (next: ThemeMode) => {
+    setChoice(next);
+    saveChoice(next);
+  };
+  return [mode, pick] as const;
 }

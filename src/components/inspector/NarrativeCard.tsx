@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb, MessageSquareQuote, Ruler, Scale, ScrollText } from "lucide-react";
-import { CATEGORY_META, TRACK_META, toneColor } from "../../lib/theme";
+import { CATEGORY_META, TRACK_META, ink, toneColor } from "../../lib/theme";
 import { PATTERN_BY_ID } from "../../patterns";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { splitTerms } from "../../lib/glossary";
@@ -101,7 +101,7 @@ function MetricTiles({ metrics, accent }: { metrics: Metric[]; accent: string })
                   exit={{ opacity: 0, y: 10 }}
                   transition={{ duration: 0.35 }}
                   className="font-mono text-[15px] font-semibold tabular-nums leading-5"
-                  style={{ color }}
+                  style={{ color: ink(color) }}
                 >
                   {m.value}
                 </motion.div>
@@ -166,7 +166,7 @@ function InterviewView({ card, accent }: { card: InterviewCard; accent: string }
   return (
     <div className="space-y-4">
       <section className="rounded-xl border px-3 py-2.5" style={{ borderColor: withAlpha(accent, 0.3), background: withAlpha(accent, 0.07) }}>
-        <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: accent }}>
+        <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: ink(accent) }}>
           <MessageSquareQuote size={13} /> Say this first (60 seconds)
         </h4>
         <p className="text-[14px] leading-relaxed text-zinc-300">{explained(card.pitch, accent)}</p>
@@ -274,9 +274,9 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
     ...(interview ? ([["interview", "Interview", <MessageSquareQuote key="i" size={13} />]] as const) : []),
   ] as const;
   return (
-    <section className={`scroll-thin flex flex-col overflow-y-auto border-t border-zinc-800/80 ${fill ? "min-h-0 flex-1" : "max-h-[52%] min-h-[260px]"}`}>
+    <section aria-label="Lesson notes" data-arrow-scroll className={`scroll-thin flex flex-col overflow-y-auto border-t border-zinc-800/80 ${fill ? "min-h-0 flex-1" : "max-h-[52%] min-h-[260px]"}`}>
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/85 px-4 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-0.5 text-[12px] font-medium" role="tablist" aria-label="Lesson notes">
+        <div className="flex items-center gap-0.5 text-[12px] font-medium" role="tablist" aria-label="Notes tabs">
           {tabs.map(([id, label, icon]) => (
             <button
               key={id}
@@ -289,7 +289,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
               style={{ color: tab === id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
             >
               {tab === id && <motion.span layoutId="narrativeTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />}
-              <span style={{ color: tab === id ? accent : undefined }}>{icon}</span>
+              <span style={{ color: tab === id ? ink(accent) : undefined }}>{icon}</span>
               {label}
             </button>
           ))}
@@ -324,9 +324,9 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
               className="flex gap-2.5 rounded-xl border px-3 py-2.5"
               style={{ borderColor: withAlpha(accent, 0.3), background: withAlpha(accent, 0.07) }}
             >
-              <Lightbulb size={15} color={accent} className="mt-0.5 shrink-0" />
+              <Lightbulb size={15} color={ink(accent)} className="mt-0.5 shrink-0" />
               <p className="text-[13.5px] leading-relaxed text-zinc-300">
-                <span className="font-semibold" style={{ color: accent }}>
+                <span className="font-semibold" style={{ color: ink(accent) }}>
                   {insightLabel ?? (anti ? meta.antiInsight : meta.insight)} ·{" "}
                 </span>
                 {explained(step.insight, accent)}
@@ -358,7 +358,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
                   >
                     <span
                       className="w-12 shrink-0 rounded px-1 text-center text-[10.5px] font-semibold"
-                      style={{ color: style.color, background: withAlpha(style.color, 0.12) }}
+                      style={{ color: ink(style.color), background: withAlpha(style.color, 0.12) }}
                     >
                       {style.label}
                     </span>

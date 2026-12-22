@@ -71,8 +71,17 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/**
+ * A colour for text. Accents are picked to glow on black, so the light theme caps how bright
+ * they may be (`--ink` in index.css). Keep the plain colour for borders, glows and bars.
+ */
+export function ink(color: string): string {
+  return `oklch(from ${color} min(l, var(--ink)) c h)`;
+}
+
 export const SPRING = { type: "spring", stiffness: 350, damping: 30 } as const;
 export const SOFT_SPRING = { type: "spring", stiffness: 220, damping: 26 } as const;
 
+/** Shortest time a step is shown at 1x; `readingMs` adds time for its text. */
 export const STEP_BASE_MS = 1900;
 export const PACKET_BASE_MS = 950;

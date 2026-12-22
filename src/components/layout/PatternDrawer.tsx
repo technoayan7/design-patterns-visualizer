@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
-import { CATEGORY_META, SPRING, TRACK_META, withAlpha } from "../../lib/theme";
+import { CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "../../lib/theme";
 import { CATEGORIES, PATTERNS, getPattern } from "../../patterns";
 import { TRACKS, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "./MiniPreview";
@@ -131,7 +131,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
             <div key={cat}>
               <div className="mb-1.5 flex h-5 items-center gap-2 px-2">
                 <span className="size-1.5 shrink-0 rounded-full" style={{ background: meta.color, boxShadow: `0 0 8px ${meta.color}` }} />
-                {open && <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: meta.color }}>{meta.label}</span>}
+                {open && <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: ink(meta.color) }}>{meta.label}</span>}
               </div>
               <div className="space-y-1">
                 {items.map((p) => {
@@ -171,7 +171,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
                       ) : (
                         <span
                           className="relative grid size-8 place-items-center rounded-lg font-mono text-[11px] font-semibold"
-                          style={{ color: active ? meta.color : "var(--color-zinc-400)" }}
+                          style={{ color: active ? ink(meta.color) : "var(--color-zinc-400)" }}
                         >
                           {p.name.slice(0, 2)}
                         </span>

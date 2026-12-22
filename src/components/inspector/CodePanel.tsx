@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import { Check, Code2, Copy } from "lucide-react";
-import { SPRING, withAlpha } from "../../lib/theme";
+import { SPRING, ink, withAlpha } from "../../lib/theme";
 import { parseSource, type ParsedCode } from "../../patterns/code";
 import type { CodeSource, Lang } from "../../patterns/types";
 import { TOKEN_CLASS, tokenize } from "./highlight";
@@ -93,7 +93,7 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
     <section className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-2.5">
         <div className="flex items-center gap-2 text-[12px] text-zinc-400">
-          <Code2 size={14} color={accent} />
+          <Code2 size={14} color={ink(accent)} />
           <span className="font-mono text-zinc-300">
             {fileName}
             <span className="text-zinc-500">{ext}</span>
@@ -108,7 +108,7 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
           title="Copy code"
           className="grid size-7 place-items-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-40"
         >
-          {copied ? <Check size={13} color={accent} /> : <Copy size={13} />}
+          {copied ? <Check size={13} color={ink(accent)} /> : <Copy size={13} />}
         </button>
         <LayoutGroup id="lang-tabs">
           <div className="flex rounded-lg bg-zinc-950/70 p-0.5" role="tablist" aria-label="Language">
@@ -133,7 +133,7 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
         </div>
       </header>
 
-      <div ref={scrollRef} className="scroll-thin relative min-h-0 flex-1 overflow-auto py-2">
+      <div ref={scrollRef} data-arrow-scroll className="scroll-thin relative min-h-0 flex-1 overflow-auto py-2">
         {!source && (
           <div className="space-y-2 px-4 py-2" aria-label="Loading code">
             {[72, 54, 88, 40, 66, 58].map((w, i) => (
@@ -175,7 +175,7 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
                   )}
                   <span
                     className="relative w-11 shrink-0 select-none pr-3 text-right tabular-nums"
-                    style={{ color: active ? accent : "var(--color-zinc-600)" }}
+                    style={{ color: active ? ink(accent) : "var(--color-zinc-600)" }}
                   >
                     {i + 1}
                   </span>

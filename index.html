@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090b" />
     <script>
+      var t;
       try {
-        var t = localStorage.getItem("dpv-theme");
-        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        document.documentElement.className = t;
-        document.documentElement.style.colorScheme = t;
-      } catch (e) {}
+        t = localStorage.getItem("dpv-theme");
+      } catch (e) {} // storage is blocked: use the OS theme
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.className = t;
+      document.documentElement.style.colorScheme = t;
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

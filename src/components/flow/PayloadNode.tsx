@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Package } from "lucide-react";
-import { SPRING, withAlpha } from "../../lib/theme";
+import { SPRING, ink, withAlpha } from "../../lib/theme";
 import { Handles } from "./Handles";
 import { useStage, type PayloadFlowNode } from "./flowTypes";
 
@@ -54,7 +54,7 @@ function PayloadNodeImpl({ data }: NodeProps<PayloadFlowNode>) {
       >
         <div className="mb-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Package size={14} color={accent} />
+            <Package size={14} color={ink(accent)} />
             <span className="text-[14px] font-semibold text-zinc-100">{data.title}</span>
           </div>
           <span className="font-mono text-[11.5px] text-zinc-500">{n} layer{n === 1 ? "" : "s"}</span>
@@ -80,7 +80,7 @@ function PayloadNodeImpl({ data }: NodeProps<PayloadFlowNode>) {
                 >
                   <span
                     className="absolute left-2 top-[2px] font-mono text-[11px] font-semibold tracking-wider"
-                    style={{ color: layer.color }}
+                    style={{ color: ink(layer.color) }}
                   >
                     {layer.label}
                   </span>
