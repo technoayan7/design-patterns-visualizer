@@ -4,6 +4,7 @@ import { CATEGORY_META } from "../lib/theme";
 import {
   ALL_PATTERN_IDS,
   LANGS,
+  LEVELS,
   PROGRAM_LANGS,
   isProgramLang,
   type CodeSource,
@@ -119,12 +120,15 @@ export function validatePattern(def: PatternDefinition, snippets: PatternSnippet
       if (r.id === def.id) errors.push(`${def.id}: guide.related points at itself`);
     }
   }
-  // Interview card: required for system-design lessons.
-  if (track !== "lld" && !def.interview) errors.push(`${def.id}: missing interview card`);
-  if (def.interview) {
-    if (def.interview.followUps.length < 2) errors.push(`${def.id}: interview needs at least 2 follow-ups`);
-    if (def.interview.tradeoffs.length < 2) errors.push(`${def.id}: interview needs at least 2 trade-offs`);
-    if (!def.interview.pitch.trim()) errors.push(`${def.id}: interview pitch is empty`);
+  // Interview card: required for every lesson, with questions for every level.
+  if (!def.interview) errors.push(`${def.id}: missing interview card`);
+  else {
+    const { pitch, followUps, tradeoffs } = def.interview;
+    if (!pitch.trim()) errors.push(`${def.id}: interview pitch is empty`);
+    for (const level of LEVELS) {
+      if (!followUps.some((f) => f.level === level)) errors.push(`${def.id}: interview needs at least 1 ${level} question`);
+    }
+    if (tradeoffs.length < 2) errors.push(`${def.id}: interview needs at least 2 trade-offs`);
   }
   // Refactor walkthrough: ids resolve, tags exist in the pattern code in every language.
   if (!def.refactor?.length) errors.push(`${def.id}: missing refactor moves`);

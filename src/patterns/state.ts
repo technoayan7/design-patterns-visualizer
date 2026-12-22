@@ -257,6 +257,47 @@ export const state: PatternDefinition = {
       { id: "circuitBreaker", note: "A circuit breaker is a State machine: closed, open, half-open." },
     ],
   },
+  interview: {
+    pitch:
+      "State puts the rules for each **mode** into its own class. A vending machine can be `Idle`, `HasCoin` or `SoldOut`. The buttons are the same, but each state answers them in its own way and **decides which state comes next**. The machine just passes the button press to the current state, so there's no big `switch`.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does \"same button, different behaviour\" mean?",
+        a: "Press the button with no coin, and the machine asks for a coin. Press it after paying, and you get a drink. The button is the same. The current **state** decides what it does.",
+      },
+      {
+        level: "beginner",
+        q: "What was wrong with using `status = \"IDLE\"` and a `switch`?",
+        a: "Every method needs the same `switch`. A new mode, like *Maintenance*, means changing all of them. Miss one and the machine gives away free drinks. A typo in the text isn't caught either.",
+      },
+      {
+        level: "experienced",
+        q: "State vs Strategy?",
+        a: "They look the same in code. With **Strategy**, someone **outside** picks the option, such as car or bike, and it usually stays. With **State**, the states **switch themselves** as things happen, and they know about each other.",
+      },
+      {
+        level: "experienced",
+        q: "Who should decide the next state: the state or the machine?",
+        a: "If each state decides, the rules sit next to the behaviour, but states depend on each other. If the machine has a **table** of allowed moves, you see the whole flow at once. With many states, a table is easier to check and to draw.",
+      },
+      {
+        level: "senior",
+        q: "How would you model an order that moves from *paid* to *shipped* across many servers?",
+        a: "Keep the state in the **database**, not in an object. Change it with one safe update: `UPDATE … SET status = 'shipped' WHERE id = 7 AND status = 'paid'`. If no row changed, someone else moved it first. Also save each move in a history table, so you can answer *how did we get here?*",
+      },
+      {
+        level: "senior",
+        q: "The business adds a new state. What do you check before release?",
+        a: "Orders that are **already in progress**, and old code that has never heard of the new state. First release code that can **read** the new state, then code that **writes** it. Check reports and other services too, and decide what happens to an order that gets stuck.",
+      },
+    ],
+    tradeoffs: [
+      "Each mode is small and easy to test, but there are more classes.",
+      "It's easy to add a mode, but harder to see the whole flow in one place.",
+      "For two modes and one method, an `if` is clearer.",
+    ],
+  },
   refactor: [
     {
       title: "Pull Idle out of the switch",

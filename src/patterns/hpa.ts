@@ -341,18 +341,32 @@ export const hpa: PatternDefinition = {
       "The **Horizontal Pod Autoscaler** is a control loop: every 15 s it reads the pods' average CPU (as a % of their request) and computes `desired = ceil(current × currentCPU / target)`, clamped to min and max replicas. It scales out quickly and scales in only after a **stabilisation window** (5 min by default) to avoid flapping. If the new pods don't fit, the **cluster autoscaler** adds nodes.",
     followUps: [
       {
+        level: "beginner",
+        q: "What does the autoscaler do, in simple words?",
+        a: "It's like a shop that opens more checkouts when the queue gets long. When the pods are too busy, it starts more. When it's quiet again, it removes some, but slowly, in case the crowd comes back.",
+      },
+      {
+        level: "beginner",
+        q: "3 pods run at 90% CPU and the target is 60%. How many pods do you get?",
+        a: "`ceil(3 × 90 / 60) = ceil(4.5) = 5`. The work is now shared by 5 pods, so each one runs at about 54%.",
+      },
+      {
+        level: "experienced",
         q: "Why does the HPA need resource requests?",
         a: "Utilisation is measured as a percentage of the container's CPU **request**. Without a request there's nothing to divide by, the HPA shows `<unknown>` and never scales.",
       },
       {
+        level: "experienced",
         q: "HPA vs VPA vs cluster autoscaler?",
         a: "**HPA** changes the number of pods. **VPA** changes each pod's CPU/memory requests. The **cluster autoscaler** adds or removes nodes when pods can't be scheduled or nodes sit empty. HPA + cluster autoscaler is the usual pair.",
       },
       {
+        level: "experienced",
         q: "Can it scale on something other than CPU?",
         a: "Yes: memory, or custom and external metrics like requests per second or Kafka consumer lag (via Prometheus adapter or KEDA). Queue length is often a better signal for workers than CPU.",
       },
       {
+        level: "senior",
         q: "How do you handle a sudden spike?",
         a: "Autoscaling reacts in about a minute, so keep headroom (target 60–70%, not 90%), set a higher `minReplicas` before known events, and protect the rest with rate limiting and queues.",
       },

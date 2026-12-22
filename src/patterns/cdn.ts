@@ -277,20 +277,34 @@ export const cdn: PatternDefinition = {
       "A CDN is a network of **edge servers** in many cities that keep copies of my static files. A user's request goes to the nearest edge; on a **hit** it answers in ~10 ms, on a **miss** it fetches once from the origin and keeps the copy as long as `Cache-Control: max-age` allows. That cuts latency for users and bandwidth for the origin. For deploys I use **content-hashed file names**, so I can cache for a year and never serve stale code.",
     followUps: [
       {
-        q: "How do you update a file that's cached everywhere?",
-        a: "Best: **versioned names** (`app.3f9c.js` → `app.8a1d.js`), so the HTML points to a new URL. Otherwise **purge / invalidate** the path through the CDN's API, which takes seconds to reach every edge. Keep HTML itself on a short max-age.",
-      },
-      {
+        level: "beginner",
         q: "What should never be cached at the edge?",
         a: "Anything personal: account pages, carts, API responses with user data. Send `Cache-Control: private, no-store`, and be careful with cookies and `Vary` headers.",
       },
       {
+        level: "beginner",
+        q: "Why is a nearby copy so much faster?",
+        a: "Data can't travel faster than light, and a page needs several round trips. From India to a server in the US, each trip takes a quarter of a second or so. An edge server in the same city answers in about 10 ms.",
+      },
+      {
+        level: "experienced",
+        q: "How do you update a file that's cached everywhere?",
+        a: "Best: **versioned names** (`app.3f9c.js` → `app.8a1d.js`), so the HTML points to a new URL. Otherwise **purge / invalidate** the path through the CDN's API, which takes seconds to reach every edge. Keep HTML itself on a short max-age.",
+      },
+      {
+        level: "experienced",
         q: "Push or pull CDN?",
         a: "**Pull** (most common): edges fetch from the origin on the first miss. **Push**: you upload files to the CDN ahead of time, useful for big files like videos or game patches.",
       },
       {
+        level: "experienced",
         q: "How does the user reach the nearest edge?",
         a: "Through **DNS** (the CDN's DNS answers with a nearby edge's IP) or **anycast** (many edges share one IP and the network routes to the closest).",
+      },
+      {
+        level: "senior",
+        q: "You purge everything, and the origin falls over. What happened, and how do you prevent it?",
+        a: "Every edge missed at once and asked the origin for the same files. Add an **origin shield**: one middle cache that all edges ask first. Join identical requests, so that only one goes to the origin. Let edges serve the old copy while they fetch a new one (`stale-while-revalidate`). And purge single paths, not the whole site.",
       },
     ],
     tradeoffs: [

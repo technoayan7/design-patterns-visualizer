@@ -250,6 +250,47 @@ export const prototype: PatternDefinition = {
       { id: "memento", note: "Memento also copies an object, but to restore it later, not to make a new one." },
     ],
   },
+  interview: {
+    pitch:
+      "Prototype makes a new object by **copying a ready one** and changing only what's different. The host designs one party card, then calls `design.clone()` for each guest and writes the name. Party, time and stickers come along for free. The thing to get right is **deep vs shallow copy**: the copy needs its own sticker list.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "When is copying better than creating?",
+        a: "When most of the setup is the same each time. With 50 guests, only the name changes. Typing the party time 50 times is slow, and one wrong time sends a guest to an empty hall.",
+      },
+      {
+        level: "beginner",
+        q: "What is the difference between a shallow copy and a deep copy?",
+        a: "A **shallow copy** copies the card but *shares* the sticker list with the original. Add a sticker to Riya's card and it shows up on every card. A **deep copy** makes a new list too, so each card is separate.",
+      },
+      {
+        level: "experienced",
+        q: "How do you write `clone()` safely?",
+        a: "Copy simple values as they are. Make new copies of lists and objects that can change. Things that **never** change can be shared safely. In Java, many people avoid the built-in `Cloneable` and write a **copy constructor** instead, because it's clearer.",
+      },
+      {
+        level: "experienced",
+        q: "What should you never copy blindly?",
+        a: "Things that must be unique or that belong to the system: ids, open files, network connections and locks. Give the copy a new id, and let it open its own connection.",
+      },
+      {
+        level: "senior",
+        q: "Copying is slow because the object is huge. What can you do?",
+        a: "Share the parts and copy only when someone changes them. This is called **copy-on-write**. If the parts are **immutable**, you don't need to copy them at all. Measure first, because a plain copy is often fast enough.",
+      },
+      {
+        level: "senior",
+        q: "Where does this idea show up in larger systems?",
+        a: "Anywhere a ready sample is copied: virtual machine images, container images, database templates for tests, or \"duplicate this project\" buttons. The same questions come back at that size: what is shared, what gets a new id, and what secrets must **not** be copied?",
+      },
+    ],
+    tradeoffs: [
+      "Fast and simple to make many similar objects, but a wrong shallow copy causes bugs that are hard to find.",
+      "The caller doesn't need to know the exact class. The class must keep `clone()` correct whenever a field is added.",
+      "If objects are cheap to make, a constructor is easier to understand.",
+    ],
+  },
   refactor: [
     {
       title: "Design the card once",

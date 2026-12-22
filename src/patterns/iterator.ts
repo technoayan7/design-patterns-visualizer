@@ -211,6 +211,47 @@ export const iterator: PatternDefinition = {
       { id: "visitor", note: "Iterator *walks* the items; Visitor decides *what to do* with each one." },
     ],
   },
+  interview: {
+    pitch:
+      "Iterator lets you go through a collection **one item at a time** without knowing how it's stored. The music player only calls `hasNext()` and `next()`. `Playlist` can keep songs in an array today and load them from the internet tomorrow. Shuffle is just another iterator, so the player's loop never changes.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What do `hasNext()` and `next()` do?",
+        a: "`hasNext()` asks *is there another song?* `next()` gives you that song and moves one step forward. You repeat this until there are none left.",
+      },
+      {
+        level: "beginner",
+        q: "Isn't this just a `for` loop?",
+        a: "A `for each` loop uses an iterator behind the scenes. Java, Python, C++, Rust and others all work this way. You write your own only when you have a special collection or a special order.",
+      },
+      {
+        level: "experienced",
+        q: "What happens if the list changes while you're walking through it?",
+        a: "You may skip or repeat items. Java often stops with a `ConcurrentModificationException`. Fix it by collecting the changes and applying them **after** the loop, by using the iterator's own `remove()`, or by walking over a **copy**.",
+      },
+      {
+        level: "experienced",
+        q: "What is a lazy iterator, and why is it useful?",
+        a: "It gets each item **only when you ask**. So you can read a 10 GB file line by line with little memory, or stop early. In Python, a function with `yield` does this. Remember that the work happens later, so errors also show up later.",
+      },
+      {
+        level: "senior",
+        q: "How do you iterate over millions of rows through an API?",
+        a: "In pages, with a **cursor**: *give me 100 items after id 5000*. Page numbers get slow far into the list and can skip or repeat items when new rows arrive. Keep the cursor **opaque** (a token clients don't read), so you can change how it works later.",
+      },
+      {
+        level: "senior",
+        q: "The producer is faster than the consumer. How does an iterator help?",
+        a: "An iterator is **pull**: the consumer asks for the next item when it's ready, so it can't be flooded. With **push**, the producer decides, so you need **backpressure**, which is a way to say *slow down*. That's why Kafka consumers pull messages.",
+      },
+    ],
+    tradeoffs: [
+      "The way items are stored stays private, but you can't jump straight to item 500.",
+      "Lazy loading saves memory, but errors and waiting move into the middle of your loop.",
+      "If the language's own loop does the job, don't write your own iterator.",
+    ],
+  },
   refactor: [
     {
       title: "Make the songs private",

@@ -269,20 +269,29 @@ export const microservices: PatternDefinition = {
       "A monolith is one codebase, one deploy and usually one database. Microservices split the app by business area, like catalog, cart and payments, and each service **owns its own data** and is deployed on its own. That gives independent deploys, failure isolation and per-service scaling. The cost is real: network calls instead of function calls, no cross-service transactions, and much more to operate. So for a small team I'd start with a modular monolith and split out services when there's a clear reason.",
     followUps: [
       {
-        q: "When would you NOT use microservices?",
-        a: "Small team, early product, unclear boundaries. A modular monolith is faster to build and debug. Split when teams block each other or one part needs different scaling or reliability.",
+        level: "beginner",
+        q: "Is a monolith a bad thing?",
+        a: "No. It's one app that is built and released as a whole. It's easy to run, test and debug, and many large companies started that way. It becomes a problem when many teams have to wait for each other to release.",
       },
       {
+        level: "experienced",
         q: "How do services keep data consistent without a shared database?",
         a: "Each owns its data; others ask through its API or listen to its events. Cross-service changes use **sagas** with compensating steps, and you accept eventual consistency.",
       },
       {
+        level: "experienced",
         q: "How do services find and talk to each other?",
         a: "Synchronous HTTP/gRPC through service discovery (Kubernetes DNS, Consul), or async via a broker (Kafka, SQS). Add timeouts, retries and circuit breakers to every call.",
       },
       {
+        level: "experienced",
         q: "How do you debug a request that crosses five services?",
         a: "Distributed tracing (OpenTelemetry, Jaeger, Datadog) with a trace id passed through every call, plus centralised logs that include that id.",
+      },
+      {
+        level: "senior",
+        q: "When would you NOT use microservices?",
+        a: "Small team, early product, unclear boundaries. A modular monolith is faster to build and debug. Split when teams block each other or one part needs different scaling or reliability.",
       },
     ],
     tradeoffs: [

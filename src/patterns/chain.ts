@@ -242,6 +242,47 @@ export const chain: PatternDefinition = {
       { id: "composite", note: "A helper's `next` can be its parent in a tree, like a click bubbling up a web page." },
     ],
   },
+  interview: {
+    pitch:
+      "Chain of Responsibility passes a request along **a line of helpers** until one of them handles it. At the support desk, the `ChatBot` answers FAQs, the `SupportAgent` does refunds, and the `Manager` takes the rest. Each helper only knows the **next** one. The customer asks the first helper and doesn't care who answers.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does each helper do with a question?",
+        a: "It asks: *can I handle this?* If yes, it answers and the chain stops. If no, it passes the question to `next`.",
+      },
+      {
+        level: "beginner",
+        q: "Why is the chat bot first and the manager last?",
+        a: "Cheap and common first, expensive and rare last. The bot can answer most questions at once, so the manager sees only what nobody else could solve.",
+      },
+      {
+        level: "experienced",
+        q: "What if nobody handles the request?",
+        a: "It falls off the end and the customer gets silence. So always have a **last helper** that answers everything, like the manager, or return a clear *not handled* error and log it.",
+      },
+      {
+        level: "experienced",
+        q: "How is web middleware related to this?",
+        a: "**Middleware** is a chain: login check, rate limit, then your handler. Each step can stop the request (*401, not logged in*) or pass it on. One difference is that middleware often does some work **after** the next step too, such as measuring the time.",
+      },
+      {
+        level: "senior",
+        q: "How do you debug a request that got the wrong answer?",
+        a: "Log each helper's name and decision with the same request id, so you can see the path. Keep the order in **one place** in the code or config, not spread out over many `setNext()` calls. Add a test that sends one example of each kind and checks who answered.",
+      },
+      {
+        level: "senior",
+        q: "When would you choose rules in a table or a map instead?",
+        a: "When each request type has exactly **one** right helper. Then a map from type to helper is faster and easier to read than asking each one in turn. Use a chain when helpers must look at the request to decide, or when the order itself carries meaning.",
+      },
+    ],
+    tradeoffs: [
+      "You can add or reorder helpers freely, but it's harder to see who will answer.",
+      "The sender is simple, but a request can go unanswered if you forget the last helper.",
+      "A long chain adds a little delay to every request that ends up near the end.",
+    ],
+  },
   refactor: [
     {
       title: "Move the FAQ branch into `ChatBot`",

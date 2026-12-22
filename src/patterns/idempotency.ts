@@ -281,20 +281,34 @@ export const idempotency: PatternDefinition = {
       "Networks lose responses, so clients retry, and a retried payment can charge the customer twice. The client sends an **Idempotency-Key** with each operation. The server claims the key in a table with a unique constraint, does the work once, and saves the response under the key. A retry with the same key gets the saved response instead of a second charge.",
     followUps: [
       {
+        level: "beginner",
+        q: "What does \"idempotent\" mean?",
+        a: "Doing it twice has the **same effect** as doing it once. Pressing a lift button five times still calls one lift. Setting a name to *Riya* is idempotent. Adding ₹100 is not, unless you can spot the repeat.",
+      },
+      {
+        level: "beginner",
+        q: "Why would the same payment arrive twice?",
+        a: "The first request worked, but the **answer got lost** on the way back. The phone doesn't know that, so it tries again. To the server it looks like a new payment, unless both requests carry the same key.",
+      },
+      {
+        level: "experienced",
         q: "What if two retries arrive at the same time?",
         a: "Both try to insert the key; the **unique constraint** lets only one win. The other sees *in progress* and either waits or returns 409 so the client retries later and gets the saved result.",
       },
       {
-        q: "What if the server crashes after charging but before saving the answer?",
-        a: "The key is stuck *in progress*. Pass the same key to the payment provider too (Stripe accepts one), so on recovery you can ask it *did this charge happen?* instead of charging again.",
-      },
-      {
+        level: "experienced",
         q: "Who generates the key, and how long do you keep it?",
         a: "The client, once per user action (a UUID), and it reuses it on every retry. Keep keys for about 24 hours, then delete them.",
       },
       {
+        level: "experienced",
         q: "What if the same key comes with a different body?",
         a: "Store a hash of the request with the key and reject a mismatch with 422. It's a client bug, not a retry.",
+      },
+      {
+        level: "senior",
+        q: "What if the server crashes after charging but before saving the answer?",
+        a: "The key is stuck *in progress*. Pass the same key to the payment provider too (Stripe accepts one), so on recovery you can ask it *did this charge happen?* instead of charging again.",
       },
     ],
     tradeoffs: [

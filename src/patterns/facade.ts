@@ -327,6 +327,47 @@ export const facade: PatternDefinition = {
       { id: "singleton", note: "There's often only one facade per system, so it's sometimes made a Singleton." },
     ],
   },
+  interview: {
+    pitch:
+      "Facade puts **one simple front** on a group of parts. For movie night, `movieNight.start()` makes popcorn, dims the lights, turns on the TV and sets the sound, in the right order. The caller presses one button. The parts still exist and don't know about the facade.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does the caller gain?",
+        a: "Less to learn and less to forget. Without the facade, everyone who hosts must know four devices and the right order, and someone always forgets the popcorn.",
+      },
+      {
+        level: "beginner",
+        q: "Can I still use the TV directly?",
+        a: "Yes. A facade is a **shortcut**, not a wall. Most people use the simple button, and someone with a special need can still talk to the parts.",
+      },
+      {
+        level: "experienced",
+        q: "Facade vs Adapter vs Mediator?",
+        a: "**Facade**: a new, simpler front for many parts. **Adapter**: makes one part fit a shape you already have. **Mediator**: the parts talk **to each other** through it. In a facade, the parts don't know it exists.",
+      },
+      {
+        level: "experienced",
+        q: "How do you stop a facade from getting too big?",
+        a: "Give it one job. `MovieNight` starts and ends a movie. If it also handles parties and cleaning, split it into several facades. It should only **call** the parts in order, not hold the business rules.",
+      },
+      {
+        level: "senior",
+        q: "How is an API gateway or a BFF like a facade?",
+        a: "It's the same idea across a network. The phone app makes one call, and the server behind it calls five services. But now parts can be slow or down. So you must decide: call them in parallel, set timeouts, and choose what to show when one part is missing.",
+      },
+      {
+        level: "senior",
+        q: "How can a facade help you replace an old system?",
+        a: "Put a facade in front of the old code and move all callers to it. Then replace the parts behind it one by one. Callers don't notice. This is often called the **strangler fig** approach. Set an end date, or you'll keep both systems for years.",
+      },
+    ],
+    tradeoffs: [
+      "Simple for most callers, but it can hide options that some callers need.",
+      "Callers depend on one thing instead of four, so that one thing must stay stable.",
+      "If there's only one part behind it, it's just an extra layer.",
+    ],
+  },
   refactor: [
     {
       title: "Add a MovieNight button",

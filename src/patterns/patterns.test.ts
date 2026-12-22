@@ -50,6 +50,16 @@ describe.each(PATTERNS.map((p) => [p.id, p] as const))("%s", (_id, pattern) => {
   });
 });
 
+describe("interview cards", () => {
+  it("are rejected when missing or when a level has no question", async () => {
+    const snippets = await loadSnippets(loadBalancer);
+    const interview = loadBalancer.interview!;
+    const noSenior = { ...interview, followUps: interview.followUps.filter((f) => f.level !== "senior") };
+    expect(validatePattern({ ...loadBalancer, interview: undefined }, snippets)).toEqual(["loadBalancer: missing interview card"]);
+    expect(validatePattern({ ...loadBalancer, interview: noSenior }, snippets)).toEqual(["loadBalancer: interview needs at least 1 senior question"]);
+  });
+});
+
 describe("system-design engine", () => {
   const scene = () => {
     const s = new Scene();

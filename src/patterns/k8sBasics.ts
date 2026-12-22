@@ -348,20 +348,34 @@ export const k8sBasics: PatternDefinition = {
       "Kubernetes is a **control loop**: you declare desired state, and controllers keep comparing it with actual state and fix the difference. A **Pod** is the smallest unit, one or more containers with one IP, and it is disposable. A **Deployment** says \"keep N pods of this image running\" and recreates any that die, and the **scheduler** picks a node for each new pod. Because pod IPs keep changing, a **Service** gives them one stable name and virtual IP and load-balances across the ready pods it selects by label.",
     followUps: [
       {
+        level: "beginner",
         q: "Why not just create pods directly?",
         a: "A bare pod is not recreated if it dies or its node fails. A Deployment (through a ReplicaSet) watches the count and replaces lost pods, and also handles rolling updates and rollbacks.",
       },
       {
+        level: "beginner",
+        q: "What is a pod?",
+        a: "The smallest thing Kubernetes runs: one container, or a few that belong together and share one IP address. Pods are **disposable**. If one dies, a new one with a new IP takes its place.",
+      },
+      {
+        level: "experienced",
         q: "How does a Service know which pods to send traffic to?",
         a: "Through a **label selector** (e.g. `app: shop-api`). Kubernetes keeps an EndpointSlice of the IPs of matching pods that pass their **readiness probe**; kube-proxy routes the Service IP to them.",
       },
       {
+        level: "experienced",
         q: "What are the Service types?",
         a: "**ClusterIP** (internal only, the default), **NodePort** (a port on every node), **LoadBalancer** (asks the cloud for an external load balancer). For HTTP routing by host or path you add an **Ingress** or Gateway in front.",
       },
       {
+        level: "experienced",
         q: "What happens when a node dies?",
         a: "The node stops sending heartbeats and is marked NotReady; after a timeout (about 5 minutes by default) its pods are evicted, and the Deployment creates replacements on healthy nodes.",
+      },
+      {
+        level: "senior",
+        q: "When would you tell a team not to use Kubernetes?",
+        a: "When they have a few services and nobody to run a cluster. Upgrades, networking, security and on-call all cost time. A managed container service or a plain platform does the job with less work. Kubernetes pays off with many services, several teams, or needs the simpler tools can't meet. Then have one platform team own it.",
       },
     ],
     tradeoffs: [

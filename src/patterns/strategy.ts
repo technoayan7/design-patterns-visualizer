@@ -296,6 +296,47 @@ export const strategy: PatternDefinition = {
       { id: "factory", note: "A factory is a handy place to turn the text \"bike\" into `new Bike()`." },
     ],
   },
+  interview: {
+    pitch:
+      "Strategy puts **each way of doing a job** in its own class with the same method, so you can swap them. The `Navigator` holds one `RouteStrategy`. It calls `minutes(km)` and doesn't know if it's `Car`, `Bike` or `Walk`. Adding a bus is one new class, not another `else if`.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "How do you switch from car to bike?",
+        a: "Call `setStrategy(new Bike())`. The navigator's own code stays the same. The next time it asks for `minutes(5)`, the bike answers.",
+      },
+      {
+        level: "beginner",
+        q: "What was the problem with the `if/else` ladder?",
+        a: "Every new travel mode means opening the same method and testing all modes again. And if someone adds the *Bus* button but forgets the branch, users see *unknown mode*.",
+      },
+      {
+        level: "experienced",
+        q: "Do you always need classes for this?",
+        a: "No. If the strategy is only **one function**, pass a function. Sorting with a custom comparison is exactly that. Use a class when the option also needs its own **data** or more than one method.",
+      },
+      {
+        level: "experienced",
+        q: "Strategy vs Template Method?",
+        a: "**Strategy** swaps the **whole job** by plugging in an object, even while the program is running. **Template Method** fixes the steps in a base class, and subclasses change **some** of them. Strategy uses **composition**, and Template Method uses **inheritance**.",
+      },
+      {
+        level: "senior",
+        q: "How would you roll out a new pricing strategy safely?",
+        a: "Run it next to the old one first. Users get the old price, and you **log both** and compare. Then turn it on for 1% of users with a **feature flag** and watch the numbers. Keep the old one ready, so going back is one switch.",
+      },
+      {
+        level: "senior",
+        q: "Strategies need different inputs. How do you design the interface?",
+        a: "`Bus` needs a timetable, but `Walk` doesn't. Don't keep adding parameters to `minutes()`. Give each strategy what it needs in its **constructor**, and pass only the shared facts, such as start, end and time. If the inputs have almost nothing in common, they may not be the same job.",
+      },
+    ],
+    tradeoffs: [
+      "Options are easy to add and test alone, but there are more small classes.",
+      "Someone still has to choose the right strategy, so the caller must know they exist.",
+      "For two options that never change, an `if` is easier to read.",
+    ],
+  },
   refactor: [
     {
       title: "Name the shared question",

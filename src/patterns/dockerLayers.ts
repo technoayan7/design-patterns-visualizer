@@ -230,20 +230,29 @@ export const dockerLayers: PatternDefinition = {
       "A Docker image is a stack of **read-only layers**, one per instruction that changes files. Docker caches each layer by its instruction and inputs, and the cache breaks at the **first changed layer**: everything above it rebuilds. So I order a Dockerfile from least to most frequently changing: base image, dependency list, install, then the app code. A container adds one thin **writable layer** on top.",
     followUps: [
       {
+        level: "beginner",
         q: "What's the difference between an image and a container?",
         a: "An image is the read-only template: its layers. A container is a running process started from it, plus a writable layer. Delete the container and that layer is gone, so persistent data belongs in a **volume**.",
       },
       {
+        level: "experienced",
         q: "Why is `COPY . .` before `npm install` / `pip install` slow?",
         a: "Any code change changes that layer's inputs, which busts the cache for every layer after it, including the install. Copy the dependency manifest first, install, then copy the code.",
       },
       {
+        level: "experienced",
         q: "How do you make an image smaller?",
         a: "Start from a slim or distroless base, use a **multi-stage build** (compile in one stage, copy only the result into a small final stage), clean up in the same `RUN` that installs, and add a `.dockerignore`.",
       },
       {
+        level: "experienced",
         q: "Two images share the same base. Is it stored twice?",
         a: "No. Layers are addressed by their content hash, so the registry and each server keep one copy and share it. Pulling the second image downloads only its unique layers.",
+      },
+      {
+        level: "senior",
+        q: "How do you keep secrets and unsafe packages out of your images?",
+        a: "A secret copied in one layer **stays in the image**, even if a later layer deletes it. Pass it with a build secret mount (`RUN --mount=type=secret`) or at run time. Scan images for known security holes, rebuild often to get fixes, **sign** them, and let the cluster run only signed images. Deploy by digest and not by tag, because a tag can be moved.",
       },
     ],
     tradeoffs: [

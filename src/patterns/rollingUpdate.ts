@@ -409,20 +409,34 @@ export const rollingUpdate: PatternDefinition = {
       "A Deployment's default strategy is a **rolling update**: it starts new pods and stops old ones gradually, so the app stays up. `maxSurge` says how many extra pods it may add, `maxUnavailable` how many it may take away. A new pod only gets traffic once its **readiness probe** passes, so a broken version stalls the rollout instead of taking the site down, and `kubectl rollout undo` brings the previous version back.",
     followUps: [
       {
+        level: "beginner",
+        q: "What happens to users during a rolling update?",
+        a: "Nothing they should notice. New pods start first and get traffic only when they say they're **ready**. Old pods are stopped a few at a time, so there are always enough pods to answer.",
+      },
+      {
+        level: "experienced",
         q: "What do maxSurge and maxUnavailable do?",
         a: "With 3 replicas, `maxSurge: 1` allows up to 4 pods during the rollout, `maxUnavailable: 0` never lets ready pods drop below 3. Defaults are 25% / 25%. Higher surge = faster but needs more spare capacity.",
       },
       {
+        level: "experienced",
         q: "How is this different from blue-green and canary?",
         a: "Rolling replaces pods gradually in place. **Blue-green** runs a full second copy and switches all traffic at once (instant rollback, double cost). **Canary** sends a small % of traffic to v2 and watches metrics before going further.",
       },
       {
+        level: "experienced",
         q: "How does a rollback work?",
         a: "Each version is a ReplicaSet; old ones are kept at 0 replicas (`revisionHistoryLimit`). `kubectl rollout undo` scales the previous ReplicaSet back up with the same rolling process.",
       },
       {
+        level: "experienced",
         q: "How do you avoid dropping requests when an old pod stops?",
         a: "Kubernetes removes it from the Service and sends SIGTERM; the app should stop accepting new work and finish in-flight requests within `terminationGracePeriodSeconds` (30 s). A short `preStop` sleep helps load balancers catch up.",
+      },
+      {
+        level: "senior",
+        q: "The new version needs a renamed database column. How do you release it with no downtime?",
+        a: "Old and new pods run **at the same time**, so both must work with the database. Do it in steps (**expand and contract**). First add the new column. Then release code that writes both columns, and copy the old data over. Then release code that reads the new one. Drop the old column only when nothing uses it. Each step can be rolled back on its own.",
       },
     ],
     tradeoffs: [

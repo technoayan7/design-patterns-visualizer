@@ -245,3 +245,68 @@ test("the 'without it' note doesn't cover the switches", async ({ page }) => {
   await page.getByRole("button", { name: "PhoneApp", exact: true }).click(); // fails if something is on top
   await expect(page).toHaveURL(/cfg=/);
 });
+
+/** Opens a lesson's Interview tab. */
+async function openInterview(page: Page, id: string) {
+  await openLesson(page, `/?p=${id}`);
+  await page.getByRole("tab", { name: "Interview" }).click();
+  await expect(page.getByText("Say this first (60 seconds)")).toBeVisible();
+}
+
+test("interview questions are grouped by level, for design patterns too", async ({ page }) => {
+  const errors = trackErrors(page);
+  await openInterview(page, "observer");
+  const levels = page.getByRole("region", { name: /questions$/ });
+  await expect(levels).toHaveCount(3);
+  for (const [i, name] of ["Beginner", "Experienced", "Senior / Staff"].entries()) {
+    await expect(levels.nth(i).getByRole("heading")).toContainText(name);
+    expect(await levels.nth(i).locator("summary").count()).toBeGreaterThan(0);
+  }
+  await page.getByText("What is the most common bug?").click();
+  await expect(levels.nth(1).getByText("Forgetting to unsubscribe.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("hard words show their meaning with the keyboard", async ({ page }) => {
+  await openInterview(page, "observer");
+  await page.getByText("What is the most common bug?").click();
+  const note = page.getByRole("tooltip");
+  await page.keyboard.press("Tab"); // from the question to the first hard word in its answer
+  await expect(page.getByRole("button", { name: "memory leak" })).toBeFocused();
+  await expect(note).toContainText("never given back");
+  await page.keyboard.press("Escape");
+  await expect(note).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(note).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Space"); // opens the note and doesn't start the animation
+  await expect(note).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(note).toHaveCount(0);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("tapping a hard word shows its whole meaning, outside the small panel", async ({ page }) => {
+    await openInterview(page, "capTheorem");
+    await page.getByText("What does 'consistency' mean here?").tap();
+    const word = page.getByRole("button", { name: "Linearizability" });
+    const note = page.getByRole("tooltip");
+    await word.tap();
+    await expect(note).toContainText("only one copy of the data");
+    await expect(note).toBeInViewport({ ratio: 1 });
+    // Nothing is drawn on top of the note, and the page doesn't get wider.
+    expect(await note.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [r.top + 3, r.bottom - 3].every((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    })).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await word.tap();
+    await expect(note).toHaveCount(0);
+    await word.tap();
+    await page.getByText("Say this first (60 seconds)").evaluate((el) => el.scrollIntoView()); // scrolls the word away
+    await expect(note).toHaveCount(0);
+  });
+});

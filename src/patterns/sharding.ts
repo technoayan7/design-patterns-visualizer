@@ -320,20 +320,29 @@ export const sharding: PatternDefinition = {
       "When one database can't hold the data or take the writes, I'd **shard** it: split the table across several databases by a **shard key**, like user id. The app hashes the key to find the shard, so a lookup touches one machine. To add shards without reshuffling everything, I'd use **consistent hashing** with virtual nodes, so adding a machine moves only about 1/N of the keys.",
     followUps: [
       {
+        level: "beginner",
+        q: "Sharding vs replication: what's the difference?",
+        a: "**Replication** keeps the *same* data on several machines, which helps with reads and crashes. **Sharding** puts *different* data on each machine, which helps when there's too much data or too many writes for one. Big systems use both.",
+      },
+      {
+        level: "experienced",
         q: "How do you choose the shard key?",
         a: "Pick a key that most queries include and that spreads evenly: user id, tenant id. Avoid keys like country or date that create **hot shards**. Range keys make range scans easy but hot-spot on recent data; hash keys spread load but lose range scans.",
       },
       {
+        level: "experienced",
         q: "Why not just `hash(key) % N`?",
         a: "Changing N changes almost every key's shard: going from 3 to 4 moves ~3/4 of the data. A **hash ring** only moves the keys between the new node and its neighbour, ~1/N. Many systems instead pre-split into many fixed partitions (e.g. 1024) and move whole partitions.",
       },
       {
-        q: "How do you handle a hot key, like a celebrity?",
-        a: "Cache it in front of the shards for reads. For writes, split the key (`post:7#1…#10`) and add up on read. Detect them with per-key metrics.",
-      },
-      {
+        level: "experienced",
         q: "What about queries across shards?",
         a: "Scatter-gather: ask every shard and merge. Keep these rare, or keep a separate index (search engine, analytics warehouse) built from all shards.",
+      },
+      {
+        level: "senior",
+        q: "How do you handle a hot key, like a celebrity?",
+        a: "Cache it in front of the shards for reads. For writes, split the key (`post:7#1…#10`) and add up on read. Detect them with per-key metrics.",
       },
     ],
     tradeoffs: [

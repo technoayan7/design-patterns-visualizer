@@ -309,20 +309,39 @@ export const loadBalancer: PatternDefinition = {
       "A load balancer gives users **one address** and spreads their requests across several identical servers. It health-checks each server and stops sending traffic to any that fail, so one crash doesn't take the site down. Because the servers are stateless, I can add more when traffic grows. That's **horizontal scaling**.",
     followUps: [
       {
+        level: "beginner",
+        q: "What happens to users when one server crashes?",
+        a: "The load balancer keeps checking each server. When one stops answering, it's taken off the list, and new requests go to the others. Most users notice nothing. A few requests that were already on that server may fail and need a retry.",
+      },
+      {
+        level: "beginner",
+        q: "What is the difference between scaling up and scaling out?",
+        a: "**Scaling up** means buying a bigger machine. It's simple, but there's a limit, and one crash still stops everything. **Scaling out** means adding more machines behind a load balancer. You can keep adding, and one crash is fine.",
+      },
+      {
+        level: "experienced",
         q: "Layer 4 or layer 7?",
         a: "L4 routes by IP and port only: very fast, but it can't see the URL. L7 reads the HTTP request, so it can send `/api` and `/images` to different pools and handle TLS. Most web apps use L7 (nginx, AWS ALB, Envoy).",
       },
       {
+        level: "experienced",
         q: "Isn't the load balancer itself a single point of failure?",
         a: "Yes, so you run **two** (active and standby, sharing a floating IP), or use a managed balancer that's already replicated. DNS can also point at several balancers.",
       },
       {
+        level: "experienced",
         q: "What about logged-in users and sessions?",
         a: "If sessions live in one server's memory, the user must keep hitting that server (**sticky sessions**), which hurts balancing and failover. Better: keep servers stateless and store sessions in Redis or a signed cookie.",
       },
       {
+        level: "experienced",
         q: "Which algorithm would you choose?",
         a: "**Round robin** when requests cost about the same. **Least connections** when some are long (uploads, websockets). **Consistent hashing** when the same key should land on the same server, e.g. for per-server caches.",
+      },
+      {
+        level: "senior",
+        q: "One server dies, and then the others fall over one by one. Why?",
+        a: "The remaining servers got its traffic and were already near their limit. As they slow down, clients **retry**, which adds even more load. This is a **cascading failure**. Keep spare room, so that losing one server is fine. Reject extra requests early (**load shedding**), limit retries, and warm up new servers slowly. If *all* health checks fail, keep sending traffic, because the check itself may be wrong.",
       },
     ],
     tradeoffs: [

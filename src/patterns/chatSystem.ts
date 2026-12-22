@@ -345,18 +345,27 @@ export const chatSystem: PatternDefinition = {
       "Each phone keeps a **WebSocket** open to one of many chat servers, and Redis records who is connected where. A message is **saved first** and gets a number in its chat; then the sender sees one tick. The server looks up the receiver and forwards the message to that person's server, or sends a push notification if they're offline. After any gap, the phone asks for *everything after the last number I have*.",
     followUps: [
       {
+        level: "beginner",
+        q: "Why use a WebSocket instead of asking the server every few seconds?",
+        a: "Asking again and again (**polling**) is slow and wasteful, since the answer is usually *nothing new*. A **WebSocket** stays open, so the server can push a message the moment it arrives.",
+      },
+      {
+        level: "experienced",
         q: "How do you keep messages in order?",
         a: "Number them **per chat** on the server, not with phone clocks. Only messages in the same chat need an order, so each chat can live on one shard with its own counter.",
       },
       {
+        level: "experienced",
         q: "How do you make sure nothing is lost or shown twice?",
         a: "Save before confirming, and let the phone resend until it gets the tick. Repeats carry the same message id, so the server skips them. That gives at-least-once delivery without visible duplicates.",
       },
       {
+        level: "experienced",
         q: "How do group chats work?",
         a: "Save the message once, then forward it to the servers of all online members. For very large groups, members fetch the messages when they open the chat instead.",
       },
       {
+        level: "senior",
         q: "How do you deploy a new version with millions of open connections?",
         a: "Drain servers one by one: stop taking new connections and ask phones to reconnect after a **random delay**. Otherwise they all reconnect at the same second.",
       },

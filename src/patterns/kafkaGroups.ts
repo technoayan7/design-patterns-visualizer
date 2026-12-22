@@ -406,20 +406,29 @@ export const kafkaGroups: PatternDefinition = {
       "Producers write events to a Kafka **topic** that is split into **partitions**. The message key picks the partition, so all events for one customer stay **in order**. Consumers that share a **group id** split the partitions between them: each partition has exactly one owner, so the work is shared and never duplicated. They commit offsets as they go, and if one dies Kafka **rebalances** its partitions to the others, which resume from the last commit.",
     followUps: [
       {
+        level: "beginner",
+        q: "What are a topic, a partition and an offset?",
+        a: "A **topic** is a named list of events, like *orders*. It's split into **partitions**, so several consumers can share the work. An **offset** is the position in a partition, like a bookmark: *I've read up to number 42*.",
+      },
+      {
+        level: "experienced",
         q: "Why partitions? How many consumers can I usefully run?",
         a: "Partitions are the unit of parallelism. A group can have at most **one active consumer per partition**, so 3 partitions means at most 3 busy consumers; a 4th sits idle as a spare. Choose the partition count for the peak throughput you expect, since adding partitions later re-maps keys.",
       },
       {
+        level: "experienced",
         q: "Does Kafka guarantee ordering?",
         a: "Only **within a partition**. Across partitions there's no global order. That's why you key by the thing that needs order (customer id, order id): all its events go to one partition and one consumer.",
       },
       {
-        q: "At-least-once or exactly-once?",
-        a: "Commit after processing gives **at-least-once**: a crash before commit means the message is redelivered. Commit before gives at-most-once (you can lose messages). Kafka's transactions give exactly-once *inside Kafka*, but side effects like emails still need **idempotent consumers**: dedupe by event id.",
-      },
-      {
+        level: "experienced",
         q: "Kafka vs RabbitMQ or SQS?",
         a: "A classic queue **deletes** a message once one worker acks it, and can route, prioritise and delay single messages. Kafka is a **log**: messages stay for the retention period, many groups read the same topic independently, and you can replay. Pick Kafka for high-volume event streams with several readers; a queue for task distribution.",
+      },
+      {
+        level: "senior",
+        q: "At-least-once or exactly-once?",
+        a: "Commit after processing gives **at-least-once**: a crash before commit means the message is redelivered. Commit before gives at-most-once (you can lose messages). Kafka's transactions give exactly-once *inside Kafka*, but side effects like emails still need **idempotent consumers**: dedupe by event id.",
       },
     ],
     tradeoffs: [

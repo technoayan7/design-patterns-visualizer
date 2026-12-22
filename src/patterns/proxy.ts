@@ -310,6 +310,47 @@ export const proxy: PatternDefinition = {
       { id: "facade", note: "Facade puts one simple front on many objects; Proxy stands in front of exactly one." },
     ],
   },
+  interview: {
+    pitch:
+      "Proxy is a **stand-in with the same shape** as the real object. Visitors think they're knocking on the apartment door, but a `SecurityGuard` answers. The guard checks the guest list, writes in the logbook, and only then calls the real apartment. The apartment and the visitors don't change.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Why put the check in a guard and not in the apartment?",
+        a: "Then the apartment has one job, which is to open the door. The rules live in one place, and you can change them without touching the apartment. Everyone must go through the guard, so nobody can skip the check.",
+      },
+      {
+        level: "beginner",
+        q: "What kinds of proxy are there?",
+        a: "**Protection**: checks who may call, like our guard. **Lazy** (or virtual): loads a big thing only when it's needed, like an image you scroll to. **Remote**: stands in for something on another machine. **Caching**: remembers earlier answers.",
+      },
+      {
+        level: "experienced",
+        q: "Proxy vs Decorator?",
+        a: "The code looks the same, but the goal differs. A proxy **controls access** and may never call the real object at all. Max is turned away, and the apartment never hears about it. A decorator always adds something to the result.",
+      },
+      {
+        level: "experienced",
+        q: "Have you used one without knowing it?",
+        a: "Probably. In Spring, `@Transactional` puts a proxy around your class. That explains a famous bug: if a method calls **another method in the same class**, the call doesn't go through the proxy, so no transaction starts. An ORM uses proxies too, to load related data later.",
+      },
+      {
+        level: "senior",
+        q: "What is the danger of a remote proxy?",
+        a: "It makes a network call look like a normal method call. But the network can be slow, can fail, and can fail *after* the work was done. If callers don't know, they'll call it 100 times in a loop. Make the cost visible: use timeouts, clear errors, and calls that fetch many items at once.",
+      },
+      {
+        level: "senior",
+        q: "Would you put these checks in code or in a separate proxy process?",
+        a: "A **sidecar** (such as Envoy) works for every language and gives one place for encryption, retries and metrics. But it adds a little delay and more to run, and it can't see business rules. A common split: network concerns in the sidecar, and *may Riya open this door?* in the code.",
+      },
+    ],
+    tradeoffs: [
+      "One place for checks and logs, at the price of one more step on every call.",
+      "Callers don't notice it, which is useful until something is slow and nobody knows why.",
+      "If only one caller needs the check, a simple `if` is enough.",
+    ],
+  },
   refactor: [
     {
       title: "Put a SecurityGuard at the door",

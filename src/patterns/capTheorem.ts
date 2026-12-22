@@ -281,20 +281,29 @@ export const capTheorem: PatternDefinition = {
       "CAP says that when a **network partition** splits my replicas, I must choose: stay **consistent** by refusing requests on the side that can't confirm, or stay **available** by answering everywhere and reconciling conflicts later. Partitions are unavoidable, so the real choice is CP vs AP, per feature. When there's no partition, **PACELC** adds the everyday trade-off: latency vs consistency.",
     followUps: [
       {
+        level: "beginner",
+        q: "What is a network partition?",
+        a: "The machines are fine, but they **can't reach each other**, for example because a cable between two data centres is cut. Each side keeps running and doesn't know what the other side is doing.",
+      },
+      {
+        level: "experienced",
         q: "Give examples of CP and AP systems.",
         a: "CP: ZooKeeper, etcd, HBase, a single-leader SQL database (the cut-off side can't write). AP: Cassandra, DynamoDB (default settings), DNS. Many databases let you tune it per query (Cassandra `QUORUM` vs `ONE`).",
       },
       {
+        level: "experienced",
         q: "Why can't you have CA?",
         a: "Because you can't stop the network from failing. Saying \"CA\" really means \"single machine\" or \"we haven't thought about partitions\".",
       },
       {
-        q: "How does an AP system fix conflicts?",
-        a: "Last-write-wins by timestamp (simple, can lose data), version vectors to detect conflicts, **CRDTs** that merge automatically (counters, sets, carts), or business rules (refund, apology).",
-      },
-      {
+        level: "experienced",
         q: "What does 'consistency' mean here?",
         a: "**Linearizability**: every read sees the latest write, as if there were one copy. Not the C in ACID, which is about rules and constraints.",
+      },
+      {
+        level: "senior",
+        q: "How does an AP system fix conflicts?",
+        a: "Last-write-wins by timestamp (simple, can lose data), version vectors to detect conflicts, **CRDTs** that merge automatically (counters, sets, carts), or business rules (refund, apology).",
       },
     ],
     tradeoffs: [

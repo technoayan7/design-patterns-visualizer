@@ -231,6 +231,47 @@ export const singleton: PatternDefinition = {
       { id: "flyweight", note: "Flyweight shares many small objects; singleton shares exactly one." },
     ],
   },
+  interview: {
+    pitch:
+      "Singleton makes sure a class has **only one object** and gives everyone the same way to reach it. In the app, every screen calls `Settings.getInstance()`. So when Profile turns on dark mode, Home and Chat see it too. It's easy to write and easy to overuse, because it's really a global variable. In many projects I'd create one object at start-up and **pass it in**.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "How do you stop people from making a second object?",
+        a: "Make the constructor **private**, so nobody outside can call `new Settings()`. The only way in is `getInstance()`, which makes the object the first time and returns the same one after that.",
+      },
+      {
+        level: "beginner",
+        q: "What went wrong when each screen made its own `Settings`?",
+        a: "There were three separate objects. Dark mode was turned on in Profile's copy, but Home and Chat were reading their own copies. The app disagreed with itself.",
+      },
+      {
+        level: "experienced",
+        q: "Is the simple `if (instance == null)` version safe with threads?",
+        a: "No. Two **threads** can both see an empty box at the same moment, and both create an object. That's a **race condition**. In Java, use an `enum` or a static holder class. In C++, use a `static` variable inside the function. In Go, use `sync.Once`. In each case the language does the safe part for you.",
+      },
+      {
+        level: "experienced",
+        q: "Why do people say singletons are bad for testing?",
+        a: "The object lives as long as the program, so one test's changes leak into the next. It's also hidden: a class uses `Settings` without saying so in its constructor. **Dependency injection** fixes both, because a test can pass in its own fresh object.",
+      },
+      {
+        level: "senior",
+        q: "You have ten servers. Is a singleton still \"only one\"?",
+        a: "No. It's one **per process**, so you have ten. If something must be single across all servers, such as one job that sends the daily report, use shared storage or **leader election**. Shared settings belong in a database or a config service.",
+      },
+      {
+        level: "senior",
+        q: "How would you remove a singleton from a large old codebase?",
+        a: "In small steps. First make classes take `Settings` in the constructor, with `getInstance()` as the default. Then change callers to pass it in, one area at a time. When nobody calls `getInstance()`, delete it. The app works after every step.",
+      },
+    ],
+    tradeoffs: [
+      "Easy access from everywhere, but dependencies become hidden.",
+      "One shared object saves memory, but all threads now share its changing data.",
+      "Creating one object at start-up and passing it in gives you the same result and is easier to test.",
+    ],
+  },
   refactor: [
     {
       title: "Lock the door and add `getInstance()`",

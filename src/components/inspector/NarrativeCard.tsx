@@ -4,7 +4,9 @@ import { ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb
 import { CATEGORY_META, TRACK_META, toneColor } from "../../lib/theme";
 import { PATTERN_BY_ID } from "../../patterns";
 import { SPRING, withAlpha } from "../../lib/theme";
-import type { HeapKind, InterviewCard, Metric, PatternGuide, PatternId, SimStep, Track } from "../../patterns/types";
+import { splitTerms } from "../../lib/glossary";
+import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
+import { Term } from "./Term";
 
 const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
   new: { label: "new", color: "#10b981" },
@@ -14,8 +16,14 @@ const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
   error: { label: "wrong", color: "#f43f5e" },
 };
 
+const LEVEL_META: Record<Level, { label: string; hint: string; color: string }> = {
+  beginner: { label: "Beginner", hint: "what it is and why", color: "#10b981" },
+  experienced: { label: "Experienced", hint: "using it in real code", color: "#0ea5e9" },
+  senior: { label: "Senior / Staff", hint: "scale, failures and judgement", color: "#a855f7" },
+};
+
 /** Renders `inline code`, **bold** and *emphasis* inside narrative strings. */
-function rich(text: string, accent: string): ReactNode {
+function rich(text: string, accent: string, plain: (text: string) => ReactNode = (t) => t): ReactNode {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).map((part, i) => {
     if (part.startsWith("`") && part.endsWith("`")) {
       return (
@@ -31,19 +39,31 @@ function rich(text: string, accent: string): ReactNode {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={i} className="font-semibold text-zinc-100">
-          {part.slice(2, -2)}
+          {plain(part.slice(2, -2))}
         </strong>
       );
     }
     if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) {
       return (
-        <em key={i} className="not-italic text-zinc-200 underline decoration-dotted underline-offset-2">
-          {part.slice(1, -1)}
+        <em key={i} className="italic text-zinc-200">
+          {plain(part.slice(1, -1))}
         </em>
       );
     }
-    return <Fragment key={i}>{part}</Fragment>;
+    return <Fragment key={i}>{plain(part)}</Fragment>;
   });
+}
+
+/** Like `rich`, and hard words show their meaning. Only the first use in a text is marked. */
+function explained(text: string, accent: string): ReactNode {
+  const seen = new Set<string>();
+  return rich(text, accent, (plain) =>
+    splitTerms(plain).map(({ text: word, entry }, i) => {
+      if (!entry || seen.has(entry.term)) return <Fragment key={i}>{word}</Fragment>;
+      seen.add(entry.term);
+      return <Term key={i} entry={entry} text={word} accent={accent} />;
+    }),
+  );
 }
 
 interface Props {
@@ -105,6 +125,43 @@ function MetricTiles({ metrics, accent }: { metrics: Metric[]; accent: string })
   );
 }
 
+function LevelQuestions({ level, questions, accent }: { level: Level; questions: FollowUp[]; accent: string }) {
+  const { label, hint, color } = LEVEL_META[level];
+  return (
+    <section aria-label={`${label} questions`}>
+      <h5 className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-zinc-100">
+        <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
+        {label}
+        <span className="font-normal text-zinc-400">{hint}</span>
+      </h5>
+      <div className="space-y-2">
+        {questions.map((f) => (
+          <Question key={f.q} question={f} accent={accent} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Question({ question: { q, a }, accent }: { question: FollowUp; accent: string }) {
+  // The question itself is a button, so hard words that appear only there are explained under the answer.
+  const inAnswer = new Set(splitTerms(a).map((p) => p.entry));
+  const onlyInQuestion = splitTerms(q).filter((p) => p.entry && !inAnswer.has(p.entry));
+  return (
+    <details className="group rounded-xl border border-zinc-800 px-3 py-2 open:bg-zinc-900/60">
+      <summary className="cursor-pointer list-none text-[14px] font-medium text-zinc-100 marker:hidden">
+        <span className="mr-1.5 font-mono text-zinc-500 group-open:hidden">+</span>
+        <span className="mr-1.5 hidden font-mono text-zinc-500 group-open:inline">−</span>
+        {rich(q, accent)}
+      </summary>
+      <p className="mt-1.5 text-[13.5px] leading-relaxed text-zinc-300">{explained(a, accent)}</p>
+      {onlyInQuestion.length > 0 && (
+        <p className="mt-1.5 text-[13px] text-zinc-400">In the question: {explained(onlyInQuestion.map((p) => p.text).join(", "), accent)}</p>
+      )}
+    </details>
+  );
+}
+
 function InterviewView({ card, accent }: { card: InterviewCard; accent: string }) {
   return (
     <div className="space-y-4">
@@ -112,20 +169,13 @@ function InterviewView({ card, accent }: { card: InterviewCard; accent: string }
         <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: accent }}>
           <MessageSquareQuote size={13} /> Say this first (60 seconds)
         </h4>
-        <p className="text-[14px] leading-relaxed text-zinc-300">{rich(card.pitch, accent)}</p>
+        <p className="text-[14px] leading-relaxed text-zinc-300">{explained(card.pitch, accent)}</p>
       </section>
       <section>
         <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">They will ask</h4>
-        <div className="space-y-2">
-          {card.followUps.map((f, i) => (
-            <details key={i} className="group rounded-xl border border-zinc-800 px-3 py-2 open:bg-zinc-900/60">
-              <summary className="cursor-pointer list-none text-[14px] font-medium text-zinc-100 marker:hidden">
-                <span className="mr-1.5 font-mono text-zinc-500 group-open:hidden">+</span>
-                <span className="mr-1.5 hidden font-mono text-zinc-500 group-open:inline">−</span>
-                {rich(f.q, accent)}
-              </summary>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-zinc-300">{rich(f.a, accent)}</p>
-            </details>
+        <div className="space-y-4">
+          {LEVELS.map((level) => (
+            <LevelQuestions key={level} level={level} questions={card.followUps.filter((f) => f.level === level)} accent={accent} />
           ))}
         </div>
       </section>
@@ -137,7 +187,7 @@ function InterviewView({ card, accent }: { card: InterviewCard; accent: string }
           {card.tradeoffs.map((t, i) => (
             <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-zinc-300">
               <span className="mt-[7px] size-1 shrink-0 rounded-full bg-amber-400" />
-              <span>{rich(t, accent)}</span>
+              <span>{explained(t, accent)}</span>
             </li>
           ))}
         </ul>
@@ -150,7 +200,7 @@ function InterviewView({ card, accent }: { card: InterviewCard; accent: string }
           <ul className="space-y-1">
             {card.numbers.map((n, i) => (
               <li key={i} className="font-mono text-[12.5px] text-zinc-300">
-                {rich(n, accent)}
+                {explained(n, accent)}
               </li>
             ))}
           </ul>
@@ -166,7 +216,7 @@ function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; ac
       {items.map((item, i) => (
         <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-zinc-300">
           <span className="mt-[3px] shrink-0">{icon}</span>
-          <span>{rich(item, accent)}</span>
+          <span>{explained(item, accent)}</span>
         </li>
       ))}
     </ul>
@@ -226,7 +276,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
   return (
     <section className={`scroll-thin flex flex-col overflow-y-auto border-t border-zinc-800/80 ${fill ? "min-h-0 flex-1" : "max-h-[52%] min-h-[260px]"}`}>
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/85 px-4 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-1 text-[12px] font-medium" role="tablist" aria-label="Lesson notes">
+        <div className="flex items-center gap-0.5 text-[12px] font-medium" role="tablist" aria-label="Lesson notes">
           {tabs.map(([id, label, icon]) => (
             <button
               key={id}
@@ -235,7 +285,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
               aria-selected={tab === id}
               disabled={id === "guide" && !guide}
               onClick={() => setTab(id)}
-              className="relative z-0 flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 disabled:opacity-40"
+              className="relative z-0 flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 disabled:opacity-40"
               style={{ color: tab === id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
             >
               {tab === id && <motion.span layoutId="narrativeTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />}
@@ -244,7 +294,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
             </button>
           ))}
         </div>
-        <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-zinc-400 max-sm:sr-only">
+        <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-zinc-400 max-xl:sr-only">
           step {index + 1}/{total}
         </span>
       </header>
@@ -269,7 +319,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
             className="space-y-3"
           >
             <h3 className="text-[16px] font-semibold leading-snug text-zinc-50">{rich(step.title, accent)}</h3>
-            <p className="text-[14px] leading-relaxed text-zinc-300">{rich(step.narrative, accent)}</p>
+            <p className="text-[14px] leading-relaxed text-zinc-300">{explained(step.narrative, accent)}</p>
             <div
               className="flex gap-2.5 rounded-xl border px-3 py-2.5"
               style={{ borderColor: withAlpha(accent, 0.3), background: withAlpha(accent, 0.07) }}
@@ -279,7 +329,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
                 <span className="font-semibold" style={{ color: accent }}>
                   {insightLabel ?? (anti ? meta.antiInsight : meta.insight)} ·{" "}
                 </span>
-                {rich(step.insight, accent)}
+                {explained(step.insight, accent)}
               </p>
             </div>
           </motion.div>

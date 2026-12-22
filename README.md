@@ -3,8 +3,10 @@
 An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has three tracks:
 
 - **LLD (low-level design):** 28 patterns, the 23 Gang-of-Four patterns plus 5 distributed-systems patterns.
-- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 4 case studies that combine them into whole systems. Each one comes with an interview card.
+- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 4 case studies that combine them into whole systems.
 - **Infra (Docker & Kubernetes):** 6 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
+
+Every lesson has an interview card with questions for beginners, experienced engineers and senior or staff engineers.
 
 ### LLD track
 
@@ -42,7 +44,8 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Landing page** at `/`: where to start, and every lesson by track. Lessons open at `/?p=<id>`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
-- **Interview tab** (HLD): a 60-second answer, the follow-up questions interviewers usually ask (with short answers), trade-offs to name and numbers worth remembering.
+- **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
+- **Hard words explained in place**: tap a word with a dashed underline, or move to it with `Tab`, to see a simple meaning. The words live in `src/lib/glossary.ts`.
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
@@ -62,11 +65,11 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; HLD and Infra lessons must have an interview card |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
-| `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek and the small-screen layout (uses your installed Chrome locally) |
+| `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek, interview levels, the glossary and the small-screen layout (uses your installed Chrome locally) |
 | `npm run ci` | lint + typecheck + unit tests + build + e2e (also runs in GitHub Actions) |
 
 The project deploys to Vercel with zero configuration (Vite preset). Link-preview images need the site's full address: Vercel supplies it at build time, and on other hosts set `SITE_URL=https://your.site` when building.
@@ -99,7 +102,7 @@ Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the
 
 System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). Groups can contain groups, so a Kubernetes cluster wraps its nodes and each node wraps its pods. A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. `s.stack()` draws a 2.5D layer stack (layers listed bottom first, each `cached` / `rebuilt` / `new` / `removed`); `spread` (0–1) pulls the planes apart and `focus` lifts one, and `s.layer()` / `s.patchStack()` change them between steps. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 
-`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers (required on the HLD track). `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
+`guide` holds the use / avoid bullets and related patterns. `interview` holds the pitch, follow-ups, trade-offs and numbers. Every lesson needs one, and each follow-up has a `level` (`beginner`, `experienced` or `senior`), with at least one question per level. `refactor` is a list of moves (`cut` anti-pattern nodes/edges, `add` pattern nodes, `wire` pattern edges, each pointing at a code tag); `src/patterns/refactor.ts` turns them into playable steps.
 
 Code snippets (`snippets: () => import("./snippets/<id>")`) mark executable lines with a trailing `«tag»`. Steps reference tags instead of line numbers, so every listing stays in sync with the animation. The markers are stripped before rendering. LLD patterns must ship all five program languages; HLD and Infra lessons ship at least two, plus optional reference tabs (`nginx`, `redis`, `kafka`, `sql`, `dockerfile`, `yaml`, `shell`) whose tags are optional.
 

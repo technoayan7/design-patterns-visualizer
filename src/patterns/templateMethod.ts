@@ -268,6 +268,47 @@ export const templateMethod: PatternDefinition = {
       { id: "builder", note: "Builder also goes step by step, but the caller chooses the steps; here the base class fixes them." },
     ],
   },
+  interview: {
+    pitch:
+      "Template Method writes the **steps of a job once** in a base class and lets subclasses fill in the gaps. `HotDrink.make()` always does boil, brew, pour, extras. `Tea` and `Coffee` only write `brew()` and `addExtras()`. The order is fixed, so nobody can forget to pour.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Which steps belong in the base class?",
+        a: "The ones that are the same for every drink: boiling and pouring. The steps that differ, brewing and extras, are left to `Tea` and `Coffee`.",
+      },
+      {
+        level: "beginner",
+        q: "What goes wrong when you copy and paste the method instead?",
+        a: "Boil and pour now exist in two places. Someone edits one and breaks it, or fixes a bug in tea and forgets coffee. The copies slowly drift apart.",
+      },
+      {
+        level: "experienced",
+        q: "What is a \"hook\"?",
+        a: "A step with a **default** that a subclass may change but doesn't have to. `addExtras()` can do nothing by default, so a plain black coffee writes no code for it. An **abstract** step is different: every subclass must write it.",
+      },
+      {
+        level: "experienced",
+        q: "How do you stop a subclass from changing the order?",
+        a: "Mark the main method so it can't be overridden, such as `final` in Java. Python has no hard rule, so you rely on naming and review. Go and Rust don't have class inheritance. There you pass in the steps through an interface or a trait.",
+      },
+      {
+        level: "senior",
+        q: "Why do many teams prefer Strategy over Template Method?",
+        a: "**Inheritance** ties classes closely together. A change in `HotDrink` can break every drink, and this is called the **fragile base class** problem. A class can also usually have only one parent. With Strategy, you pass in the steps as objects, so you can mix and test them alone.",
+      },
+      {
+        level: "senior",
+        q: "You own a base class used by 30 teams. How do you add a step?",
+        a: "Add it as a **hook that does nothing** by default, so nobody breaks. Write down when it runs and what it may do. Never quietly change the order or meaning of old steps, because someone depends on it. For big changes, publish a second base class and help teams move.",
+      },
+    ],
+    tradeoffs: [
+      "Shared steps live in one place, but every subclass depends on the base class.",
+      "The order is guaranteed, which is good until one case really needs another order.",
+      "You must read two classes to understand one drink.",
+    ],
+  },
   refactor: [
     {
       title: "Pull the shared recipe up into `HotDrink`",

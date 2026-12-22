@@ -335,18 +335,27 @@ export const rateLimiter: PatternDefinition = {
       "A rate limiter caps how many requests each client (user, API key or IP) can make. I'd use a **token bucket** per client: a bucket of N tokens that refills at a steady rate, so short bursts are fine but the average rate is capped. Extra requests get **429 Too Many Requests** with a `Retry-After` header. With many gateway servers, the counters live in **Redis**, updated atomically.",
     followUps: [
       {
-        q: "Which algorithm would you choose?",
-        a: "**Token bucket** for APIs: allows bursts, smooth average. **Fixed window** is simplest but lets 2× the limit through at window edges. **Sliding window log/counter** is more accurate at a bit more cost. **Leaky bucket** gives a perfectly steady output rate.",
-      },
-      {
-        q: "How do you rate limit across many servers?",
-        a: "Keep the counters in a shared store like **Redis**. Use `INCR` + `EXPIRE` for windows, or a **Lua script** for token bucket so read-refill-take happens atomically and two servers can't both spend the last token.",
-      },
-      {
+        level: "beginner",
         q: "What should the client see?",
         a: "`429 Too Many Requests`, a `Retry-After` header, and often `X-RateLimit-Limit` / `X-RateLimit-Remaining` so well-behaved clients can slow down before hitting the wall.",
       },
       {
+        level: "beginner",
+        q: "Why limit users at all?",
+        a: "So one user or one broken script can't use up everything and make the service slow for the rest. It also slows down people who guess passwords, and it keeps costs under control.",
+      },
+      {
+        level: "experienced",
+        q: "Which algorithm would you choose?",
+        a: "**Token bucket** for APIs: allows bursts, smooth average. **Fixed window** is simplest but lets 2× the limit through at window edges. **Sliding window log/counter** is more accurate at a bit more cost. **Leaky bucket** gives a perfectly steady output rate.",
+      },
+      {
+        level: "experienced",
+        q: "How do you rate limit across many servers?",
+        a: "Keep the counters in a shared store like **Redis**. Use `INCR` + `EXPIRE` for windows, or a **Lua script** for token bucket so read-refill-take happens atomically and two servers can't both spend the last token.",
+      },
+      {
+        level: "senior",
         q: "What if Redis is down?",
         a: "Decide up front: **fail open** (allow requests, risk overload) for most APIs, or **fail closed** (refuse) for sensitive actions like login attempts. A small local in-memory limit is a common fallback.",
       },

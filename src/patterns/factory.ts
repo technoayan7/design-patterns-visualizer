@@ -205,6 +205,47 @@ export const factory: PatternDefinition = {
       { id: "prototype", note: "Instead of a subclass per dish, copy a ready-made sample." },
     ],
   },
+  interview: {
+    pitch:
+      "Factory Method keeps the **steps** in a base class and lets each subclass decide **which object to make**. In the food app, `Kitchen.orderFood()` takes the order, makes the dish and serves it. The making step, `makeDish()`, is left open, and `PizzaKitchen` or `BurgerKitchen` fills it in. So a new dish is a new class, and the app code stays the same.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What problem does it solve?",
+        a: "It removes the long `if (type == \"pizza\") … else if …` ladder. Without it, every new dish means editing the same method, and one forgotten branch means a failed order. With it, biryani is just one new `BiryaniKitchen` class.",
+      },
+      {
+        level: "beginner",
+        q: "How is it different from calling `new Pizza()` directly?",
+        a: "With `new Pizza()`, the caller is tied to one exact class. With a factory method, the caller only knows *a kitchen gives me a dish*. You can change which dish it is without touching the caller.",
+      },
+      {
+        level: "experienced",
+        q: "Simple factory vs Factory Method: what's the difference?",
+        a: "A **simple factory** is one function with a `switch` that returns the right object. It isn't one of the original 23 patterns, but it's often enough. **Factory Method** uses subclasses: each one overrides the creation step. Pick it when each kind also needs its own setup.",
+      },
+      {
+        level: "experienced",
+        q: "How does the app pick the right kitchen?",
+        a: "Something still has to choose, but only **once**, at the edge of the app. A common way is a map from name to kitchen: `kitchens.get(\"pizza\")`. A new dish then adds one entry to the map, and nothing else changes.",
+      },
+      {
+        level: "senior",
+        q: "When would you remove a Factory Method from a codebase?",
+        a: "When the subclasses differ only in **data**, such as a name and a price. Then one class with fields does the job. Also when there has only ever been one subclass. A layer nobody uses makes code harder to read and gives nothing back.",
+      },
+      {
+        level: "senior",
+        q: "How would you let other teams add dishes without changing your code?",
+        a: "Publish the `Kitchen` type as a small, stable contract and let teams **register** their own kitchens at start-up (a plugin). Then plan for the hard parts: two plugins with the same name, a plugin that crashes, and how to change the contract without breaking everyone.",
+      },
+    ],
+    tradeoffs: [
+      "New kinds are easy to add, but each one costs a class.",
+      "The caller knows less, which is good for change. It is also harder to see which class really runs.",
+      "A plain constructor is clearer when there are only one or two kinds.",
+    ],
+  },
   refactor: [
     {
       title: "Add an abstract `Kitchen`",

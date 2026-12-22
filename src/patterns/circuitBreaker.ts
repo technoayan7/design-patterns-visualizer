@@ -312,6 +312,52 @@ export const circuitBreaker: PatternDefinition = {
       { id: "state", note: "CLOSED, OPEN and HALF_OPEN are a small State machine." },
     ],
   },
+  interview: {
+    pitch:
+      "A circuit breaker sits between my app and a service that can fail. While things are fine it's **CLOSED** and calls go through. After 3 failures in a row it goes **OPEN** and answers at once with a **fallback**, here the last saved weather. After a cool-down it goes **HALF_OPEN** and lets one test call through. This keeps my app fast and gives the sick service time to recover.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What do the three states mean?",
+        a: "**CLOSED**: normal, calls go through. **OPEN**: stop calling and use the fallback. **HALF_OPEN**: try one call to see if the service is back. It works like the fuse box at home, where *closed* means the power is on.",
+      },
+      {
+        level: "beginner",
+        q: "What does the user see when the breaker is open?",
+        a: "Yesterday's saved forecast, straight away. Without a breaker, they'd watch a spinner for 10 seconds on every refresh, and then see nothing.",
+      },
+      {
+        level: "experienced",
+        q: "Retry vs circuit breaker: do you need both?",
+        a: "They solve different problems. A **retry** helps with a short blip. A **breaker** helps when the service is really down, because more retries would only add load. Use them together: retry a few times, and count the failures in the breaker. When it's open, don't retry at all.",
+      },
+      {
+        level: "experienced",
+        q: "Which errors should count as failures?",
+        a: "Timeouts, lost connections and server errors (5xx). **Not** a user's mistake, such as 404 or a wrong password, because the service is working fine then. If you count those, one bad client can open the breaker for everyone.",
+      },
+      {
+        level: "senior",
+        q: "How do you choose the threshold for a busy service?",
+        a: "*3 in a row* works for a small app. With high traffic, use a **failure rate** over a time window, such as *over 50% of calls in the last 10 seconds*, with a minimum number of calls. Count **slow** calls too, because a slow service hurts more than one that fails fast. Tune it with real data.",
+      },
+      {
+        level: "senior",
+        q: "You run 50 servers. Should they share one breaker?",
+        a: "Usually no. Let each server keep its own. It's simple, and a shared one adds another service that can fail. The price is that each server must find the problem itself. Do keep a **separate breaker per dependency**, or even per zone, so that one broken part doesn't block the healthy ones.",
+      },
+    ],
+    tradeoffs: [
+      "Users get fast answers, but they may be old. Decide what is acceptable for each feature.",
+      "A sensitive breaker opens on small blips. A slow one lets users wait.",
+      "More states mean more to test, so practise the OPEN case before it happens for real.",
+    ],
+    numbers: [
+      "Common start values: open at 50% failures over at least 20 calls",
+      "Cool-down before the test call: 5–60 s",
+      "100 threads × 10 s timeout = only 10 requests/s when the service hangs",
+    ],
+  },
   refactor: [
     {
       title: "Put a breaker in the middle",

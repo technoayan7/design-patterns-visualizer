@@ -394,20 +394,34 @@ export const pubSub: PatternDefinition = {
       "Instead of the order service calling every other service, it puts a message on a broker and replies to the user straight away. With a **work queue**, each message goes to exactly one of several identical workers, which spreads load. With **pub/sub**, each subscribing service gets its own copy, which spreads news. Either way the producer doesn't know or wait for its consumers, so a slow or broken consumer can't break checkout.",
     followUps: [
       {
+        level: "beginner",
+        q: "What is the difference between a queue and pub/sub?",
+        a: "With a **queue**, each message is done by **one** worker, like tickets in a kitchen. With **pub/sub**, **every** subscriber gets its own copy, like a school announcement.",
+      },
+      {
+        level: "experienced",
         q: "What happens if a consumer is down?",
         a: "With a durable queue or subscription the messages wait and it catches up when it's back. Plain Redis PUBLISH is fire-and-forget: offline subscribers miss them. Use Redis Streams, Kafka, RabbitMQ or SNS + SQS when messages must not be lost.",
       },
       {
+        level: "experienced",
         q: "How do you avoid processing a message twice?",
         a: "You usually can't: brokers deliver **at least once** (a worker can crash after doing the job but before acking). Make handlers idempotent: store the message id and skip ones you've seen.",
       },
       {
+        level: "experienced",
         q: "Does order matter?",
         a: "A single queue is roughly first in, first out, but several workers finish in any order. If one customer's events must stay in order, partition by customer id (Kafka) or use FIFO queues with a group id.",
       },
       {
+        level: "experienced",
         q: "What if a message keeps failing?",
         a: "Retry a few times with backoff, then move it to a **dead-letter queue** so it doesn't block everything. Alert on the DLQ and replay after fixing the bug.",
+      },
+      {
+        level: "senior",
+        q: "The queue keeps growing and never gets empty. What do you do?",
+        a: "Work arrives faster than it's done. First look at the **age of the oldest message**, since that's the delay users feel. Then find out why: one slow call, failing messages that keep coming back, or simply more traffic. Add workers only if the database behind them can take it. If not, slow the producers down (**backpressure**), or drop work that's too old to matter.",
       },
     ],
     tradeoffs: [

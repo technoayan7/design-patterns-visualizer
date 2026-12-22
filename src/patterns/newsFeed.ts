@@ -323,18 +323,32 @@ export const newsFeed: PatternDefinition = {
       "Feeds are read about 100 times more than they're written, so I'd build them **when someone posts**. The post is saved, an event goes to a queue, and workers add its id to each follower's list in **Redis**. Opening the app is one list read plus one fetch of the posts. For **celebrities** I'd skip the copying and merge their posts in when the feed is read. That hybrid is the key point of this question.",
     followUps: [
       {
-        q: "What about someone with 10 million followers?",
-        a: "Don't fan out. Mark accounts above a limit (say 100,000 followers) as *celebrity* and merge their recent posts at read time. Their posts are read by millions, so they're nearly always in cache.",
+        level: "beginner",
+        q: "What does \"fan-out\" mean here?",
+        a: "One post is copied to **many** feeds. If Asha has 200 followers, her post's id is added to 200 lists. Doing this when she posts is *fan-out on write*. Collecting the posts when someone opens the app is *fan-out on read*.",
       },
       {
+        level: "beginner",
+        q: "Why store only post ids in a feed, and not the whole post?",
+        a: "It saves space, because one post may be in thousands of feeds. It also makes edits easy: you change the post in one place, and every feed shows the new text.",
+      },
+      {
+        level: "experienced",
         q: "How do you load the next page?",
         a: "Use a **cursor**: *20 posts older than p101*. Page numbers break when new posts arrive at the top, and you'd see duplicates.",
       },
       {
+        level: "experienced",
         q: "What happens when a post is deleted or edited?",
         a: "Feeds only store ids. Edits show up right away because the text is fetched when the feed is read. Deleted posts simply aren't found, so they're skipped.",
       },
       {
+        level: "senior",
+        q: "What about someone with 10 million followers?",
+        a: "Don't fan out. Mark accounts above a limit (say 100,000 followers) as *celebrity* and merge their recent posts at read time. Their posts are read by millions, so they're nearly always in cache.",
+      },
+      {
+        level: "senior",
         q: "What if Redis loses the feeds?",
         a: "They're copies. Rebuild each one from posts and follows when that person next opens the app. Limit how many rebuild at once so the database isn't flooded.",
       },

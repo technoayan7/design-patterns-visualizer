@@ -220,6 +220,47 @@ export const observer: PatternDefinition = {
       { id: "outbox", note: "The across-services version: save the event first so it is never lost." },
     ],
   },
+  interview: {
+    pitch:
+      "Observer lets one object **tell everyone who signed up** when something changes, without knowing who they are. A YouTube `Channel` keeps a list of subscribers. When a video is uploaded, it loops over the list and calls `onVideo()` on each one. A phone, an email box or a TV can join or leave at any time, and `Channel` doesn't change.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does the channel know about its subscribers?",
+        a: "Only that each one has an `onVideo()` method. It doesn't know that one is a phone and another is a TV. What they do with the news is up to them.",
+      },
+      {
+        level: "beginner",
+        q: "Where have you seen this pattern?",
+        a: "Almost everywhere in apps: button click handlers, `addEventListener` in the browser, and notifications. *When this happens, call me* is Observer.",
+      },
+      {
+        level: "experienced",
+        q: "What is the most common bug?",
+        a: "**Forgetting to unsubscribe.** The channel still holds a link to a closed screen, so that screen can't be cleaned up. This is a **memory leak**, and the dead screen still reacts to events. Always unsubscribe when the listener goes away.",
+      },
+      {
+        level: "experienced",
+        q: "One subscriber is slow or throws an error. What happens to the rest?",
+        a: "In a simple loop, a slow one makes everyone wait, and an error stops the loop. So **catch errors per subscriber**, and move slow work to a background queue. Then the channel stays fast.",
+      },
+      {
+        level: "senior",
+        q: "When is Observer in memory not enough?",
+        a: "When the listeners are in **another service**, or when a message must not be lost. An in-memory loop forgets everything if the program crashes. Then use a **message broker**, and save the event together with the data by using an **outbox**.",
+      },
+      {
+        level: "senior",
+        q: "How do you keep a system with hundreds of events understandable?",
+        a: "Give each event a clear owner and a fixed format. Keep a list of who listens to what. Avoid long chains where one event triggers another and another, because nobody can predict the result. If steps **must** happen in order, write a plain function or a saga instead.",
+      },
+    ],
+    tradeoffs: [
+      "You can add listeners freely, but it's harder to see what happens after an upload.",
+      "Loose links between objects, but the order of calls shouldn't be relied on.",
+      "With only one listener, a direct call is simpler.",
+    ],
+  },
   refactor: [
     {
       title: "Make PhoneApp a Subscriber",

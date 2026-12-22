@@ -392,20 +392,34 @@ export const cacheAside: PatternDefinition = {
       "With cache-aside, the app checks **Redis first**. On a hit it returns in about a millisecond; on a miss it reads the database, stores the result in Redis with a **TTL**, and returns. On writes it updates the database and **deletes** the key, so the next read refills fresh data. The cache is only a copy, so if Redis dies the app falls back to the database: slower, but correct.",
     followUps: [
       {
+        level: "beginner",
+        q: "What are a cache hit and a cache miss?",
+        a: "A **hit** means Redis already has the data, so the answer comes back in about a millisecond. A **miss** means it doesn't, so the app asks the database and then saves a copy in Redis for the next reader.",
+      },
+      {
+        level: "beginner",
+        q: "If Redis is so fast, why not keep everything there?",
+        a: "It keeps data in memory, which costs more than disk, and a copy can be lost. The database is the **source of truth**. Redis only holds copies of what people read most.",
+      },
+      {
+        level: "experienced",
         q: "How do you avoid stale data?",
         a: "Update the database, then **delete** the key (don't overwrite it). Add a TTL as a safety net so anything missed is wrong for at most that long. For stricter needs, publish change events (CDC or an outbox) that invalidate keys across services.",
       },
       {
+        level: "experienced",
         q: "What happens when Redis runs out of memory?",
         a: "Set `maxmemory` and an eviction policy. **allkeys-lru** drops the least recently used keys, which suits a cache well; `volatile-ttl` or `allkeys-lfu` are alternatives. Without a policy, Redis rejects new writes.",
       },
       {
-        q: "A hot key expires and thousands of requests miss at once. What then?",
-        a: "That's a **cache stampede** (thundering herd). Let one request rebuild the key while the rest wait or get the old value (a lock with `SET NX`, or request coalescing), add random jitter to TTLs, or refresh hot keys early before they expire.",
-      },
-      {
+        level: "experienced",
         q: "Cache-aside vs write-through?",
         a: "**Cache-aside**: the app reads and fills the cache lazily, so only data people actually read gets cached. **Write-through**: every write goes to the cache and the database together, so reads are always warm but you cache data nobody may read. Write-behind writes to the cache first and the database later: fast, but you can lose writes.",
+      },
+      {
+        level: "senior",
+        q: "A hot key expires and thousands of requests miss at once. What then?",
+        a: "That's a **cache stampede** (thundering herd). Let one request rebuild the key while the rest wait or get the old value (a lock with `SET NX`, or request coalescing), add random jitter to TTLs, or refresh hot keys early before they expire.",
       },
     ],
     tradeoffs: [

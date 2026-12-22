@@ -235,6 +235,47 @@ export const interpreter: PatternDefinition = {
       { id: "iterator", note: "An iterator can walk the tree's nodes one by one." },
     ],
   },
+  interview: {
+    pitch:
+      "Interpreter gives each piece of a **small language** its own class. For the sum `2 × 3 + 4`, there's a `Number`, a `Multiply` and an `Add`. You join them into a **tree**, and each piece knows how to `evaluate()` itself. The shape of the tree decides what happens first, so `×` before `+` comes out right.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Why does the simple left-to-right loop get sums wrong?",
+        a: "It adds as soon as it sees `+`. For `4 + 2 × 3` it does 4 + 2 = 6, then 6 × 3 = 18. The right answer is 10. In the tree, `Multiply` sits **under** `Add`, so it's worked out first.",
+      },
+      {
+        level: "beginner",
+        q: "What does `evaluate()` do in each class?",
+        a: "A `Number` returns its own value. An `Add` asks its left side and its right side for their values and adds them. Each class has only a line or two of logic.",
+      },
+      {
+        level: "experienced",
+        q: "Where does the tree come from?",
+        a: "From a **parser**. It reads the text, splits it into small parts (tokens) and builds the tree. The pattern itself doesn't cover parsing. For a tiny language you can write a parser by hand. For more, use a parser tool.",
+      },
+      {
+        level: "experienced",
+        q: "Where might you use this at work?",
+        a: "Search filters such as `price < 500 AND in stock`, discount rules, or alert rules. The business wants to change rules often, and you don't want a release each time. Each rule becomes a small tree that you can store and run.",
+      },
+      {
+        level: "senior",
+        q: "Users write their own rules. What could go wrong?",
+        a: "Never pass their text to `eval()`, because it can run any code. Your own small language is safer, since it can only do what you allow. Also set **limits**: how deep the tree may be, how many steps it may run, and how long. One bad rule must not stop the server.",
+      },
+      {
+        level: "senior",
+        q: "Rules run a million times a second and it's too slow. What next?",
+        a: "Parse each rule **once** and keep the tree. Simplify parts that never change, so `2 × 3` becomes `6`. Then test the cheapest checks first. If that isn't enough, **compile** the tree into code or use an existing engine. Measure before each step.",
+      },
+    ],
+    tradeoffs: [
+      "Adding an operation is one new class, but a big language would need far too many classes.",
+      "A tree is easy to understand and test, but slower than compiled code.",
+      "Your own language needs documents, good error messages and support. A few settings may be enough.",
+    ],
+  },
   refactor: [
     {
       title: "Numbers become `Number` objects",

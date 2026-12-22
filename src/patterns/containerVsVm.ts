@@ -257,20 +257,29 @@ export const containerVsVm: PatternDefinition = {
       "A **virtual machine** virtualises the hardware: a hypervisor runs several full computers, each with its own guest OS and kernel, so it is heavy (GBs, boots in a minute) but strongly isolated. A **container** virtualises the OS: it is a normal process on the host, fenced off by kernel **namespaces** and limited by **cgroups**, sharing the host's kernel, so it is light (MBs, starts in about a second). Containers package the app with its libraries, which fixes \"works on my machine\". The cost is weaker isolation, since every container trusts the same kernel.",
     followUps: [
       {
+        level: "beginner",
+        q: "Do containers replace VMs?",
+        a: "Usually they run on top of them: a cloud gives you VMs, and Kubernetes packs containers onto those VMs. VMs isolate tenants; containers package and pack apps.",
+      },
+      {
+        level: "beginner",
+        q: "How do containers fix \"it works on my machine\"?",
+        a: "The app is packed together with its libraries and settings into one image. The same image runs on your laptop, in tests and in production, so there are no surprise differences between them.",
+      },
+      {
+        level: "experienced",
         q: "What are namespaces and cgroups?",
         a: "Linux kernel features. **Namespaces** give a process its own view of PIDs, network, mounts and hostname, so it can't see other apps. **cgroups** limit how much CPU, memory and I/O it can use.",
       },
       {
+        level: "experienced",
         q: "Can you run a Windows container on a Linux host?",
         a: "No: a container uses the host's kernel, so a Linux host runs Linux containers. Docker Desktop on a Mac or Windows quietly runs a small Linux VM to make it work.",
       },
       {
+        level: "senior",
         q: "Are containers secure enough for multi-tenant workloads?",
         a: "Not on their own. A kernel bug or container escape can reach the host and its neighbours. Clouds use VMs or micro-VMs (Firecracker, gVisor, Kata) around each tenant's containers.",
-      },
-      {
-        q: "Do containers replace VMs?",
-        a: "Usually they run on top of them: a cloud gives you VMs, and Kubernetes packs containers onto those VMs. VMs isolate tenants; containers package and pack apps.",
       },
     ],
     tradeoffs: [

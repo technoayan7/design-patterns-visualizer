@@ -256,6 +256,47 @@ export const visitor: PatternDefinition = {
       { id: "strategy", note: "Strategy swaps one algorithm; a Visitor holds one algorithm per item type." },
     ],
   },
+  interview: {
+    pitch:
+      "Visitor lets you add **new calculations without changing the items**. The cart has a book, fruit and a phone. Each has one small method, `accept(visitor)`. The price rules live in a `PriceVisitor`, and the shipping rules live in a `ShippingVisitor`, with one method per item type. Tax would be one more visitor, and the items stay the same.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does `accept()` do?",
+        a: "It tells the visitor what kind of item this is. A book calls `v.visitBook(this)`, and a phone calls `v.visitPhone(this)`. So the right rule runs, and nobody checks types with `instanceof`.",
+      },
+      {
+        level: "beginner",
+        q: "How does this prevent the missing phone bug?",
+        a: "The `Visitor` type says there **must** be a `visitPhone()` method. If the shipping visitor doesn't have it, the code doesn't compile. An `if` ladder just skips the phone and charges too little.",
+      },
+      {
+        level: "experienced",
+        q: "What is easy to add, and what is hard?",
+        a: "A new **calculation** is easy: one new visitor. A new **item type** is hard: every visitor needs a new method. So use it when the types rarely change and the calculations often do.",
+      },
+      {
+        level: "experienced",
+        q: "What is double dispatch?",
+        a: "The code that runs depends on **two** things: the item type and the visitor type. Most languages pick a method by only one object. Visitor makes two calls to get there: first `item.accept(v)`, then `v.visitBook(item)`.",
+      },
+      {
+        level: "senior",
+        q: "Is Visitor still needed in modern languages?",
+        a: "Often not. Java has **sealed** types with `switch`, and Rust has enums with `match`. The compiler tells you when you miss a type, and there's no `accept()` to write. Visitor is still useful in older versions, or when it walks a deep tree and keeps running totals.",
+      },
+      {
+        level: "senior",
+        q: "Your visitor is part of a public library. How do you add a new item type?",
+        a: "Adding `visitGame()` to the interface breaks everyone who wrote a visitor. Give it a **default** that calls a general `visitOther(item)`, so old visitors still compile. But a default can hide a missing rule, so log when it's used. If types will change often, Visitor is the wrong choice for a public API.",
+      },
+    ],
+    tradeoffs: [
+      "New calculations are easy, but new item types are expensive.",
+      "The rules for one calculation sit together, but an item's behaviour is spread over many visitors.",
+      "Visitors need to read the items' data, so items may have to show more than you'd like.",
+    ],
+  },
   refactor: [
     {
       title: "Give every item an `accept()`",

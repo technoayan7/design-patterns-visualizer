@@ -307,6 +307,52 @@ export const retry: PatternDefinition = {
       { id: "decorator", note: "A retry is often wrapped around a call like a decorator, without changing the call itself." },
     ],
   },
+  interview: {
+    pitch:
+      "Some failures go away by themselves, like a busy phone line. So I **try again a few times and wait longer each time**: 1 s, 2 s, 4 s. That's **exponential backoff**. I stop after a fixed number of tries, and I never retry errors that can't change, like a wrong number. In real systems I also add **jitter**, a small random wait, so that clients don't all retry at the same moment.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Why wait longer each time?",
+        a: "If the line is still busy after 1 second, it probably needs more time. Longer waits give the other side a chance to recover. Calling 50 times a minute only makes it worse.",
+      },
+      {
+        level: "beginner",
+        q: "Which failures should you not retry?",
+        a: "Those that will give the same answer again: a wrong number, a wrong password, a page that doesn't exist. Stop at once and tell the user.",
+      },
+      {
+        level: "experienced",
+        q: "What is jitter, and why does it matter?",
+        a: "**Jitter** adds a random part to the wait. Say a server restarts and 10,000 phones lose their connection together. Without jitter they all come back after exactly 1 s, then 2 s, and knock it down again. With random waits, they spread out.",
+      },
+      {
+        level: "experienced",
+        q: "Is it safe to retry a payment?",
+        a: "Only if the payment is **idempotent**, meaning that doing it twice has the same effect as doing it once. A lost reply doesn't mean the payment failed. Send the same **idempotency key** with each try, so the server can see it's a repeat.",
+      },
+      {
+        level: "senior",
+        q: "Three services call each other, and each one tries 3 times. What happens when the last one fails?",
+        a: "The tries **multiply**: 3 × 3 × 3 = 27 calls to a service that's already in trouble. This is a **retry storm**. Retry in **one layer** only, usually the one closest to the failure or the one at the edge. Also use a **retry budget**: for example, retries may be at most 10% of all calls.",
+      },
+      {
+        level: "senior",
+        q: "How do timeouts and retries fit together?",
+        a: "Start from how long the **user** will wait, say 3 seconds. All tries and waits must fit in that. Pass the remaining time (a **deadline**) to the next service, so it doesn't work on an answer nobody is waiting for. A timeout that's too short turns slow calls into extra load.",
+      },
+    ],
+    tradeoffs: [
+      "More tries mean more success, but also more waiting and more load on a weak service.",
+      "Retrying is only safe if repeating the action does no harm.",
+      "Hidden retries can cover up a real problem, so count them and set an alert.",
+    ],
+    numbers: [
+      "Waits of 1 s, 2 s, 4 s add up to 7 s for 4 tries",
+      "3 layers × 3 tries each = up to 27 calls",
+      "3–5 tries is a common limit",
+    ],
+  },
   refactor: [
     {
       title: "Hand redialing to a `Redialer`",
