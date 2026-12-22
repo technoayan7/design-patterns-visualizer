@@ -12,7 +12,7 @@ import { usePlayback, type Playback } from "./hooks/usePlayback";
 import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
-import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, withAlpha } from "./lib/theme";
+import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
 import { SITE_NAME } from "./lib/site";
 import { useThemeMode } from "./lib/themeMode";
 import { PATTERNS, buildSteps, getPattern } from "./patterns";
@@ -89,13 +89,13 @@ export default function App() {
   const config = configs[patternId];
   const mainSteps = useMemo(() => buildSteps(pattern, config, false, direction), [pattern, config, direction]);
   const antiSteps = useMemo(() => buildSteps(pattern, config, true, direction), [pattern, config, direction]);
-  const mainPlayback = usePlayback(mainSteps.length, { index: anti ? 0 : initial.step, speed: initial.speed });
-  const antiPlayback = usePlayback(antiSteps.length, { index: anti ? initial.step : 0, speed: initial.speed });
+  const mainPlayback = usePlayback(mainSteps, { index: anti ? 0 : initial.step, speed: initial.speed });
+  const antiPlayback = usePlayback(antiSteps, { index: anti ? initial.step : 0, speed: initial.speed });
   // The walkthrough is authored against the default trigger config, so it ignores the chips.
   const refactorSteps = useMemo(() => buildRefactor(pattern, undefined, undefined, direction), [pattern, direction]);
   const canRefactor = refactorSteps.length > 0;
   const refactorOn = refactor && canRefactor;
-  const refactorPlayback = usePlayback(Math.max(1, refactorSteps.length), { index: initial.refactor ? initial.step : 0, speed: initial.speed });
+  const refactorPlayback = usePlayback(refactorSteps, { index: initial.refactor ? initial.step : 0, speed: initial.speed });
   const splitView = split && !compact && !refactorOn;
   const refactorPattern = useMemo(() => ({ ...pattern, controls: [] }), [pattern]);
   const snippets = useSnippets(pattern);
@@ -195,11 +195,19 @@ export default function App() {
     if (!expected || !nextStep || quizState.feedback) return;
     const ok = nodeId === expected;
     setQuizState((q) => ({ correct: q.correct + (ok ? 1 : 0), asked: q.asked + 1, feedback: { ok, answer: titleOf(nextStep, expected) } }));
-    window.setTimeout(() => {
-      setQuizState((q) => ({ ...q, feedback: null }));
-      playback.next();
-    }, ok ? 700 : 1600);
   };
+
+  // Show the result for a moment, then move on. Leaving the lesson or the quiz clears the feedback, which stops the timer.
+  const { feedback } = quizState;
+  const { next: goNext } = playback;
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => {
+      setQuizState((q) => ({ ...q, feedback: null }));
+      goNext();
+    }, feedback.ok ? 700 : 1600);
+    return () => window.clearTimeout(timer);
+  }, [feedback, goNext]);
 
   // In quiz mode "next" on a step with a packet waits for the user's guess instead of auto-advancing.
   const gate = (pb: Playback, isFocused: boolean): Playback => {
@@ -292,7 +300,7 @@ export default function App() {
     <output className="glass pointer-events-auto block w-72 rounded-xl px-3 py-2.5 text-[13.5px]" aria-live="polite">
       <div className="mb-1 flex items-center justify-between">
         <span className="flex items-center gap-1.5 font-semibold text-zinc-100">
-          <GraduationCap size={14} color={accent} /> Quiz
+          <GraduationCap size={14} color={ink(accent)} /> Quiz
         </span>
         <span className="font-mono tabular-nums text-zinc-400">
           {quizState.correct}/{quizState.asked}
@@ -306,14 +314,14 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="flex items-center gap-1.5"
-            style={{ color: quizState.feedback.ok ? "#10b981" : ANTI_COLOR }}
+            style={{ color: ink(quizState.feedback.ok ? "#10b981" : ANTI_COLOR) }}
           >
             {quizState.feedback.ok ? <Check size={14} /> : <X size={14} />}
             {quizState.feedback.ok ? "Correct!" : `It was ${quizState.feedback.answer}`}
           </motion.p>
         ) : expected ? (
           <motion.p key="q" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-zinc-400">
-            Which box gets the <span className="text-zinc-100">next call</span>? Click it in the diagram.
+            Which box gets the <span className="text-zinc-100">next call</span>? Click it, or press Tab and then Enter.
           </motion.p>
         ) : (
           <motion.p key="n" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-zinc-500">

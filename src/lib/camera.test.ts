@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { READABLE_ZOOM, alreadyInView, fitsReadably, frameView, pickFocus, type Box, type View } from "./camera";
+import { READABLE_ZOOM, alreadyInView, fitsReadably, frameView, pickFocus, shows, type Box, type View } from "./camera";
 
 const area: Box = { x: 40, y: 80, width: 640, height: 500 };
 const wide: Box = { x: 0, y: 0, width: 2000, height: 400 };
@@ -59,5 +59,12 @@ describe("camera", () => {
     expect(alreadyInView(view, area, { x: 50, y: 50, width: 200, height: 100 })).toBe(true);
     expect(alreadyInView(view, area, { x: 1500, y: 0, width: 200, height: 100 })).toBe(false);
     expect(alreadyInView(frameView(wide, area), area, { x: 50, y: 50, width: 200, height: 100 })).toBe(false);
+  });
+
+  it("knows when a far-away box is cut off", () => {
+    const view = frameView(wide, area, { x: 0, y: 0, width: 500, height: 100 });
+    expect(shows(view, area, { x: 0, y: 0, width: 500, height: 100 })).toBe(true);
+    expect(shows(view, area, wide)).toBe(false);
+    expect(shows(frameView(wide, area), area, wide)).toBe(true);
   });
 });

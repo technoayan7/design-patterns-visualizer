@@ -1,7 +1,7 @@
 import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { SPRING, toneColor, withAlpha } from "../../lib/theme";
+import { SPRING, ink, toneColor, withAlpha } from "../../lib/theme";
 import { UML_W, propLines } from "../../patterns/layout";
 import type { Stereotype } from "../../patterns/types";
 import { ICONS } from "./icons";
@@ -62,11 +62,11 @@ function UmlNodeImpl({ data }: NodeProps<UmlFlowNode>) {
             className="grid size-8 shrink-0 place-items-center rounded-lg"
             style={{ background: withAlpha(color, 0.12), border: `1px solid ${withAlpha(color, 0.3)}` }}
           >
-            <Icon size={15} color={color} strokeWidth={2} />
+            <Icon size={15} color={ink(color)} strokeWidth={2} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex h-[17px] items-center justify-between gap-2">
-              <span className="truncate text-[12px]" style={{ color: withAlpha(color, 0.9) }}>
+              <span className="truncate text-[12px]" style={{ color: ink(color) }}>
                 <span className="inline-block first-letter:uppercase">{STEREOTYPE_LABEL[data.stereotype]}</span>
               </span>
               <AnimatePresence>
@@ -78,7 +78,7 @@ function UmlNodeImpl({ data }: NodeProps<UmlFlowNode>) {
                     exit={{ opacity: 0, scale: 0.7 }}
                     transition={SPRING}
                     className="shrink-0 rounded-full px-2 text-[11.5px] font-semibold"
-                    style={{ background: withAlpha(color, 0.16), color }}
+                    style={{ background: withAlpha(color, 0.16), color: ink(color) }}
                   >
                     {data.role === "caller" ? "calls" : "is called"}
                   </motion.span>
@@ -115,7 +115,7 @@ function UmlNodeImpl({ data }: NodeProps<UmlFlowNode>) {
                           exit={{ opacity: 0, y: 8 }}
                           transition={{ duration: 0.6, ease: "easeOut" }}
                           className={`block rounded px-1 text-right ${propLines("uml", p) ? "break-words" : "truncate"}`}
-                          style={{ color: toned ?? "var(--color-zinc-200)" }}
+                          style={{ color: toned ? ink(toned) : "var(--color-zinc-200)" }}
                           title={p.value}
                         >
                           {p.value}
@@ -137,7 +137,7 @@ function UmlNodeImpl({ data }: NodeProps<UmlFlowNode>) {
                 <span
                   key={m}
                   className="relative rounded-md px-1.5 py-0.5 font-mono text-[11.5px]"
-                  style={{ color: on ? color : "var(--color-zinc-400)" }}
+                  style={{ color: on ? ink(color) : "var(--color-zinc-400)" }}
                 >
                   {on && (
                     <motion.span

@@ -1,3 +1,5 @@
+/* React Flow's own styles must win over Tailwind's reset, or its panels lose their margins. */
+@layer theme, base, xyflow, components, utilities;
 @import "@xyflow/react/dist/style.css";
 @import "tailwindcss";
 
@@ -26,6 +28,8 @@
   --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.8);
   --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.85);
   --packet-label-bg: rgb(9 9 11 / 0.92);
+  /* How bright accent-coloured text may be, see ink() in theme.ts. */
+  --ink: 1;
   color-scheme: dark;
   background: var(--canvas);
   -webkit-font-smoothing: antialiased;
@@ -50,6 +54,7 @@ html.light {
   --shadow-card: 0 10px 28px -14px rgb(24 24 27 / 0.22);
   --shadow-glass: 0 18px 40px -20px rgb(24 24 27 / 0.28);
   --packet-label-bg: rgb(255 255 255 / 0.95);
+  --ink: 0.48;
   color-scheme: light;
 }
 

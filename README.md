@@ -49,7 +49,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
-- **Quiz** (`Q`): before each call, click the box you think receives it. Score is tracked per run.
+- **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
@@ -77,6 +77,8 @@ The project deploys to Vercel with zero configuration (Vite preset). Link-previe
 ## Keyboard
 
 `↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark
+
+After you click in the notes or the code, `↑` / `↓` scroll that text instead. Auto-play stays on each step long enough to read it.
 
 ## Layout
 

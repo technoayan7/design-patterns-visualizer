@@ -1,7 +1,7 @@
 import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { motion } from "framer-motion";
-import { SPRING, toneColor, withAlpha } from "../../lib/theme";
+import { SPRING, ink, toneColor, withAlpha } from "../../lib/theme";
 import { ICONS } from "./icons";
 import { useStage, type GroupFlowNode } from "./flowTypes";
 
@@ -25,8 +25,8 @@ function GroupNodeImpl({ data, width, height }: NodeProps<GroupFlowNode>) {
         transition: "width 400ms, height 400ms",
       }}
     >
-      <div className="flex items-center gap-1.5 whitespace-nowrap px-4 pt-2.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.06em]" style={{ color }}>
-        {Icon && <Icon size={12} color={color} />}
+      <div className="flex items-center gap-1.5 whitespace-nowrap px-4 pt-2.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.06em]" style={{ color: ink(color) }}>
+        {Icon && <Icon size={12} />}
         {data.title}
       </div>
     </motion.div>

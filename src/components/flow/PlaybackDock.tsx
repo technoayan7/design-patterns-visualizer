@@ -34,7 +34,7 @@ function DockButton({ onClick, label, children, disabled }: { onClick: () => voi
 }
 
 export function PlaybackDock({ playback, total, accent, compact, follow, onFollowChange }: Props) {
-  const { index, playing, speed } = playback;
+  const { index, playing, speed, stepMs } = playback;
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
   const viewLabel = follow ? "Whole diagram" : "Follow the steps";
 
@@ -59,6 +59,18 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
               className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors group-hover:h-[5px]"
               style={{ background: i <= index ? accent : "var(--color-zinc-700)", opacity: i <= index ? 1 : 0.8 }}
             />
+            {/* Fills while the step is being read, so a long step doesn't look stuck. */}
+            {playing && i === index + 1 && (
+              <motion.span
+                key={`${index}:${stepMs}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: stepMs / 1000, ease: "linear" }}
+                className="absolute inset-x-0 top-1/2 -mt-[1.5px] h-[3px] origin-left rounded-full"
+                style={{ background: accent, opacity: 0.6 }}
+                aria-hidden
+              />
+            )}
             {i === index && (
               <motion.span
                 layoutId="dockScrubHead"

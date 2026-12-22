@@ -125,7 +125,7 @@ export const TOKEN_CLASS: Record<TokenKind, string> = {
   type: "text-amber-200 light:text-amber-700",
   fn: "text-sky-300 light:text-sky-700",
   string: "text-emerald-300 light:text-emerald-700",
-  number: "text-orange-300 light:text-orange-600",
+  number: "text-orange-300 light:text-orange-700",
   comment: "text-zinc-500 italic",
   punct: "text-zinc-500",
   plain: "text-zinc-300",

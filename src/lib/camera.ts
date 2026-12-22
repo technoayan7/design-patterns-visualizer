@@ -55,15 +55,19 @@ export function frameView(whole: Box, area: Box, focus?: Box): View {
   return { x: area.x + area.width / 2 - cx * zoom, y: area.y + area.height / 2 - cy * zoom, zoom };
 }
 
-/** True when `focus` is already on screen at a readable size: moving would only distract. */
-export function alreadyInView(view: View, area: Box, focus: Box): boolean {
-  if (view.zoom < Math.min(READABLE_ZOOM, fitZoom(focus, area)) - 0.01) return false;
-  const left = focus.x * view.zoom + view.x;
-  const top = focus.y * view.zoom + view.y;
+/** True when all of `box` is on screen, at any size. */
+export function shows(view: View, area: Box, box: Box): boolean {
+  const left = box.x * view.zoom + view.x;
+  const top = box.y * view.zoom + view.y;
   return (
     left >= area.x - 1 &&
     top >= area.y - 1 &&
-    left + focus.width * view.zoom <= area.x + area.width + 1 &&
-    top + focus.height * view.zoom <= area.y + area.height + 1
+    left + box.width * view.zoom <= area.x + area.width + 1 &&
+    top + box.height * view.zoom <= area.y + area.height + 1
   );
+}
+
+/** True when `focus` is already on screen at a readable size: moving would only distract. */
+export function alreadyInView(view: View, area: Box, focus: Box): boolean {
+  return view.zoom >= Math.min(READABLE_ZOOM, fitZoom(focus, area)) - 0.01 && shows(view, area, focus);
 }

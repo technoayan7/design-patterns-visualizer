@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -17,8 +17,8 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { TriangleAlert } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Playback } from "../../hooks/usePlayback";
-import { alreadyInView, fitsReadably, frameView, pickFocus } from "../../lib/camera";
-import { ANTI_COLOR, SPRING, withAlpha } from "../../lib/theme";
+import { alreadyInView, fitsReadably, frameView, pickFocus, shows } from "../../lib/camera";
+import { ANTI_COLOR, PACKET_BASE_MS, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternConfig, PatternDefinition, SimStep } from "../../patterns/types";
 import { PALETTE, type ThemeMode } from "../../lib/themeMode";
 import { PacketEdge } from "./PacketEdge";
@@ -56,6 +56,20 @@ interface Props {
   follow: boolean;
   /** Left out when following isn't available (the quiz needs every box in view). */
   onFollowChange?: (follow: boolean) => void;
+}
+
+function endsOf(step: SimStep, edgeId?: string): string[] {
+  const edge = step.edges.find((e) => e.id === edgeId);
+  return edge ? [edge.source, edge.target] : [];
+}
+
+/** Quiz mode: Enter or Space on a box answers with it, like a click. */
+function answerByKey(event: KeyboardEvent<HTMLElement>, onAnswer: (nodeId: string) => void) {
+  const id = (event.target as HTMLElement).matches(".react-flow__node") && (event.target as HTMLElement).dataset.id;
+  if (!id || (event.key !== "Enter" && event.key !== " ")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  onAnswer(id);
 }
 
 function Stage(props: Props) {
@@ -97,16 +111,25 @@ function Stage(props: Props) {
     });
   }, [flow.nodes, setNodes]);
 
-  // What the step is about, widest first: every lit box, the call in flight, then its receiver.
+  // Both ends of every call in this step.
+  const callEnds = useMemo(() => [step.packet, ...(step.traffic ?? [])].flatMap((p) => endsOf(step, p?.edgeId)), [step]);
+  // What the step is about, widest first: every lit box and call, the main call, then its receiver.
   const focusChoices = useMemo(() => {
-    const edge = step.edges.find((e) => e.id === step.packet?.edgeId);
-    if (!edge) return [step.active];
-    const ends = [edge.source, edge.target];
-    return [[...step.active, ...ends], ends, [step.packet?.reverse ? edge.source : edge.target]];
-  }, [step]);
+    const everything = [...step.active, ...callEnds];
+    const main = endsOf(step, step.packet?.edgeId);
+    if (main.length === 0) return [everything];
+    return [everything, main, [step.packet?.reverse ? main[0] : main[1]]];
+  }, [step, callEnds]);
+  // Time for the step's messages to arrive, the late ones included.
+  const travelMs = (PACKET_BASE_MS * (1 + Math.max(0, ...(step.traffic ?? []).map((p) => p.delay ?? 0)))) / playback.speed;
+  const latestFrame = useRef<(duration: number, newStep?: boolean) => void>(() => {});
+  const zoomInTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(zoomInTimer.current), []);
 
   const frame = useCallback(
-    (duration: number) => {
+    (duration: number, newStep = false) => {
+      window.clearTimeout(zoomInTimer.current);
+      zoomInTimer.current = 0;
       const el = containerRef.current;
       const gap = el && el.clientWidth < 640 ? GAP.phone : GAP.wide;
       const all = getNodes();
@@ -116,14 +139,24 @@ function Stage(props: Props) {
       const area = { x: gap.side, y: top, width: el.clientWidth - gap.side * 2, height: Math.max(80, el.clientHeight - top - bottom) };
       const whole = getNodesBounds(all);
       setTooBig(!fitsReadably(whole, area));
-      const boxes = focusChoices.map((ids) => all.filter((n) => ids.includes(n.id))).filter((group) => group.length > 0);
-      const focus = follow ? pickFocus(area, boxes.map((group) => getNodesBounds(group))) : undefined;
+      const boundsOf = (ids: string[]) => {
+        const group = all.filter((n) => ids.includes(n.id));
+        return group.length > 0 ? [getNodesBounds(group)] : [];
+      };
+      const focus = follow ? pickFocus(area, focusChoices.flatMap(boundsOf)) : undefined;
+      const [calls] = boundsOf(callEnds);
+      if (newStep && focus && calls && !shows(frameView(whole, area, focus), area, calls)) {
+        // The calls are too far apart to read together: show them all while the messages travel, then zoom in.
+        const pan = reducedMotion ? 0 : duration;
+        void setViewport(frameView(whole, area, calls), { duration: pan });
+        zoomInTimer.current = window.setTimeout(() => latestFrame.current(500), pan + travelMs);
+        return;
+      }
       if (focus && duration > 0 && !fitsReadably(whole, area) && alreadyInView(getViewport(), area, focus)) return;
       void setViewport(frameView(whole, area, focus), { duration: reducedMotion ? 0 : duration });
     },
-    [getNodes, getNodesBounds, getViewport, setViewport, focusChoices, follow, reducedMotion],
+    [getNodes, getNodesBounds, getViewport, setViewport, focusChoices, callEnds, travelMs, follow, reducedMotion],
   );
-  const latestFrame = useRef(frame);
   useEffect(() => {
     latestFrame.current = frame;
   }, [frame]);
@@ -133,7 +166,7 @@ function Stage(props: Props) {
   useEffect(() => {
     if (!initialized || framed.current) return;
     framed.current = true;
-    latestFrame.current(0);
+    latestFrame.current(0, true);
   }, [initialized]);
 
   // Re-frame when the free space changes (menu opens, window resizes, panels wrap).
@@ -141,7 +174,7 @@ function Stage(props: Props) {
     let timer = 0;
     const observer = new ResizeObserver(() => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => latestFrame.current(300), 140);
+      timer = window.setTimeout(() => latestFrame.current(300, zoomInTimer.current !== 0), 140);
     });
     for (const el of [containerRef.current, topRef.current, dockRef.current]) if (el) observer.observe(el);
     return () => {
@@ -154,12 +187,16 @@ function Stage(props: Props) {
   const layoutKey = flow.nodes.map((n) => `${n.id}@${n.position.x},${n.position.y}`).join("|");
   const view = `${follow}:${follow ? playback.index : ""}:${layoutKey}`;
   const lastView = useRef(view);
+  const lastIndex = useRef(playback.index);
   useEffect(() => {
     if (view === lastView.current) return;
     lastView.current = view;
-    const timer = window.setTimeout(() => latestFrame.current(500), 60);
+    const timer = window.setTimeout(() => {
+      latestFrame.current(500, playback.index !== lastIndex.current);
+      lastIndex.current = playback.index;
+    }, 60);
     return () => window.clearTimeout(timer);
-  }, [view]);
+  }, [view, playback.index]);
 
   const stage = useMemo(() => ({ accent, speed: playback.speed, anti }), [accent, playback.speed, anti]);
 
@@ -173,6 +210,9 @@ function Stage(props: Props) {
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onNodeClick={onNodeClick ? (_event, node) => onNodeClick(node.id) : undefined}
+        // Moving the diagram by hand cancels the planned zoom.
+        onMoveStart={(event) => event && window.clearTimeout(zoomInTimer.current)}
+        onKeyDown={onNodeClick ? (event) => answerByKey(event, onNodeClick) : undefined}
         minZoom={0.1}
         maxZoom={2}
         forceColorMode={theme}
