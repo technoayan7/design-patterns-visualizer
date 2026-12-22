@@ -38,11 +38,11 @@ const QUIZ_START: QuizState = { correct: 0, asked: 0, feedback: null };
 function CouplingBadge({ stats, accent, label }: { stats: CouplingStats; accent: string; label: string }) {
   return (
     <div
-      className="glass pointer-events-auto flex items-center gap-3 rounded-xl px-3 py-1.5 text-[11px]"
-      title={`Busiest node: ${stats.hub} (${stats.maxFanOut} outgoing). Hard-wired dependencies: ${stats.hardWired}.`}
+      className="glass pointer-events-auto flex items-center gap-3 rounded-xl px-3 py-1.5 text-[12.5px]"
+      title={`How tightly the classes are tied together. ${stats.hub} talks to the most others: ${stats.maxFanOut}. Hard-coded links: ${stats.hardWired}.`}
     >
-      <span className="font-semibold text-zinc-100">{label}</span>
-      <span className="text-zinc-500">coupling</span>
+      <span className="whitespace-nowrap font-semibold text-zinc-100">{label}</span>
+      <span className="text-zinc-400">tangled</span>
       <span className="relative h-1.5 w-16 overflow-hidden rounded-full bg-zinc-800" aria-hidden>
         <motion.span
           className="absolute inset-y-0 left-0 rounded-full"
@@ -53,8 +53,8 @@ function CouplingBadge({ stats, accent, label }: { stats: CouplingStats; accent:
         />
       </span>
       <span className="font-mono tabular-nums text-zinc-200">{stats.score}</span>
-      <span className="text-zinc-500">
-        fan-out {stats.maxFanOut} · hard-wired {stats.hardWired}
+      <span className="whitespace-nowrap text-zinc-400 max-2xl:hidden">
+        {stats.hardWired} hard-coded link{stats.hardWired === 1 ? "" : "s"}
       </span>
     </div>
   );
@@ -73,7 +73,11 @@ export default function App() {
   const [audio, setAudio] = useState(false);
   const [theme, setTheme] = useThemeMode();
   const compact = useMediaQuery("(max-width: 1023px)");
-  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 1380);
+  const phone = useMediaQuery("(max-width: 639px)");
+  const direction = phone ? "TB" : "LR";
+  // On laptops the diagram needs the room more than the menu does.
+  const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 1560);
+  const [follow, setFollow] = useState(true);
   // Small screens use a separate, closed-by-default overlay sheet.
   const [sheetOpen, setSheetOpen] = useState(false);
   const [split, setSplit] = useState(false);
@@ -83,12 +87,12 @@ export default function App() {
 
   const pattern = getPattern(patternId);
   const config = configs[patternId];
-  const mainSteps = useMemo(() => buildSteps(pattern, config, false), [pattern, config]);
-  const antiSteps = useMemo(() => buildSteps(pattern, config, true), [pattern, config]);
+  const mainSteps = useMemo(() => buildSteps(pattern, config, false, direction), [pattern, config, direction]);
+  const antiSteps = useMemo(() => buildSteps(pattern, config, true, direction), [pattern, config, direction]);
   const mainPlayback = usePlayback(mainSteps.length, { index: anti ? 0 : initial.step, speed: initial.speed });
   const antiPlayback = usePlayback(antiSteps.length, { index: anti ? initial.step : 0, speed: initial.speed });
   // The walkthrough is authored against the default trigger config, so it ignores the chips.
-  const refactorSteps = useMemo(() => buildRefactor(pattern), [pattern]);
+  const refactorSteps = useMemo(() => buildRefactor(pattern, undefined, undefined, direction), [pattern, direction]);
   const canRefactor = refactorSteps.length > 0;
   const refactorOn = refactor && canRefactor;
   const refactorPlayback = usePlayback(Math.max(1, refactorSteps.length), { index: initial.refactor ? initial.step : 0, speed: initial.speed });
@@ -285,7 +289,7 @@ export default function App() {
   const antiStats = useMemo(() => couplingStats(antiSteps), [antiSteps]);
 
   const quizOverlay = quiz ? (
-    <output className="glass pointer-events-auto block w-72 rounded-xl px-3 py-2.5 text-[12px]" aria-live="polite">
+    <output className="glass pointer-events-auto block w-72 rounded-xl px-3 py-2.5 text-[13.5px]" aria-live="polite">
       <div className="mb-1 flex items-center justify-between">
         <span className="flex items-center gap-1.5 font-semibold text-zinc-100">
           <GraduationCap size={14} color={accent} /> Quiz
@@ -309,11 +313,11 @@ export default function App() {
           </motion.p>
         ) : expected ? (
           <motion.p key="q" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-zinc-400">
-            Which node receives the <span className="text-zinc-100">next call</span>? Click it on the canvas.
+            Which box gets the <span className="text-zinc-100">next call</span>? Click it in the diagram.
           </motion.p>
         ) : (
           <motion.p key="n" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-zinc-500">
-            {nextStep ? "No call on this step. Press → to continue." : "End of run. Press R to restart."}
+            {nextStep ? "Nothing is sent on this step. Go to the next one." : "That was the last step. Start again to retry."}
           </motion.p>
         )}
       </AnimatePresence>
@@ -337,13 +341,15 @@ export default function App() {
         compact={compact || splitView}
         onNodeClick={quiz && isFocused && expected ? answer : undefined}
         overlay={isFocused ? quizOverlay : undefined}
+        follow={follow && !quiz}
+        onFollowChange={quiz ? undefined : setFollow}
         caption={
           !splitView ? undefined : track === "lld" ? (
             <CouplingBadge stats={isAnti ? antiStats : mainStats} accent={isAnti ? ANTI_COLOR : patternAccent} label={isAnti ? "Without pattern" : "With pattern"} />
           ) : (
             // Coupling scores describe class graphs; for system design just name the two setups.
-            <div className="glass pointer-events-auto rounded-xl px-3 py-1.5 text-[11.5px] font-semibold text-zinc-100">
-              {isAnti ? `Without it · ${pattern.anti.title}` : `With ${pattern.name}`}
+            <div className="glass pointer-events-auto rounded-xl px-3 py-1.5 text-[12.5px] font-semibold text-zinc-100">
+              {isAnti ? `Without it · ${pattern.anti.title}` : pattern.category === "caseStudies" ? "The full design" : `With ${pattern.name}`}
             </div>
           )
         }
@@ -415,10 +421,12 @@ export default function App() {
                 compact={compact}
                 onNodeClick={quiz && expected ? answer : undefined}
                 overlay={quizOverlay}
+                follow={follow && !quiz}
+                onFollowChange={quiz ? undefined : setFollow}
                 caption={
-                  <div className="glass pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 text-[11.5px] font-medium text-zinc-200">
+                  <div className="glass pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 text-[12.5px] font-medium text-zinc-200">
                     <Hammer size={13} color={patternAccent} />
-                    {track === "lld" ? "Refactoring" : "Scaling up"} · {pattern.anti.title} → {pattern.name}
+                    {track === "lld" ? "Fixing it step by step" : "Building it up"} · {pattern.anti.title} → {pattern.name}
                   </div>
                 }
               />
@@ -435,9 +443,9 @@ export default function App() {
           lang={lang}
           onLangChange={setLang}
           accent={accent}
-          fileName={anti && !refactorOn ? `${pattern.id}.spaghetti` : pattern.id}
+          fileName={anti && !refactorOn ? `${pattern.id}.without` : pattern.id}
           anti={anti && !refactorOn}
-          insightLabel={refactorOn ? (track === "lld" ? "Refactoring note" : "Why this piece") : undefined}
+          insightLabel={refactorOn ? (track === "lld" ? "Why this helps" : "Why this piece") : undefined}
           guide={pattern.guide}
           interview={pattern.interview}
           track={track}

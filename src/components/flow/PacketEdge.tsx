@@ -5,7 +5,7 @@ import { PACKET_BASE_MS } from "../../lib/theme";
 import { useStage, type PacketData, type PacketFlowEdge } from "./flowTypes";
 
 const TAIL = 0.16;
-const CHAR_W = 6.1;
+const CHAR_W = 7.3;
 
 interface OrbProps {
   edgeId: string;
@@ -99,10 +99,10 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
           <g transform="translate(0 -22)">
             <rect
               x={-labelWidth / 2}
-              y={-10}
+              y={-12}
               width={labelWidth}
-              height={20}
-              rx={10}
+              height={24}
+              rx={12}
               style={{ fill: "var(--packet-label-bg)" }}
               stroke={packet.color}
               strokeOpacity={0.7}
@@ -112,7 +112,7 @@ function PacketOrb({ edgeId, path, packet, duration }: OrbProps) {
               dominantBaseline="central"
               fill={packet.color}
               fontFamily="'JetBrains Mono', ui-monospace, monospace"
-              fontSize={10}
+              fontSize={12}
               fontWeight={600}
             >
               {packet.label}
@@ -176,8 +176,8 @@ function PacketEdgeImpl({
       {data.label && !data.active && (
         <EdgeLabelRenderer>
           <div
-            className="nodrag nopan pointer-events-none absolute rounded border border-zinc-800 bg-zinc-950/90 px-1.5 py-px font-mono text-[9px] text-zinc-500"
-            style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`, opacity: data.dim ? 0.4 : 1 }}
+            className="nodrag nopan pointer-events-none absolute rounded border border-zinc-800 bg-zinc-950/90 px-1.5 py-px font-mono text-[11px] text-zinc-400"
+            style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`, opacity: data.dim ? 0.55 : 1 }}
           >
             {data.label}
           </div>

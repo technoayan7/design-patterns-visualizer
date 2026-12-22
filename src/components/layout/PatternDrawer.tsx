@@ -19,12 +19,12 @@ const SHORTCUTS: Array<[string, string]> = [
   ["↑ ↓", "switch lesson"],
   ["Space", "play / pause"],
   ["← →", "step"],
-  ["R", "reset"],
-  ["A", "anti-pattern"],
+  ["R", "start again"],
+  ["A", "without the pattern"],
   ["T", "light / dark"],
-  ["S", "split compare"],
-  ["Q", "quiz mode"],
-  ["F", "refactor walkthrough"],
+  ["S", "side by side"],
+  ["Q", "quiz"],
+  ["F", "build it step by step"],
 ];
 
 export function PatternDrawer({ open, onToggle, current, onSelect, overlay }: Props) {
@@ -75,7 +75,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
       aria-label="Lesson library"
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md"
     >
-      <div className="flex items-center justify-between px-3 pb-2 pt-3">
+      <div className={`flex items-center pb-2 pt-3 ${open ? "justify-between px-3" : "justify-center"}`}>
         <AnimatePresence initial={false}>
           {open && (
             <motion.a
@@ -83,7 +83,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="pl-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-200"
+              className="pl-1 text-[13px] text-zinc-400 hover:text-zinc-200"
             >
               ← All lessons
             </motion.a>
@@ -92,10 +92,11 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
         <button
           type="button"
           onClick={onToggle}
-          aria-label={open ? "Collapse drawer" : "Expand drawer"}
-          className="grid size-8 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-50"
+          aria-label={open ? "Hide lesson list" : "Show lesson list"}
+          className="grid min-h-8 min-w-8 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-50"
         >
           {open ? <ChevronsLeft size={16} /> : <ChevronsRight size={16} />}
+          {!open && <span className="text-[10.5px] font-medium">Lessons</span>}
         </button>
       </div>
 

@@ -37,7 +37,7 @@ import { kafkaGroups } from "./kafkaGroups";
 import { mediator } from "./mediator";
 import { memento } from "./memento";
 import { flyweight } from "./flyweight";
-import { applyAutoLayout, fitGroups } from "./layout";
+import { applyAutoLayout, fitGroups, type LayoutDirection } from "./layout";
 import { observer } from "./observer";
 import { outbox } from "./outbox";
 import { prototype } from "./prototype";
@@ -136,9 +136,9 @@ export function getPattern(id: PatternId): PatternDefinition {
 }
 
 /** Runs the scene builder and, for `layout: "auto"` patterns, the dagre pass. */
-export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean): SimStep[] {
+export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean, direction?: LayoutDirection): SimStep[] {
   const steps = anti ? pattern.anti.build(config) : pattern.build(config);
-  return pattern.layout === "auto" ? applyAutoLayout(steps) : fitGroups(steps);
+  return pattern.layout === "auto" ? applyAutoLayout(steps, direction) : fitGroups(steps);
 }
 
 const snippetCache = new Map<PatternId, Promise<PatternSnippets>>();

@@ -25,7 +25,7 @@ function GroupNodeImpl({ data, width, height }: NodeProps<GroupFlowNode>) {
         transition: "width 400ms, height 400ms",
       }}
     >
-      <div className="flex items-center gap-1.5 whitespace-nowrap px-4 pt-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em]" style={{ color }}>
+      <div className="flex items-center gap-1.5 whitespace-nowrap px-4 pt-2.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.06em]" style={{ color }}>
         {Icon && <Icon size={12} color={color} />}
         {data.title}
       </div>

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { Focus, Maximize, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import type { ReactNode } from "react";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { SPEEDS, type Playback } from "../../hooks/usePlayback";
@@ -8,6 +8,11 @@ interface Props {
   playback: Playback;
   total: number;
   accent: string;
+  /** Narrow stage (phones, side by side): drop labels that would not fit. */
+  compact?: boolean;
+  follow: boolean;
+  /** Set only when the diagram is too big to read whole, so there is a choice to make. */
+  onFollowChange?: (follow: boolean) => void;
 }
 
 function DockButton({ onClick, label, children, disabled }: { onClick: () => void; label: string; children: ReactNode; disabled?: boolean }) {
@@ -21,23 +26,24 @@ function DockButton({ onClick, label, children, disabled }: { onClick: () => voi
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="grid size-8 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50 disabled:opacity-30"
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50 disabled:opacity-30"
     >
       {children}
     </motion.button>
   );
 }
 
-export function PlaybackDock({ playback, total, accent }: Props) {
+export function PlaybackDock({ playback, total, accent, compact, follow, onFollowChange }: Props) {
   const { index, playing, speed } = playback;
-  const progress = total > 1 ? index / (total - 1) : 1;
+  const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+  const viewLabel = follow ? "Whole diagram" : "Follow the steps";
 
   return (
     <motion.div
       initial={{ y: 40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={SPRING}
-      className="glass pointer-events-auto flex max-w-full flex-col gap-2 rounded-2xl px-3 pb-2.5 pt-2"
+      className="glass pointer-events-auto flex max-w-full flex-col gap-2 rounded-2xl px-3 pb-2.5 pt-2 max-sm:gap-0.5 max-sm:pb-1 max-sm:pt-1"
     >
       {/* scrubber */}
       <div className="flex items-center gap-[3px] px-1">
@@ -65,7 +71,7 @@ export function PlaybackDock({ playback, total, accent }: Props) {
         ))}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-center gap-1.5">
         <DockButton onClick={playback.reset} label="Reset (R)">
           <RotateCcw size={15} />
         </DockButton>
@@ -80,7 +86,7 @@ export function PlaybackDock({ playback, total, accent }: Props) {
           transition={SPRING}
           aria-label={playing ? "Pause (Space)" : "Play (Space)"}
           title={playing ? "Pause (Space)" : "Play (Space)"}
-          className="grid size-10 place-items-center rounded-xl text-zinc-950"
+          className="grid size-10 shrink-0 place-items-center rounded-xl text-zinc-950"
           style={{ background: accent, boxShadow: `0 0 24px -4px ${withAlpha(accent, 0.8)}` }}
         >
           {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="translate-x-px" />}
@@ -89,15 +95,23 @@ export function PlaybackDock({ playback, total, accent }: Props) {
           <SkipForward size={16} />
         </DockButton>
 
-        <div className="mx-1.5 h-6 w-px bg-zinc-800" />
+        {!compact && <div className="mx-1 h-6 w-px bg-zinc-800" />}
 
-        <div className="relative flex rounded-lg bg-zinc-950/60 p-0.5">
+        {/* Narrow stages get one button that cycles through the speeds. */}
+        {compact ? <button
+          type="button"
+          onClick={() => playback.setSpeed(nextSpeed)}
+          aria-label={`Speed ${speed}x, change to ${nextSpeed}x`}
+          className="h-9 shrink-0 rounded-lg px-2 font-mono text-[13px] text-zinc-300 hover:bg-zinc-800"
+        >
+          {speed}x
+        </button> : <div className="relative flex rounded-lg bg-zinc-950/60 p-0.5">
           {SPEEDS.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => playback.setSpeed(s)}
-              className="relative z-0 rounded-md px-2 py-1 font-mono text-[11px] text-zinc-400 transition-colors data-[on=true]:text-zinc-50"
+              className="relative z-0 rounded-md px-2 py-1 font-mono text-[12px] text-zinc-400 transition-colors data-[on=true]:text-zinc-50"
               data-on={s === speed}
             >
               {s === speed && (
@@ -106,15 +120,25 @@ export function PlaybackDock({ playback, total, accent }: Props) {
               {s}x
             </button>
           ))}
-        </div>
+        </div>}
 
-        <div className="ml-2 flex min-w-[78px] flex-col items-end">
-          <span className="font-mono text-[12px] tabular-nums text-zinc-200">
-            {String(index + 1).padStart(2, "0")}
-            <span className="text-zinc-600"> / {String(total).padStart(2, "0")}</span>
-          </span>
-          <span className="font-mono text-[9.5px] uppercase tracking-wider text-zinc-500">{Math.round(progress * 100)}% traced</span>
-        </div>
+        {onFollowChange && (
+          <button
+            type="button"
+            onClick={() => onFollowChange(!follow)}
+            aria-label={viewLabel}
+            title={viewLabel}
+            className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12.5px] font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50"
+          >
+            {follow ? <Maximize size={15} /> : <Focus size={15} />}
+            {!compact && viewLabel}
+          </button>
+        )}
+
+        <span className="ml-1 shrink-0 font-mono text-[13px] tabular-nums text-zinc-200">
+          {index + 1}
+          <span className="text-zinc-500"> / {total}</span>
+        </span>
       </div>
     </motion.div>
   );
