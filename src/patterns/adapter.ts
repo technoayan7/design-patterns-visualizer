@@ -318,6 +318,47 @@ export const adapter: PatternDefinition = {
       { id: "bridge", note: "Bridge is planned up front; adapter is a fix for things that already don't fit." },
     ],
   },
+  interview: {
+    pitch:
+      "Adapter is a small translator between two things that **don't fit**. The wall socket wants a `RoundPlug` with `power()`, but the US charger only has `flatPinPower()`. `PlugAdapter` has round pins on the outside and holds the charger inside, so `power()` just calls `flatPinPower()`. Neither side has to change.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Can you explain it in one sentence?",
+        a: "It makes something useful fit a place it wasn't made for, like a travel plug. It changes the **shape**, not what the thing does.",
+      },
+      {
+        level: "beginner",
+        q: "Why not just change the charger or the socket?",
+        a: "Often you can't, because it's a library or another team's code. And if you change the socket for every new device, it fills up with `else if` branches. A small adapter keeps the change in one place.",
+      },
+      {
+        level: "experienced",
+        q: "Adapter vs Decorator vs Facade?",
+        a: "**Adapter** changes the shape so that one thing fits. **Decorator** keeps the shape and adds a feature. **Facade** gives many parts one simple new front. Ask yourself: *am I changing the shape, adding to it, or hiding many things?*",
+      },
+      {
+        level: "experienced",
+        q: "Where would you use one in a real project?",
+        a: "Around an outside service. Your code calls your own `PaymentGateway` interface, and a `StripeAdapter` turns that into Stripe's calls. It also turns their errors and data types into yours, so their names don't spread through your code.",
+      },
+      {
+        level: "senior",
+        q: "How do adapters help you move from one vendor to another?",
+        a: "Write a second adapter for the new vendor behind the same interface. Send a small share of traffic to it, compare the results, then raise the share. If it goes wrong, switch back. This works only if your interface describes **your** needs and isn't a copy of the old vendor's API.",
+      },
+      {
+        level: "senior",
+        q: "What can an adapter not hide?",
+        a: "Different **behaviour**. One vendor may answer at once and another may answer an hour later. Limits, costs, error types and \"is it safe to retry?\" can differ too. If you hide those, they come back as surprises in production. Put the important ones in the interface.",
+      },
+    ],
+    tradeoffs: [
+      "You leave both sides alone, but add one more layer to step through when debugging.",
+      "It keeps vendor details out of your code, as long as you don't let their types leak through.",
+      "If you own both sides, renaming the method is simpler.",
+    ],
+  },
   refactor: [
     {
       title: "Agree on one plug shape",

@@ -279,6 +279,52 @@ export const cqrs: PatternDefinition = {
       { id: "outbox", note: "An outbox can carry catalog changes to the read side without losing any." },
     ],
   },
+  interview: {
+    pitch:
+      "CQRS **splits changing data from reading data**. In the library, the librarian updates the `Catalog`, and readers look at a `NoticeBoard` that shows only the available books. Each side has the shape it needs, and each can grow on its own. The cost is that the board is updated **a moment later**, so readers can see slightly old data.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What do the letters stand for?",
+        a: "**Command Query Responsibility Segregation**. A **command** changes something: *lend this book*. A **query** only reads: *which books are free?* The idea is to handle the two with separate models.",
+      },
+      {
+        level: "beginner",
+        q: "Why not let everyone read the catalog?",
+        a: "Readers would search the whole register, get in the librarian's way, and might even write in it. The board gives them a short, ready answer.",
+      },
+      {
+        level: "experienced",
+        q: "A reader sees a book on the board, but it's already lent. How do you handle that?",
+        a: "This is **eventual consistency**: the board catches up shortly. The rule is that **decisions** are made against the catalog. So when the reader asks for the book, the librarian checks the real record and may say no. You can also show *updated 5 seconds ago*.",
+      },
+      {
+        level: "experienced",
+        q: "Do you need two databases?",
+        a: "No. The simplest form is two sets of classes on the same database, or a **materialized view** for reads. Use a separate store only when reads need another shape or much more speed, such as a search engine for finding books.",
+      },
+      {
+        level: "senior",
+        q: "A user saves a change and doesn't see it on the next page. What are your options?",
+        a: "Show the new value in the screen straight away, because you already know it. Or read **that user's** data from the write side for a few seconds. Or return a version number from the write, and wait until the read side has reached it. Choose per screen, since most screens don't need this.",
+      },
+      {
+        level: "senior",
+        q: "A bug filled the read side with wrong data. How do you fix it?",
+        a: "The read side is only a **copy**, so rebuild it. Build a new one next to the old one from the catalog or from saved events, compare them, then switch. This only works if you planned for it: know how long a rebuild takes, and make the update code **idempotent**.",
+      },
+      {
+        level: "senior",
+        q: "How is this related to event sourcing?",
+        a: "They're separate ideas that are often used together. **Event sourcing** stores every change as an event and works out the current state from them. CQRS only splits reads from writes. You can have CQRS with ordinary tables, and I'd start there, because event sourcing is much harder to undo later.",
+      },
+    ],
+    tradeoffs: [
+      "Fast reads in the right shape, but they can be a little old.",
+      "Each side scales alone, but there's more code and one more thing that can fall behind.",
+      "For a small app with one simple table, it isn't worth it.",
+    ],
+  },
   refactor: [
     {
       title: "Give the librarian its own Catalog",

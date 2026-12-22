@@ -236,6 +236,47 @@ export const command: PatternDefinition = {
       { id: "strategy", note: "Both wrap behaviour in an object; Strategy picks *how* to do it, Command records *a request* to run." },
     ],
   },
+  interview: {
+    pitch:
+      "Command turns a request into **an object you can keep**. The waiter writes an `OrderSlip` with the dish and the chef, and its only button is `execute()`. Because it's an object, you can put it in a list, cancel it or run it later. The waiter doesn't need to know how to cook.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What can you do with a slip that you can't do with a direct call?",
+        a: "A direct call happens now and is gone. A slip can **wait** in a list, be **removed** before it runs, be run **later**, or be saved so you know what was ordered.",
+      },
+      {
+        level: "beginner",
+        q: "Who are the parts in this pattern?",
+        a: "The **invoker** holds the slips and runs them (the waiter). The **receiver** does the real work (the chef). The **command** links them (the slip). The guest is the **client** who starts it.",
+      },
+      {
+        level: "experienced",
+        q: "How do you add undo for things already done?",
+        a: "Give each command an `undo()` and keep a **history** list. To undo, take the last command and call its `undo()`. The command must save what it needs first: to undo *delete text*, it must remember the deleted text. A second list gives you redo.",
+      },
+      {
+        level: "experienced",
+        q: "Isn't this just a function?",
+        a: "For simple cases, yes. A list of small functions (**lambdas**) works fine. Use a class when the command needs more than *run*: undo, a name for the log, a priority, or being saved to disk.",
+      },
+      {
+        level: "senior",
+        q: "How does this idea scale to a job queue across servers?",
+        a: "Save the command as **data**: a type and its values, not a live object. Workers read it and run it. Now a job can run **twice** after a crash, so it must be **idempotent**. Old jobs may also meet new code, so give the format a version and keep new code able to read old jobs.",
+      },
+      {
+        level: "senior",
+        q: "Commands vs events: what's the difference, and why does it matter?",
+        a: "A **command** is a request: *cook the pasta*. It has one receiver, and it can be refused. An **event** is a fact: *pasta was cooked*. Anyone may listen, and nobody can refuse it. Mixing them up hides who is responsible when something fails.",
+      },
+    ],
+    tradeoffs: [
+      "Queue, cancel and undo become easy, but you write more small classes.",
+      "The one who asks and the one who works don't know each other, so it takes longer to follow the code.",
+      "Undo is only as good as what you save, and some actions, like a sent email, can't be undone.",
+    ],
+  },
   refactor: [
     {
       title: "Write it on an `OrderSlip`",

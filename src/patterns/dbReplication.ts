@@ -297,18 +297,32 @@ export const dbReplication: PatternDefinition = {
       "I'd use **leader–follower replication**: all writes go to one leader, which streams its change log to read replicas. Reads are spread across the replicas, so read capacity grows by adding machines, and a replica can be **promoted** if the leader dies. The cost is **replication lag**: replicas can be a little behind, so I'd route a user's reads to the leader for a few seconds after they write.",
     followUps: [
       {
+        level: "beginner",
+        q: "Why keep more than one copy of a database?",
+        a: "For two reasons. If one machine dies, another has the data. And many people can read at the same time, because the reads are spread over the copies.",
+      },
+      {
+        level: "beginner",
+        q: "Why do all writes go to one leader?",
+        a: "So there's one clear order of changes. If two copies accepted different changes to the same row, they'd have to work out who is right. One leader avoids that.",
+      },
+      {
+        level: "experienced",
         q: "Sync or async replication?",
         a: "**Async**: the leader answers before replicas confirm. Fast, but a crash can lose the last few writes. **Sync**: wait for a replica to confirm. No loss, but slower and a slow replica blocks writes. Common middle ground: **semi-sync**, one replica sync and the rest async.",
       },
       {
+        level: "experienced",
         q: "How do you handle replication lag?",
         a: "**Read-your-writes**: send a user's reads to the leader for a few seconds after they write (or until the replica has caught up to their write's position). Also **monotonic reads**: pin a user to one replica so they never see time go backwards.",
       },
       {
+        level: "senior",
         q: "What happens when the leader dies?",
         a: "Failover: detect it (missed heartbeats), **promote** the most up-to-date replica, point the app and other replicas at it. Watch out for **split brain**: if the old leader comes back thinking it's still leader, fence it off.",
       },
       {
+        level: "senior",
         q: "What about multi-leader or leaderless?",
         a: "Multi-leader (one leader per region) and leaderless (Cassandra, DynamoDB) accept writes in many places, so they must resolve conflicts. Single leader is the default because it's the simplest to reason about.",
       },

@@ -230,6 +230,47 @@ export const decorator: PatternDefinition = {
       { id: "chain", note: "A chain can stop early; a decorator always passes the call inward." },
     ],
   },
+  interview: {
+    pitch:
+      "Decorator adds features by **wrapping an object in layers**. Each layer has the same shape as the thing inside. A plain coffee has a `cost()`. `Milk` wraps it, asks the inner drink for its cost and adds ₹20. You can stack milk, sugar and cream in any mix, with one class per extra instead of one class per combination.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "How is the final price worked out?",
+        a: "The outer layer asks the layer inside, which asks the next one, down to the plain coffee. Then the answer travels back out, and each layer adds its own part.",
+      },
+      {
+        level: "beginner",
+        q: "Why not use a subclass for each mix?",
+        a: "Because the number **doubles** with each extra. Three extras already give 8 mixes, and four give 16. With wrappers, a new extra is just one new class.",
+      },
+      {
+        level: "experienced",
+        q: "Decorator vs Proxy? They look the same.",
+        a: "They have the same shape but a different purpose. A **decorator** adds something, and you often stack several. A **proxy** controls access to the real object, for example by checking who may call it. The caller usually picks decorators, but often doesn't know a proxy is there.",
+      },
+      {
+        level: "experienced",
+        q: "Does the order of layers matter?",
+        a: "For milk and sugar, no. For real code, often yes. Compressing and then encrypting works well. The other way round saves almost nothing, because encrypted data doesn't compress. When the order matters, build the stack in **one place**.",
+      },
+      {
+        level: "senior",
+        q: "You wrap a service call with retry, timeout, logging and caching. In what order?",
+        a: "Usually cache on the outside, so a hit skips everything. Then retry, with the timeout **inside** it, so each try gets its own limit. Add one total limit on the outside too, or the tries add up. Logging outside retry shows one line per request, and inside it shows each try.",
+      },
+      {
+        level: "senior",
+        q: "What gets hard when there are many layers?",
+        a: "**Debugging**: a stack trace runs through ten wrappers. **Identity**: the wrapped object is not `==` to the original. **Missing methods**: an extra method on the inner object is hidden by the wrappers. Keep stacks short, name the layers clearly, and log which ones are active.",
+      },
+    ],
+    tradeoffs: [
+      "You can mix extras freely when the program runs, but many small wrapper objects are harder to debug.",
+      "Existing classes stay untouched, but every wrapper must support the full interface.",
+      "For one or two fixed options, a simple flag is easier.",
+    ],
+  },
   refactor: [
     {
       title: "Keep only the plain `Coffee`",

@@ -235,6 +235,47 @@ export const memento: PatternDefinition = {
       { id: "iterator", note: "An iterator can keep a memento of its position to resume later." },
     ],
   },
+  interview: {
+    pitch:
+      "Memento saves an object's state in a **sealed snapshot**, so you can go back later. The `Editor` makes a `Snapshot` of its text and font size, and `History` keeps a pile of them. Undo takes the top one and gives it back to the editor. `History` can hold snapshots but **can't look inside**.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Who does what in this pattern?",
+        a: "The `Editor` makes snapshots and restores them, because only it knows its own fields. `History` stores them. The `Snapshot` is a closed box. The books call these **originator**, **caretaker** and **memento**.",
+      },
+      {
+        level: "beginner",
+        q: "Why not let `History` copy the fields itself?",
+        a: "Because it will miss one. In the version without the pattern, the text came back but the font size didn't. When the editor saves itself, a new field is added to the snapshot in the same class.",
+      },
+      {
+        level: "experienced",
+        q: "Memento vs Command for undo?",
+        a: "**Memento** saves *how things were* and puts that back. It's simple and exact, but uses more memory. **Command** saves *what was done* and runs the opposite. It's smaller, but every action needs a correct `undo()`. Many editors use both.",
+      },
+      {
+        level: "experienced",
+        q: "How do you add redo?",
+        a: "Keep **two stacks**. On undo, save the current state on the redo stack, then restore the last snapshot. On redo, do the opposite. When the user types something new, **clear** the redo stack, because that future no longer exists.",
+      },
+      {
+        level: "senior",
+        q: "The document is 50 MB. How do you keep undo cheap?",
+        a: "Don't copy all of it each time. Save only the **changes**, plus a full snapshot now and then so you can restore quickly. Or split the document into **immutable** pieces, and let snapshots share the pieces that didn't change. Also group typing into one step, and set a limit on history.",
+      },
+      {
+        level: "senior",
+        q: "How does undo work when several people edit the same document?",
+        a: "A snapshot would wipe out other people's work. *Undo* should mean *undo **my** last change*. So you store operations, not snapshots, and adjust them for what others did since. Tools use **operational transformation** or **CRDTs** for this. It's hard, so use a tested library.",
+      },
+    ],
+    tradeoffs: [
+      "Exact and simple undo, paid for with memory.",
+      "Private fields stay private, but the object must keep `save()` and `restore()` up to date.",
+      "It only restores the object. It can't take back an email you already sent.",
+    ],
+  },
   refactor: [
     {
       title: "Editor creates its own Snapshot",

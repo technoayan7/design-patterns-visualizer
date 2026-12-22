@@ -284,6 +284,47 @@ export const bridge: PatternDefinition = {
       { id: "abstractFactory", note: "A factory can build matching remote + device pairs for you." },
     ],
   },
+  interview: {
+    pitch:
+      "Bridge splits one big idea into **two families that can change on their own** and links them with a field. Remotes are one family and devices are the other. A `Remote` holds a `device`, so any remote works with a TV or a radio. Without it you need a class for every pair, and the number of classes **multiplies**.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What problem do you see before using Bridge?",
+        a: "Class names that are pairs: `TvBasicRemote`, `TvAdvancedRemote`, `RadioBasicRemote`, `RadioAdvancedRemote`. Add a speaker and a voice remote and you need nine classes. `mute()` is also written again and again.",
+      },
+      {
+        level: "beginner",
+        q: "What exactly is the \"bridge\"?",
+        a: "It's the `device` field inside `Remote`. The remote calls `device.turnOn()` and doesn't care which device answers.",
+      },
+      {
+        level: "experienced",
+        q: "Bridge vs Adapter?",
+        a: "**Adapter** is a fix *after* the fact: two things already exist and don't fit. **Bridge** is planned *before*: you split the two sides on purpose so they can grow apart. The code can look alike. The reason is different.",
+      },
+      {
+        level: "experienced",
+        q: "Bridge vs Strategy?",
+        a: "**Strategy** swaps **one behaviour**, such as how to work out a route. **Bridge** splits a whole family in two, and **both sides** can have their own subclasses. If only one side ever changes, you just have a Strategy.",
+      },
+      {
+        level: "senior",
+        q: "Where does this appear in real systems?",
+        a: "Database drivers are a good example. Your code uses one standard API (JDBC in Java), and each database ships its own driver behind it. The API and the drivers are released on their own schedules. Logging libraries and graphics drivers work the same way.",
+      },
+      {
+        level: "senior",
+        q: "What is the hard part of designing the split?",
+        a: "Choosing the `Device` interface. If it's too small, remotes can't use special features. If it's too big, a simple radio must pretend to support things it can't do. Start with what **every** device can do, and add an optional interface for extras.",
+      },
+    ],
+    tradeoffs: [
+      "You add classes instead of multiplying them: 2 + 2 now, and 3 + 3 instead of 9 later.",
+      "There's one more jump to follow when reading the code.",
+      "If only one side changes, plain inheritance or a Strategy is simpler.",
+    ],
+  },
   refactor: [
     {
       title: "Pull devices into their own family",

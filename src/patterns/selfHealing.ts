@@ -367,18 +367,27 @@ export const selfHealing: PatternDefinition = {
       "Kubernetes heals itself with a control loop on every node: the **kubelet** runs probes on each container. A failing **liveness** probe means *restart it*; a failing **readiness** probe means *take it out of the Service* so users don't hit it. Containers that exceed their memory limit are **OOMKilled** (exit 137) and restarted; containers that keep crashing go into **CrashLoopBackOff**, restarted with a back-off of 10 s doubling up to 5 minutes.",
     followUps: [
       {
+        level: "beginner",
+        q: "What does Kubernetes do when a container crashes?",
+        a: "It starts it again by itself. If it keeps crashing, Kubernetes waits longer before each restart, up to 5 minutes. You see this as **CrashLoopBackOff**.",
+      },
+      {
+        level: "experienced",
         q: "Liveness vs readiness vs startup probe?",
         a: "**Liveness**: is it alive? Fail → restart. **Readiness**: can it take traffic now? Fail → removed from the Service, not restarted. **Startup**: has it finished booting? Until it passes, the other probes are paused, so slow starters aren't killed.",
       },
       {
+        level: "experienced",
         q: "A pod is in CrashLoopBackOff. How do you debug it?",
         a: "`kubectl describe pod` for events and the last exit code, then `kubectl logs <pod> --previous` for the crashed run's output. Common causes: missing config or secret, bad command, failing migrations, OOM.",
       },
       {
+        level: "experienced",
         q: "What does exit code 137 mean?",
         a: "128 + 9: the process got **SIGKILL**. With reason OOMKilled, it went over its memory limit. Raise the limit only after checking for a leak.",
       },
       {
+        level: "senior",
         q: "Should the liveness probe check the database?",
         a: "No. If the database is down, every pod fails liveness and restarts, which doesn't help and adds load. Liveness checks only the process itself; dependencies belong in readiness, if anywhere.",
       },

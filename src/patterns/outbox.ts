@@ -293,6 +293,51 @@ export const outbox: PatternDefinition = {
       { id: "observer", note: "Like observer, others learn about a change, but via saved notes rather than direct calls." },
     ],
   },
+  interview: {
+    pitch:
+      "The outbox solves one problem: saving data and sending a message are **two separate actions**, and a crash between them loses the message. So the shop saves the order **and** a note, *email the customer*, in the **same database transaction**. A separate worker, the mailman, reads the notes, sends them, and removes each one only after it has been sent.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What is the problem with saving and then sending?",
+        a: "If the email service is down or the program crashes between the two, the order exists but no email goes out. Nothing remembers that an email is owed. The customer thinks it failed and orders again.",
+      },
+      {
+        level: "beginner",
+        q: "Why not send the email first and then save?",
+        a: "Then the opposite can happen: the email says *order confirmed*, but saving fails and there's no order. Changing the order doesn't help. The two must be written **together**.",
+      },
+      {
+        level: "experienced",
+        q: "Can the customer get the email twice?",
+        a: "Yes. The mailman may send it and crash before removing the note. After a restart, it sends it again. This is **at-least-once** delivery. Give each message an id, so the receiver can skip one it has already seen.",
+      },
+      {
+        level: "experienced",
+        q: "How does the mailman find new notes?",
+        a: "**Polling**: ask the table every second or so for unsent notes. It's simple and works anywhere. Or **CDC** (change data capture): a tool like Debezium reads the database's own log and passes on each new row. It's faster and lighter on the database, but it's one more system to run.",
+      },
+      {
+        level: "senior",
+        q: "You run several mailmen. How do you avoid double work and keep the order?",
+        a: "Let each one take rows with `SELECT … FOR UPDATE SKIP LOCKED`, so two workers never take the same row. But then messages can be sent **out of order**. If one customer's messages must stay in order, split the work by customer id, so that each customer has one worker.",
+      },
+      {
+        level: "senior",
+        q: "What do you watch in production?",
+        a: "The **age of the oldest unsent note**. If it grows, the mailman is stuck or too slow. Also clean up sent rows, or the table grows forever. And plan for a **poison message** that always fails: after some tries, move it to a **dead-letter queue** so it doesn't block the rest.",
+      },
+    ],
+    tradeoffs: [
+      "No message is lost, but some may arrive twice, so receivers must handle that.",
+      "Messages go out a little later than with a direct call.",
+      "You get one more table and one more worker to run and watch.",
+    ],
+    numbers: [
+      "Polling every second adds about half a second of delay on average",
+      "CDC usually passes changes on in well under a second",
+    ],
+  },
   refactor: [
     {
       title: "Write a note in the same save",

@@ -341,20 +341,29 @@ export const rideSharing: PatternDefinition = {
       "There are two very different loads. **Positions**: 50,000 updates a second that are worthless after a few seconds, so I keep them in memory, filed by **map cell**. **Trips**: few, but valuable, so they go in a transactional database. To match, I look up drivers in the rider's cell and its neighbours, sort them by distance, **lock** the best one for 15 seconds and send the offer. If they decline, I try the next.",
     followUps: [
       {
+        level: "beginner",
+        q: "Why not save every driver position in the database?",
+        a: "200,000 drivers send a position every 4 seconds. That's 50,000 writes a second, and each one is useless a few seconds later. Memory is much faster, and nothing important is lost if it's wiped.",
+      },
+      {
+        level: "experienced",
         q: "How do you find nearby drivers quickly?",
         a: "Cut the map into cells (**geohash**, or hexagons like Uber's H3) and file drivers by cell. Search the rider's cell **plus its neighbours**, because the nearest driver may be just across a border. Redis does this for you with `GEOSEARCH`.",
       },
       {
+        level: "experienced",
         q: "How do you stop two riders from getting the same driver?",
         a: "Reserve in one atomic step: `SET lock:ravi asha NX EX 15` succeeds for only one request. The trips table also allows just one active trip per driver, as a last safety net.",
       },
       {
-        q: "What if the live map crashes?",
-        a: "Every phone sends its position again within 4 seconds, so a new, empty server fills itself up. That's why positions don't need to be on disk.",
-      },
-      {
+        level: "experienced",
         q: "Is the nearest driver always the best choice?",
         a: "No. Someone 300 m away across a river may need 15 minutes. Use the distance to pick about 10 candidates, then sort those by **driving time**.",
+      },
+      {
+        level: "senior",
+        q: "What if the live map crashes?",
+        a: "Every phone sends its position again within 4 seconds, so a new, empty server fills itself up. That's why positions don't need to be on disk.",
       },
     ],
     tradeoffs: [

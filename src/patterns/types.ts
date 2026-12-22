@@ -312,7 +312,7 @@ export interface PatternDefinition {
   layout?: "manual" | "auto";
   /** When to reach for it, when not to, and how it relates to its neighbours. */
   guide?: PatternGuide;
-  /** How to talk about it in an interview. */
+  /** How to talk about it in an interview, from beginner to senior. */
   interview?: InterviewCard;
   /**
    * Refactoring walkthrough: an ordered list of moves that turn the anti-pattern
@@ -331,11 +331,21 @@ export interface PatternGuide {
   related: Array<{ id: PatternId; note: string }>;
 }
 
+/** Who a follow-up question is for, easiest first. */
+export const LEVELS = ["beginner", "experienced", "senior"] as const;
+export type Level = (typeof LEVELS)[number];
+
+export interface FollowUp {
+  level: Level;
+  q: string;
+  a: string;
+}
+
 export interface InterviewCard {
   /** What to say in the first 60 seconds. 2–4 sentences. */
   pitch: string;
-  /** The follow-ups interviewers usually ask, each with a short answer. */
-  followUps: Array<{ q: string; a: string }>;
+  /** The follow-ups interviewers usually ask, each with a short answer. At least one per level. */
+  followUps: FollowUp[];
   /** The trade-offs worth naming out loud. */
   tradeoffs: string[];
   /** Back-of-envelope numbers worth remembering. */

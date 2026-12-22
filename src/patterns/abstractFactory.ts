@@ -227,6 +227,47 @@ export const abstractFactory: PatternDefinition = {
       { id: "singleton", note: "The chosen theme is often one shared object for the whole app." },
     ],
   },
+  interview: {
+    pitch:
+      "Abstract Factory gives one object the job of making a **whole set of things that must match**. In the settings screen, a `ThemeFactory` makes both the button and the checkbox. `DarkTheme` makes black ones and `LightTheme` makes white ones, so you can't mix them by mistake. The screen never checks which theme it has.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What does \"a family of objects\" mean?",
+        a: "Things that are used together and must match. Here it's a button and a checkbox in the same theme. A sofa and a chair in the same style is another example.",
+      },
+      {
+        level: "beginner",
+        q: "What goes wrong without it?",
+        a: "Every widget has its own `dark ? \"black\" : \"white\"` check. Miss one check and you get a white checkbox on a dark screen. With a factory, the choice is made **once**, when you pick the theme.",
+      },
+      {
+        level: "experienced",
+        q: "Factory Method vs Abstract Factory?",
+        a: "**Factory Method** makes **one** thing, and a subclass decides which. **Abstract Factory** makes a **set** of things that match. An abstract factory often has one factory method per item: `createButton()`, `createCheckbox()`.",
+      },
+      {
+        level: "experienced",
+        q: "What is easy to add, and what is hard?",
+        a: "A new **theme** is easy: one new class, such as `BlueTheme`. A new **widget** is hard: adding `createSlider()` means editing every theme. So use this pattern when you expect new sets, not new kinds of item.",
+      },
+      {
+        level: "senior",
+        q: "Where have you seen this outside of UI themes?",
+        a: "Switching between vendors. A `CloudFactory` can make a matching storage client and queue client for AWS or Google Cloud. Tests can use a third factory that makes in-memory fakes. The danger is the *lowest common denominator*: the shared interface can only offer what every vendor supports.",
+      },
+      {
+        level: "senior",
+        q: "How do you add a new widget when ten teams own their own themes?",
+        a: "Don't break them all at once. Add `createSlider()` with a **default** version that works in any theme, then ask teams to override it. Watch who still uses the default, and make it required only when everyone has moved.",
+      },
+    ],
+    tradeoffs: [
+      "Items always match, but every theme must make every item.",
+      "A new theme is cheap. A new kind of item touches all themes.",
+      "It's too much structure if you'll only ever have one theme.",
+    ],
+  },
   refactor: [
     {
       title: "Add a `ThemeFactory` interface",

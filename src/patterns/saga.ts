@@ -244,6 +244,52 @@ export const saga: PatternDefinition = {
       { id: "outbox", note: "Sagas often use an outbox so the message that starts the next step is never lost." },
     ],
   },
+  interview: {
+    pitch:
+      "A saga does a big job as **small steps, each with its own undo**. For the Goa trip, I book the flight, then the hotel, then the cab. If there's no cab, I cancel the hotel and then the flight, **in reverse order**. I need this because three companies can't share one database transaction. The result is all or nothing in the end, but not at every moment.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Why not book all three at once?",
+        a: "Each company has its own system. No single *save* covers all three, and each can say no. So you book one by one, remember what worked, and undo that if a later step fails.",
+      },
+      {
+        level: "beginner",
+        q: "Why undo in reverse order?",
+        a: "Later steps may depend on earlier ones. Taking them back from last to first is like undoing your clothes: shoes before socks. It's the safest default.",
+      },
+      {
+        level: "experienced",
+        q: "Orchestration or choreography?",
+        a: "**Orchestration**: one planner tells each service what to do. The flow is easy to follow and debug. **Choreography**: each service listens for events and reacts, with no boss. That's fine for 2 or 3 steps. With more, people lose track, so I'd use an orchestrator.",
+      },
+      {
+        level: "experienced",
+        q: "What if the undo itself fails?",
+        a: "You can't give up, or the customer pays for a hotel they don't need. **Retry** until it works, so each undo must be **idempotent**. After many failures, put it on a list and alert a person. Also log every step, so they can see what's left to do.",
+      },
+      {
+        level: "senior",
+        q: "What can other people see in the middle of a saga?",
+        a: "Half-done work. The flight is booked before the trip is certain, so a seat looks taken and may come back. A saga has no **isolation**. You reduce this with a *pending* status, with short **reservations** that expire, and by putting the step that can't be undone **last**.",
+      },
+      {
+        level: "senior",
+        q: "Saga or two-phase commit?",
+        a: "**Two-phase commit** asks everyone *are you ready?* and then says *go*. It gives a true all-or-nothing, but everyone holds **locks** and waits, and a crash at the wrong time blocks them. Outside companies rarely support it. Use a normal transaction inside one database, and a saga between services.",
+      },
+      {
+        level: "senior",
+        q: "The planner crashes after booking the hotel. How does it recover?",
+        a: "Save the progress **before and after** each step in a durable store. On restart, read it and go on, or undo. The planner may not know if the last call worked, so it repeats that call with the same **idempotency key**. Workflow engines such as Temporal do this for you.",
+      },
+    ],
+    tradeoffs: [
+      "It works across separate systems, but others can see half-finished work for a while.",
+      "Every step needs an undo, and undo code is rarely run, so test it on purpose.",
+      "If everything lives in one database, a normal transaction is much simpler.",
+    ],
+  },
   refactor: [
     {
       title: "Let a `TripPlanner` do the booking",

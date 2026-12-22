@@ -37,6 +37,20 @@ The README explains [how a pattern is defined](README.md#how-a-pattern-is-define
 - Give it 2–3 triggers that each change the run in a way worth seeing, such as a crash or a traffic spike.
 - Keep it to about 8 boxes.
 
+### Writing the interview card
+
+Every lesson needs an `interview` card, and the tests check it.
+
+- **Pitch:** what to say in the first 60 seconds, using the lesson's own story.
+- **Follow-ups:** at least one question for each `level`:
+  - `beginner`: what it is and why it helps.
+  - `experienced`: using it in real code, common bugs, and how it differs from similar ideas.
+  - `senior`: scale, failures, changing it safely, and when *not* to use it.
+- **Trade-offs:** at least two, each with a good side and a cost.
+- **Numbers** (optional): only ones worth remembering.
+
+Use short sentences and everyday words, at every level. If you need a hard word, such as *quorum*, check that `src/lib/glossary.ts` has it, and add it with a one-sentence meaning if not. Lesson text then shows the meaning when a reader taps the word. Words inside `` `code` `` are left alone.
+
 ### Writing the code
 
 - Every listing is a complete program that uses only the standard library and prints what happens.

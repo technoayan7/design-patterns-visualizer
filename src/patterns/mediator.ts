@@ -233,6 +233,47 @@ export const mediator: PatternDefinition = {
       { id: "saga", note: "An orchestrated saga is a mediator that coordinates services step by step." },
     ],
   },
+  interview: {
+    pitch:
+      "Mediator makes objects talk **through one middle object** instead of directly to each other. In a group chat, Asha sends to `GroupChat`, and the chat delivers to Ben and Chen. Members don't hold links to each other. Rules like *mute* live in one place, and adding Dan is one `join()` call.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What is wrong with direct links between members?",
+        a: "There are too many. Three people need 6 links, and ten people need 90. Each new person means editing everyone else's list.",
+      },
+      {
+        level: "beginner",
+        q: "What does each member know?",
+        a: "Only the chat. Asha doesn't know who is in the group or who has muted it. She says *send this*, and the chat does the rest.",
+      },
+      {
+        level: "experienced",
+        q: "Mediator vs Observer?",
+        a: "**Observer** goes one way: one channel tells many fans. **Mediator** goes many ways: anyone can speak, and the middle object decides who hears it. A mediator holds **rules**. A plain observer list just tells everyone.",
+      },
+      {
+        level: "experienced",
+        q: "Where would you use this in a user interface?",
+        a: "In a form where fields affect each other. Picking a country changes the list of states, and that turns the *Save* button on or off. Instead of fields calling each other, each one tells the **form**, and the form decides what changes.",
+      },
+      {
+        level: "senior",
+        q: "How do you stop the mediator from becoming a \"god object\"?",
+        a: "Keep only the **coordination** in it: who should hear about what. Each member keeps its own logic. If unrelated rules pile up, split it by topic. A good warning sign is that every feature, whoever builds it, has to edit the same file.",
+      },
+      {
+        level: "senior",
+        q: "How does this compare to choosing between orchestration and choreography?",
+        a: "It's the same choice between services. **Orchestration** is a mediator: one service tells the others what to do, so the flow is easy to see, but it's a central point. **Choreography** has no middle: services react to events. It's looser, but nobody can see the whole flow in one place.",
+      },
+    ],
+    tradeoffs: [
+      "Many links become a few, but the middle object can grow too large.",
+      "Rules are in one place, and so is the risk: if the mediator breaks, nobody can talk.",
+      "For two objects, a direct call is simpler.",
+    ],
+  },
   refactor: [
     {
       title: "Create the GroupChat, move Asha in",

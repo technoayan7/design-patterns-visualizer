@@ -345,6 +345,47 @@ export const composite: PatternDefinition = {
       { id: "decorator", note: "Decorator wraps exactly one item to add something; Composite holds many items and adds them up." },
     ],
   },
+  interview: {
+    pitch:
+      "Composite lets you treat **one thing and a group of things the same way**. A file and a folder both have `size()`. A file returns its own size. A folder asks each item inside and adds up the answers, and those items can be folders too. So one call to `photos.size()` works however deep the folders go.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "What kind of data fits this pattern?",
+        a: "Anything shaped like a **tree**: folders and files, menus with sub-menus, a manager with a team. If a thing can contain more things of the same kind, think of Composite.",
+      },
+      {
+        level: "beginner",
+        q: "How does a folder know its size?",
+        a: "It doesn't store it. It starts at 0, asks every item for `size()` and adds the answers. If an item is a folder, that folder does the same. This is **recursion**.",
+      },
+      {
+        level: "experienced",
+        q: "Should `add()` be on the shared `Item` type or only on `Folder`?",
+        a: "If it's on `Item`, all items look the same, but `add()` on a photo makes no sense and must fail. If it's only on `Folder`, the compiler protects you, but you sometimes need to know you have a folder. Most people choose the **safe** way: only on `Folder`.",
+      },
+      {
+        level: "experienced",
+        q: "What if a folder is put inside itself?",
+        a: "Then `size()` never ends. The tree has a **cycle**. Check in `add()`: walk up from this folder to the top, and refuse if you meet the folder you're adding.",
+      },
+      {
+        level: "senior",
+        q: "The tree has millions of files and `size()` is slow. What do you do?",
+        a: "Store the total in each folder. When a file changes, add the difference to every folder **above** it. Reads become instant, but each write does a little more work. If many writes hit the same top folder, update the totals in the background and accept that they're slightly late.",
+      },
+      {
+        level: "senior",
+        q: "How would you store such a tree in a database?",
+        a: "Simplest is a `parent_id` on each row, and you read a whole branch with a recursive query. If you read branches often, store the **path** too, such as `/photos/trip/`, so one prefix search finds everything inside. The cost is that moving a folder must update every path under it.",
+      },
+    ],
+    tradeoffs: [
+      "Callers stay simple, but the shared interface may include things that don't fit every item.",
+      "Asking the whole tree is easy to write and can be slow on big trees.",
+      "For a flat list, a loop is enough.",
+    ],
+  },
   refactor: [
     {
       title: "Give files one shared `Item` shape",

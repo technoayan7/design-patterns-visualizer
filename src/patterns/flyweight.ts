@@ -325,6 +325,47 @@ export const flyweight: PatternDefinition = {
       { id: "composite", note: "Leaves in a big Composite tree (like letters in a document) are often Flyweights." },
     ],
   },
+  interview: {
+    pitch:
+      "Flyweight saves memory by **sharing the parts that are the same**. A long document has thousands of letters but only a few fonts. So a `FontFactory` keeps one `Font` object per style, and each letter stores only its character, its position and a link to the shared font. The rule is that shared objects must **never change**.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Which data is shared, and which isn't?",
+        a: "Shared: what many letters have in common, like *Arial, 12, bold*. Not shared: what's special for one letter, like *H at position 0*. The books call these **intrinsic** (shared) and **extrinsic** (not shared) state.",
+      },
+      {
+        level: "beginner",
+        q: "What does the factory do?",
+        a: "It keeps a box of fonts already made. Ask for Arial 12 bold, and it gives you the one in the box. It makes a new one only if it isn't there yet.",
+      },
+      {
+        level: "experienced",
+        q: "Why must the shared object be immutable?",
+        a: "Because everyone points at the same one. If you make one letter red by changing its font, every letter with that font turns red. To change a letter, point it at a **different** font.",
+      },
+      {
+        level: "experienced",
+        q: "Flyweight vs cache vs object pool?",
+        a: "A **flyweight** is shared by many users **at the same time** and is read-only. A **pool** lends an object to **one** user at a time, then takes it back, like a database connection. A **cache** keeps results to save time and may throw them away.",
+      },
+      {
+        level: "senior",
+        q: "How do you know it's worth doing?",
+        a: "Do the sum first. Bytes saved ≈ (number of objects − number of styles) × size of the shared part. Then check with a memory profiler. A few hundred objects save nothing useful. It's worth it with hundreds of thousands of objects and only a few styles.",
+      },
+      {
+        level: "senior",
+        q: "What can go wrong with the factory in a long-running server?",
+        a: "It can become a **memory leak**. If the key includes something users type, the box grows forever. Limit its size or use **weak references**, so unused entries can be cleaned up. Many threads use it too, so the \"look, then add\" step must be **atomic**.",
+      },
+    ],
+    tradeoffs: [
+      "Much less memory, but one extra lookup each time you create an object.",
+      "Shared parts must be read-only, which limits what you can customise.",
+      "The code is a little harder to read, so don't use it for small numbers of objects.",
+    ],
+  },
   refactor: [
     {
       title: "Add a FontFactory",

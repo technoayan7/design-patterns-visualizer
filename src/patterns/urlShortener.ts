@@ -356,20 +356,34 @@ export const urlShortener: PatternDefinition = {
       "It's a **read-heavy key-value lookup**: about 40 new links and 4,000 redirects a second. To create a link, a server takes the next id from a block it reserved, writes it in **base62** and stores code → URL. To open one, it checks **Redis**, falls back to the database, and answers with a **302**. Clicks go onto a queue and are counted in batches, so analytics never slow a redirect.",
     followUps: [
       {
+        level: "beginner",
+        q: "How can a 6-character code stand for a long URL?",
+        a: "The code isn't a squeezed version of the URL. It's a **key**. The database has a row that says *this code belongs to this URL*. Opening the short link looks up that row and sends you on.",
+      },
+      {
+        level: "beginner",
+        q: "What is base62?",
+        a: "A way to write numbers using 62 characters: `a–z`, `A–Z` and `0–9`. Because there are more characters than in normal numbers, codes stay short. Six of them are enough for about 56 billion links.",
+      },
+      {
+        level: "experienced",
         q: "Why not hash the long URL and keep the first few characters?",
         a: "Short hashes clash, so every insert needs a check and a retry. It also gives two users the same code for the same URL, although they may want separate stats. A counter never clashes.",
       },
       {
+        level: "experienced",
         q: "301 or 302?",
         a: "**302** if you want click counts or need to change links later, because every click comes back to you. **301** lets browsers cache the redirect: less load, but you lose sight of repeat clicks.",
       },
       {
-        q: "Isn't the counter a single point of failure?",
-        a: "Servers take ids in **blocks**, so they keep working for a while if it dies. Run it on a replicated store, or give two counters separate ranges (one odd, one even).",
-      },
-      {
+        level: "experienced",
         q: "Sequential codes are easy to guess. Is that a problem?",
         a: "For public links, usually not. If it is, scramble the id with a reversible function before base62, so codes look random but still never clash.",
+      },
+      {
+        level: "senior",
+        q: "Isn't the counter a single point of failure?",
+        a: "Servers take ids in **blocks**, so they keep working for a while if it dies. Run it on a replicated store, or give two counters separate ranges (one odd, one even).",
       },
     ],
     tradeoffs: [

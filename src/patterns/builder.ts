@@ -214,6 +214,47 @@ export const builder: PatternDefinition = {
       { id: "composite", note: "A builder is handy for putting together a tree of parts." },
     ],
   },
+  interview: {
+    pitch:
+      "Builder puts together an object with many options **one named step at a time**. For a sandwich you write `new SandwichBuilder(\"brown bread\").cheese().toast().build()`. That's much clearer than `Sandwich(\"brown\", \"paneer\", \"mint\", true, false)`, where nobody knows what `true` means. `build()` checks everything and returns a finished object.",
+    followUps: [
+      {
+        level: "beginner",
+        q: "Why not just use a constructor?",
+        a: "With five values in a row, it's easy to swap two of them, and the compiler may not notice. Named steps say what each value is. You also skip the ones you don't need.",
+      },
+      {
+        level: "beginner",
+        q: "What does `build()` do?",
+        a: "It's the last step. It takes everything you chose, checks it, and creates the real `Sandwich`. Before that, you only have a builder, not a sandwich.",
+      },
+      {
+        level: "experienced",
+        q: "How does each call return something you can chain?",
+        a: "Each method changes the builder and then returns the builder itself (`return this`). That's why you can write `.cheese().toast()`. This style is called a **fluent interface**.",
+      },
+      {
+        level: "experienced",
+        q: "Where do you check that the sandwich is valid?",
+        a: "In `build()`, because only then do you know all the choices. Put things that are **always required**, like bread, in the builder's constructor so they can't be forgotten. The finished sandwich should be **immutable**, so it stays valid.",
+      },
+      {
+        level: "senior",
+        q: "Python and Kotlin have named arguments. Do they still need Builder?",
+        a: "Usually not. `Sandwich(bread=\"brown\", cheese=True)` is already clear. A builder still helps when the object is built **over time**, for example when parts are added in a loop or by different functions, or when rules depend on several options together.",
+      },
+      {
+        level: "senior",
+        q: "What can go wrong when a builder is shared or reused?",
+        a: "A builder is **mutable**. If two threads use the same one, their choices mix. If you call `build()` twice, both sandwiches may share the same list of fillings. So make one builder per object, and **copy** lists inside `build()`.",
+      },
+    ],
+    tradeoffs: [
+      "Very readable calls, but one extra class to write and keep up to date.",
+      "A forgotten step is found when the program runs, not when it compiles, unless you put it in the constructor.",
+      "For two or three fields, a plain constructor is better.",
+    ],
+  },
   refactor: [
     {
       title: "Add a `SandwichBuilder`",

@@ -274,20 +274,34 @@ export const apiGateway: PatternDefinition = {
       "An API gateway is the **single entry point** for all clients. It checks the login token, applies rate limits, adds a request id and routes each request by path to the right service. Services stay on a private network and don't repeat this work. I'd run several gateway instances behind a load balancer so it isn't a single point of failure.",
     followUps: [
       {
-        q: "Isn't the gateway a bottleneck or single point of failure?",
-        a: "It's stateless, so run **several copies** behind a load balancer and scale them like any web tier. Keep it thin (no business logic) so it stays fast.",
-      },
-      {
+        level: "beginner",
         q: "What's the difference between an API gateway and a load balancer?",
         a: "A load balancer spreads traffic across **copies of the same** service. A gateway routes to **different** services by path or header, and adds auth, rate limits and request ids. In practice a gateway often sits behind a load balancer.",
       },
       {
+        level: "beginner",
+        q: "Why not let the app call each service directly?",
+        a: "The app would need to know every service's address, and each service would have to check logins and limits by itself. With a gateway, the app knows **one address**, and those checks are written once.",
+      },
+      {
+        level: "experienced",
+        q: "Isn't the gateway a bottleneck or single point of failure?",
+        a: "It's stateless, so run **several copies** behind a load balancer and scale them like any web tier. Keep it thin (no business logic) so it stays fast.",
+      },
+      {
+        level: "experienced",
         q: "What is a BFF (backend for frontend)?",
         a: "A separate gateway per client type, e.g. one for mobile and one for web, so each can shape responses for its screen without the other's needs leaking in.",
       },
       {
+        level: "experienced",
         q: "What happens when a downstream service is slow?",
         a: "Set a **timeout** per route (answer 504) and often a circuit breaker, so slow calls don't pile up and exhaust the gateway's connections.",
+      },
+      {
+        level: "senior",
+        q: "Every team's traffic goes through one gateway. How do you change it safely?",
+        a: "Keep the routes in Git and let each team own its part. Check every change with automatic tests, then send it to a few gateway instances first (a **canary**) and watch errors before going further. Keep the last good config ready for a quick rollback. For very important traffic, run separate gateways, so that one mistake can't reach everything.",
       },
     ],
     tradeoffs: [
