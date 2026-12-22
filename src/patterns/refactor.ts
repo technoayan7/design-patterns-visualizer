@@ -1,5 +1,5 @@
 import { CATEGORY_META } from "../lib/theme";
-import { applyAutoLayout } from "./layout";
+import { applyAutoLayout, type LayoutDirection } from "./layout";
 import { couplingStats } from "./metrics";
 import type { HeapEntry, PatternConfig, PatternDefinition, SimEdge, SimNode, SimStep } from "./types";
 
@@ -23,9 +23,9 @@ function heapFor(nodes: SimNode[], edges: SimEdge[], prevScore: number | null): 
   const stats = couplingStats([{ nodes, edges } as SimStep]);
   const dropped = prevScore !== null && stats.score < prevScore;
   return [
-    { name: "coupling score", value: `${stats.score}${prevScore !== null && prevScore !== stats.score ? `  (was ${prevScore})` : ""}`, kind: dropped ? "new" : "value" },
-    { name: "hard-wired deps", value: String(stats.hardWired), kind: stats.hardWired ? "error" : "value" },
-    { name: "max fan-out", value: `${stats.maxFanOut} · ${stats.hub}`, kind: "value" },
+    { name: "tangle score", value: `${stats.score}${prevScore !== null && prevScore !== stats.score ? `  (was ${prevScore})` : ""}`, kind: dropped ? "new" : "value" },
+    { name: "hard-coded links", value: String(stats.hardWired), kind: stats.hardWired ? "error" : "value" },
+    { name: "most links from one class", value: `${stats.maxFanOut} · ${stats.hub}`, kind: "value" },
     { name: "classes on stage", value: String(nodes.length), kind: "value" },
   ];
 }
@@ -69,7 +69,7 @@ function cleanGroups(nodes: SimNode[]): SimNode[] {
  * Turns `def.refactor` into playable steps: start from the anti-pattern graph, apply each
  * move (cut / add / wire), end on the full pattern graph. Problems are pushed into `problems`.
  */
-export function buildRefactor(def: PatternDefinition, config: PatternConfig = def.defaultConfig, problems: string[] = []): SimStep[] {
+export function buildRefactor(def: PatternDefinition, config: PatternConfig = def.defaultConfig, problems: string[] = [], direction?: LayoutDirection): SimStep[] {
   const moves = def.refactor ?? [];
   if (moves.length === 0) return [];
   const hld = CATEGORY_META[def.category].track !== "lld";
@@ -91,11 +91,11 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
   steps.push({
     title: `Start: ${def.anti.title}`,
     narrative: hld
-      ? "This is the naive setup. Each move below adds one piece and names the problem it fixes."
-      : `This is the anti-pattern after a full run: **${startStats.hardWired} hard-wired** dependencies, and **${startStats.hub}** reaches into ${startStats.maxFanOut} classes. Each move below cuts one coupling while the program keeps working.`,
+      ? "This is the simple setup. Each move below adds one piece and names the problem it fixes."
+      : `This is the code without the pattern. It has **${startStats.hardWired} hard-coded** links, and **${startStats.hub}** talks to ${startStats.maxFanOut} classes directly. Each move below removes one link while the program keeps working.`,
     insight: hld
       ? "Grow a design one bottleneck at a time. That is exactly how interviewers expect you to scale a system."
-      : "Refactor in small, behaviour-preserving moves: after every step the code still compiles and the tests still pass.",
+      : "Change the code in small moves. After each one it still builds and does the same job.",
     codeTag: moves[0].code,
     nodes: start.nodes,
     edges: start.edges,
@@ -170,7 +170,7 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
       active: [...new Set([...added, ...wired.flatMap((e) => [e.source, e.target])])].filter((id) => shownIds.has(id)),
       packet: packetEdge
         ? wired[0]
-          ? { edgeId: packetEdge.id, label: wired[0].label ?? "new seam", tone: "success" }
+          ? { edgeId: packetEdge.id, label: wired[0].label ?? "new link", tone: "success" }
           : { edgeId: packetEdge.id, label: hld ? "✂ removed" : "✂ cut", tone: "danger" }
         : undefined,
       heap: heapOf(now.nodes, now.edges, prevScore),
@@ -181,10 +181,10 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
   const final = { nodes: [...target.nodes.values()], edges: [...target.edges.values()] };
   const finalStats = couplingStats([final as SimStep]);
   steps.push({
-    title: hld ? `Design complete: ${def.name}` : `Refactor complete: ${def.name}`,
+    title: hld ? `Design complete: ${def.name}` : `All fixed: ${def.name}`,
     narrative: hld
-      ? `From the naive setup to **${final.nodes.filter((n) => n.data.kind !== "group").length} boxes**, each one added for a reason you can say out loud. Press **A** to replay the naive version, or leave this mode to run the final design.`
-      : `Coupling score **${startStats.score} → ${finalStats.score}**, hard-wired dependencies **${startStats.hardWired} → ${finalStats.hardWired}**. Press **A** to replay the old design, or leave refactor mode to run the new one.`,
+      ? `From the simple setup to **${final.nodes.filter((n) => n.data.kind !== "group").length} boxes**, each one added for a reason you can say out loud. Press **A** to replay the simple version, or leave this mode to run the final design.`
+      : `Tangle score **${startStats.score} → ${finalStats.score}**, hard-coded links **${startStats.hardWired} → ${finalStats.hardWired}**. Press **A** to replay the old design, or leave this mode to run the new one.`,
     insight: def.guide?.useWhen[0] ?? def.intent,
     codeTag: moves[moves.length - 1].code,
     nodes: final.nodes,
@@ -194,5 +194,5 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
     heap: heapOf(final.nodes, final.edges, prevScore),
   });
 
-  return applyAutoLayout(steps.map((step) => ({ ...step, nodes: cleanGroups(step.nodes) })));
+  return applyAutoLayout(steps.map((step) => ({ ...step, nodes: cleanGroups(step.nodes) })), direction);
 }

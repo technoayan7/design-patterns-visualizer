@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { READABLE_ZOOM } from "../src/lib/camera";
 import { PATTERNS } from "../src/patterns/index";
 
 function trackErrors(page: Page): string[] {
@@ -95,7 +96,7 @@ test("split compare shows two stages with coupling scores", async ({ page }) => 
 test("quiz asks for the next receiver and scores the answer", async ({ page }) => {
   await openLesson(page, "/?p=observer&step=2");
   await page.keyboard.press("q");
-  await expect(page.getByText(/Which node receives/)).toBeVisible();
+  await expect(page.getByText(/Which box gets/)).toBeVisible();
   // The canvas may still be fitting its view; a click mid-pan can miss, so retry until scored.
   await expect(async () => {
     await page.locator(".react-flow__node").first().click();
@@ -107,11 +108,11 @@ test("quiz asks for the next receiver and scores the answer", async ({ page }) =
 test("refactor walkthrough runs from anti-pattern to pattern", async ({ page }) => {
   await openLesson(page, "/?p=observer");
   await page.keyboard.press("f");
-  await expect(page.getByText(/Refactoring ·/)).toBeVisible();
+  await expect(page.getByText(/Fixing it step by step ·/)).toBeVisible();
   await expect(page).toHaveURL(/mode=refactor/);
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
   for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("heading", { name: /Refactor complete/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /All fixed/ })).toBeVisible();
 });
 
 test("guide tab lists use/avoid and links to related patterns", async ({ page }) => {
@@ -153,7 +154,7 @@ test("system-design track: switch tracks, lesson-specific code tabs and the inte
 test("scale-it-up walkthrough grows the naive setup into the final design", async ({ page }) => {
   await openLesson(page, "/?p=loadBalancer");
   await page.keyboard.press("f");
-  await expect(page.getByText(/Scaling up ·/)).toBeVisible();
+  await expect(page.getByText(/Building it up ·/)).toBeVisible();
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
   for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: /Design complete/ })).toBeVisible();
@@ -164,7 +165,7 @@ test("case studies: listed under HLD, scale up from the naive design and link to
   await page.getByRole("button", { name: /^Design a News Feed/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Design a News Feed", exact: true })).toBeVisible();
   await page.keyboard.press("f");
-  await expect(page.getByText(/Scaling up ·/)).toBeVisible();
+  await expect(page.getByText(/Building it up ·/)).toBeVisible();
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
   for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: /Design complete: Design a News Feed/ })).toBeVisible();
@@ -184,4 +185,63 @@ test("infra track: Docker layers show a 2.5D stack with cached and rebuilt layer
   const stack = page.locator(".react-flow__node-stack");
   await expect(stack.getByText("rebuilt")).toHaveCount(1);
   await expect(stack.getByText("cached")).toHaveCount(3);
+});
+
+const zoomOf = (page: Page) => page.locator(".react-flow__viewport").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+
+test("big diagrams zoom in on each step, and can be shown whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openLesson(page, "/?p=urlShortener&step=2");
+  await expect.poll(() => zoomOf(page)).toBeGreaterThanOrEqual(READABLE_ZOOM);
+
+  // Every lit box of a later step comes into view by itself.
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText("step 6/10");
+  for (const name of ["Link service", "Hot links"]) await expect(page.locator(".react-flow__node").getByText(name, { exact: true })).toBeInViewport({ ratio: 0.99 });
+
+  await page.getByRole("button", { name: "Whole diagram" }).click();
+  await expect.poll(() => zoomOf(page)).toBeLessThan(READABLE_ZOOM);
+  await expect(page.locator(".react-flow__node").getByText("Browsers", { exact: true })).toBeInViewport({ ratio: 0.99 });
+  await page.getByRole("button", { name: "Follow the steps" }).click();
+  await expect.poll(() => zoomOf(page)).toBeGreaterThanOrEqual(READABLE_ZOOM);
+});
+
+test("text stays inside its box while the camera moves", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openLesson(page, "/?p=decorator");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  const strayTexts = () =>
+    page.locator(".react-flow__node").evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const box = node.getBoundingClientRect();
+        return [...node.querySelectorAll("span")]
+          .filter((span) => {
+            const r = span.getBoundingClientRect();
+            return r.width > 0 && (r.left < box.left - 8 || r.right > box.right + 8 || r.top < box.top - 8 || r.bottom > box.bottom + 8);
+          })
+          .map((span) => span.textContent);
+      }),
+    );
+  await expect.poll(strayTexts).toEqual([]);
+});
+
+test("phones: the player fits, and other actions are named in a menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openLesson(page, "/?p=urlShortener&step=6");
+  await expect.poll(() => zoomOf(page)).toBeGreaterThan(0.6);
+  const play = await page.getByRole("button", { name: "Play (Space)" }).boundingBox();
+  expect(play?.width).toBeGreaterThan(36);
+  for (const name of ["Reset (R)", "Step forward (→)", "Whole diagram", "More"]) await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 0.99 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "Quiz", exact: true }).click();
+  await expect(page.getByText(/Which box gets|Nothing is sent/)).toBeVisible();
+});
+
+test("the 'without it' note doesn't cover the switches", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openLesson(page, "/?p=observer&anti=1");
+  await expect(page.getByText(/^Without it ·/)).toBeVisible();
+  await page.getByRole("button", { name: "PhoneApp", exact: true }).click(); // fails if something is on top
+  await expect(page).toHaveURL(/cfg=/);
 });

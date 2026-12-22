@@ -38,17 +38,18 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 
 ## Features
 
+- **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
 - **Landing page** at `/`: where to start, and every lesson by track. Lessons open at `/?p=<id>`.
-- **Compare Without Pattern / Without It** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
-- **Refactor walkthrough** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the coupling score dropping as you go. On the HLD track the same mode is **Scale it up**: the naive setup grows one piece at a time, each added for a reason.
+- **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
+- **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab** (HLD): a 60-second answer, the follow-up questions interviewers usually ask (with short answers), trade-offs to name and numbers worth remembering.
-- **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and trigger chips that crash things.
+- **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
-- **Split compare** (`S`): pattern and anti-pattern side by side, each with a coupling score (max fan-out + hard-wired dependencies). Click a half to focus it.
-- **Quiz mode** (`Q`): before each call, click the node you think receives it. Score is tracked per run.
+- **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **Quiz** (`Q`): before each call, click the box you think receives it. Score is tracked per run.
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
-- **Share State URL**: pattern, step, mode, speed, language and trigger config in the address bar.
+- **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
 - Light and dark themes (`T`, follows the OS by default), honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
 
 ## Run
@@ -72,7 +73,7 @@ The project deploys to Vercel with zero configuration (Vite preset). Link-previe
 
 ## Keyboard
 
-`↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` anti-pattern · `F` refactor walkthrough · `S` split compare · `Q` quiz · `T` light/dark
+`↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark
 
 ## Layout
 

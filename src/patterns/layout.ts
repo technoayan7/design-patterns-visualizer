@@ -1,30 +1,49 @@
 import { graphlib, layout } from "@dagrejs/dagre";
-import type { Side, SimNode, SimStep } from "./types";
+import type { NodeProp, Side, SimNode, SimStep } from "./types";
 
-const UML_W = 244;
-export const INFRA_W = 196;
+export const UML_W = 256;
+export const INFRA_W = 232;
+/** Rough width of one character of a box's key/value rows. */
+const PROP_CHAR = 7.3;
+
+/** Lines a value needs under its key; 0 when both fit on one row. */
+export function propLines(kind: "uml" | "infra", prop: NodeProp): number {
+  const inner = (kind === "uml" ? UML_W : INFRA_W) - 26;
+  if ((prop.key.length + prop.value.length) * PROP_CHAR + 16 <= inner) return 0;
+  return Math.ceil((prop.value.length * PROP_CHAR) / (inner - 8));
+}
+
+function propsHeight(kind: "uml" | "infra", props: NodeProp[]): number {
+  return props.length ? 16 + props.reduce((h, p) => h + 20 + propLines(kind, p) * 18, 0) : 0;
+}
+
+/** Captions beside the icon run onto a second line past this many characters. */
+const CAPTION_CHARS = 22;
 const GROUP_PAD = 18;
-const GROUP_HEAD = 30;
+const GROUP_HEAD = 32;
 /** Stack (2.5D layers) geometry, shared with StackNode. */
-export const STACK = { w: 380, head: 46, plane: 112, packed: 16, exploded: 50 } as const;
+export const STACK = { w: 400, head: 46, plane: 112, packed: 16, exploded: 50 } as const;
 
 export function stackGap(spread: number): number {
   return STACK.packed + (STACK.exploded - STACK.packed) * Math.max(0, Math.min(1, spread));
 }
-const RANK_SEP = 110;
-const NODE_SEP = 46;
+const RANK_SEP = { LR: 110, TB: 70 } as const;
+const NODE_SEP = { LR: 40, TB: 28 } as const;
+
+/** Left to right on wide screens, top to bottom on phones. */
+export type LayoutDirection = "LR" | "TB";
 
 export function estimateSize(node: SimNode): { w: number; h: number } {
   const d = node.data;
   if (d.kind === "group") return { w: d.width ?? 0, h: d.height ?? 0 };
   if (d.kind === "stack") return { w: STACK.w, h: STACK.head + STACK.plane + Math.max(0, d.layers.length - 1) * stackGap(d.spread) + 12 };
-  if (d.kind === "infra") return { w: INFRA_W, h: 58 + d.props.length * 18 + (d.load !== undefined ? 14 : 0) };
+  if (d.kind === "infra") return { w: INFRA_W, h: 60 + (d.caption.length > CAPTION_CHARS ? 14 : 0) + propsHeight("infra", d.props) + (d.load !== undefined ? 16 : 0) };
   if (d.kind === "payload") {
     const n = d.layers.length;
     return { w: 168 + n * 36, h: 96 + n * 36 };
   }
   const methodRows = Math.ceil(d.methods.length / 2);
-  return { w: UML_W, h: 74 + d.props.length * 18 + methodRows * 26 + (d.note ? 22 : 0) };
+  return { w: UML_W, h: 62 + (d.note ? 24 : 0) + propsHeight("uml", d.props) + (methodRows ? 20 + methodRows * 26 : 0) };
 }
 
 type Pos = { x: number; y: number; cx: number; cy: number };
@@ -93,10 +112,10 @@ function foldLongRows(pos: Map<string, Pos>, sizes: Map<string, { w: number; h: 
  * so a node keeps the same spot for the whole run (no jumping between steps).
  * Nodes are sized for their largest appearance.
  */
-export function applyAutoLayout(steps: SimStep[]): SimStep[] {
+export function applyAutoLayout(steps: SimStep[], direction: LayoutDirection = "LR"): SimStep[] {
   if (steps.length === 0) return steps;
   const g = new graphlib.Graph({ multigraph: true, compound: true });
-  g.setGraph({ rankdir: "LR", ranksep: RANK_SEP, nodesep: NODE_SEP, marginx: 0, marginy: 0 });
+  g.setGraph({ rankdir: direction, ranksep: RANK_SEP[direction], nodesep: NODE_SEP[direction], marginx: 0, marginy: 0 });
   g.setDefaultEdgeLabel(() => ({}));
 
   const sizes = new Map<string, { w: number; h: number }>();
@@ -140,8 +159,11 @@ export function applyAutoLayout(steps: SimStep[]): SimStep[] {
     pos.set(id, { x: Math.round(n.x - n.width / 2), y: Math.round(n.y - n.height / 2), cx: n.x, cy: n.y });
   }
 
-  orderSiblings(pos, sizes, g);
-  foldLongRows(pos, sizes);
+  // Both passes tidy up columns; a top-to-bottom layout has rows instead.
+  if (direction === "LR") {
+    orderSiblings(pos, sizes, g);
+    foldLongRows(pos, sizes);
+  }
 
   const handles = (source: string, target: string): { sh: Side; th: Side } => {
     const a = pos.get(source);
@@ -149,7 +171,8 @@ export function applyAutoLayout(steps: SimStep[]): SimStep[] {
     if (!a || !b) return { sh: "r", th: "l" };
     const dx = b.cx - a.cx;
     const dy = b.cy - a.cy;
-    if (Math.abs(dx) >= Math.abs(dy) * 0.6) return dx >= 0 ? { sh: "r", th: "l" } : { sh: "l", th: "r" };
+    const sideways = direction === "LR" ? Math.abs(dx) >= Math.abs(dy) * 0.6 : Math.abs(dy) < 40;
+    if (sideways) return dx >= 0 ? { sh: "r", th: "l" } : { sh: "l", th: "r" };
     return dy >= 0 ? { sh: "b", th: "t" } : { sh: "t", th: "b" };
   };
 

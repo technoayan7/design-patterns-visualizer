@@ -8,7 +8,11 @@ const SIDES: Array<[Side, Position]> = [
   ["b", Position.Bottom],
 ];
 
-/** Invisible source + target handles on every side so scenes can route edges freely. */
+/**
+ * Invisible source + target handles on every side so scenes can route edges freely. Render them
+ * beside the animated card, not inside it: React Flow measures them while the card is still
+ * scaling in, and arrows would end inside the box.
+ */
 export function Handles() {
   return (
     <>

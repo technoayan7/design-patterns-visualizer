@@ -108,6 +108,18 @@ body,
   pointer-events: none;
 }
 
+/* Narrow stages have no zoom buttons to stay clear of. */
+.react-flow__panel.stretch-panel-tight {
+  margin-inline: 0;
+  padding: 0 10px;
+}
+
+@media (max-width: 639px) {
+  .react-flow__panel.stretch-panel {
+    margin-block: 6px;
+  }
+}
+
 .flow-handle {
   opacity: 0;
   width: 6px !important;
