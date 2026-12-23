@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import type { PatternPreview } from "../../patterns/types";
 
 const VIEW = { w: 100, h: 60, pad: 7 };
@@ -16,7 +15,7 @@ function fit(nodes: PatternPreview["nodes"]): PatternPreview["nodes"] {
 interface Props {
   preview: PatternPreview;
   color: string;
-  /** Coloured, with a packet looping along the first edge. */
+  /** Coloured, with small lights on its lines. */
   active: boolean;
   /** Coloured even when it isn't active. */
   tinted?: boolean;
@@ -25,12 +24,10 @@ interface Props {
 
 /** 100×60 glyph of the pattern's topology. */
 export function MiniPreview({ preview, color, active, tinted = active, className = "h-11 w-[74px]" }: Props) {
-  const [a, b] = preview.edges[0] ?? [0, 0];
   const nodes = fit(preview.nodes);
-  const from = nodes[a];
-  const to = nodes[b];
   return (
     <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className={`shrink-0 ${className}`}>
+      {tinted && nodes.map(([x, y], i) => <rect key={i} x={x - 8} y={y - 6.5} width={16} height={13} rx={5} fill={color} opacity={0.16} />)}
       {preview.edges.map(([s, t], i) => (
         <line
           key={i}
@@ -44,17 +41,17 @@ export function MiniPreview({ preview, color, active, tinted = active, className
         />
       ))}
       {nodes.map(([x, y], i) => (
-        <rect key={i} x={x - 5} y={y - 3.5} width={10} height={7} rx={2} strokeWidth={1} style={{ fill: "var(--color-zinc-900)", stroke: tinted ? color : "var(--color-zinc-600)" }} />
+        <rect key={i} x={x - 5} y={y - 3.5} width={10} height={7} rx={2.4} strokeWidth={1} style={{ fill: tinted ? `color-mix(in srgb, ${color} 28%, var(--color-zinc-900))` : "var(--color-zinc-900)", stroke: tinted ? color : "var(--color-zinc-600)" }} />
       ))}
-      {active && from && to && (
-        <motion.circle
-          r={2.2}
-          fill={color}
-          initial={{ cx: from[0], cy: from[1] }}
-          animate={{ cx: [from[0], to[0]], cy: [from[1], to[1]], opacity: [0, 1, 0] }}
-          transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-        />
-      )}
+      {/* Lights set off one after the other, one on every line. */}
+      {active &&
+        preview.edges.map(([s, t], i) => (
+          <g key={i} className="mini-light" style={{ animationDelay: `${i * 0.3}s`, offsetPath: `path("M${nodes[s].join(" ")}L${nodes[t].join(" ")}")` }}>
+            <circle r={7} fill={color} opacity={0.2} />
+            <circle r={4} fill={color} opacity={0.45} />
+            <circle r={1.8} fill="#fff" />
+          </g>
+        ))}
     </svg>
   );
 }

@@ -1,18 +1,19 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, type EdgeProps } from "@xyflow/react";
-import { animate, motion } from "framer-motion";
+import { animate, cubicBezier, motion, useReducedMotion } from "framer-motion";
 import { PACKET_BASE_MS, ink } from "../../lib/theme";
 import { curve, labelBox, pointOn, toSvgPath, type Point } from "../../patterns/route";
 import type { Side } from "../../patterns/types";
 import { useStage, type PacketData, type PacketFlowEdge } from "./flowTypes";
 
-const TAIL = 0.16;
 const CHAR_W = 7.3;
 /** How far a packet's label may reach over a box: as far as its icon, never its name. */
 const LABEL_REACH = 40;
 const SIDE: Record<Position, Side> = { [Position.Left]: "l", [Position.Right]: "r", [Position.Top]: "t", [Position.Bottom]: "b" };
 /** Dash patterns, and how far one loop of the animation moves them: a whole number of dashes, or the line jumps. */
 const DASH = { inherit: ["7 5", 24], compose: ["2 5", 21], chaos: ["6 5", 22], call: ["6 6", 24] } as const;
+/** Space between the small lights on a line. */
+const LIGHTS_GAP = 34;
 
 interface OrbProps {
   edgeId: string;
@@ -43,23 +44,34 @@ function labelSpot(packet: Point, start: Point, end: Point, sides: readonly [Sid
   return { x: hold(spot.x, limits.x), y: hold(spot.y, limits.y) };
 }
 
+/** Slow start, fast middle, soft landing. The same everywhere, so every light feels like the same light. */
+const ease = cubicBezier(0.5, 0, 0.2, 1);
+/** The tail is where the light was a moment ago, so it grows with its speed. */
+const TAIL_TIME = 0.24;
+/** Three strokes on top of each other: long and thin, to short and thick. */
+const TAIL = [
+  { share: 1, width: 2.5, opacity: 0.35 },
+  { share: 0.62, width: 5, opacity: 0.45 },
+  { share: 0.3, width: 7.5, opacity: 0.7 },
+] as const;
+
 /**
- * A glowing orb + comet tail + floating label that rides the edge's bezier path.
- * Geometry is sampled from a hidden <path> every frame, so dragging nodes mid-flight
- * keeps the packet glued to the live curve.
+ * A light with a tail and a label that travels along the line. The line is measured on every frame,
+ * so a box that is dragged on the way keeps the light on its line.
  */
 function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
   const measureRef = useRef<SVGPathElement>(null);
-  const tailRef = useRef<SVGPathElement>(null);
+  const tailRef = useRef<SVGGElement>(null);
   const orbRef = useRef<SVGGElement>(null);
   const labelRef = useRef<SVGGElement>(null);
-  const [arrival, setArrival] = useState<{ x: number; y: number } | null>(null);
-  const filterId = `packet-glow-${edgeId}`;
+  const still = useReducedMotion();
+  const [arrival, setArrival] = useState<Point | null>(null);
+  const glowId = `light-${edgeId}`;
   const labelWidth = packet.label.length * CHAR_W + 18;
   // The animation restarts only for a new packet (key); read the rest through a ref.
-  const latest = useRef({ reverse: packet.reverse, duration, delay: packet.delay, labelWidth, sides });
+  const latest = useRef({ reverse: packet.reverse, duration, delay: packet.delay, labelWidth, sides, still });
   useEffect(() => {
-    latest.current = { reverse: packet.reverse, duration, delay: packet.delay, labelWidth, sides };
+    latest.current = { reverse: packet.reverse, duration, delay: packet.delay, labelWidth, sides, still };
   });
   const [started, setStarted] = useState(packet.delay === 0);
 
@@ -70,33 +82,46 @@ function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
     const label = labelRef.current;
     if (!measure || !tail || !orb || !label) return;
 
-    const { reverse, duration: ms, delay, labelWidth: width, sides: ends } = latest.current;
-    const place = (v: number) => {
+    const { reverse, duration: ms, delay, labelWidth: width, sides: ends, still: calm } = latest.current;
+    const place = (time: number) => {
+      const now = ease(time);
+      const long = now - ease(Math.max(0, time - TAIL_TIME));
       const len = measure.getTotalLength();
-      const t = reverse ? 1 - v : v;
-      const p = measure.getPointAtLength(t * len);
+      const p = measure.getPointAtLength((reverse ? 1 - now : now) * len);
       orb.setAttribute("transform", `translate(${p.x} ${p.y})`);
       const spot = labelSpot(p, measure.getPointAtLength(0), measure.getPointAtLength(len), ends, width, !!reverse);
       label.setAttribute("transform", `translate(${spot.x} ${spot.y})`);
-      tail.setAttribute("stroke-dashoffset", String(reverse ? v - 1 : TAIL - v));
+      TAIL.forEach(({ share }, i) => {
+        const part = long * share;
+        tail.children[i].setAttribute("stroke-dasharray", `${part} 2`);
+        tail.children[i].setAttribute("stroke-dashoffset", String(reverse ? now - 1 : part - now));
+      });
     };
+    if (calm) {
+      // No travelling: the message stands half way.
+      place(0);
+      const p = measure.getPointAtLength(measure.getTotalLength() / 2);
+      orb.setAttribute("transform", `translate(${p.x} ${p.y})`);
+      label.setAttribute("transform", `translate(${p.x} ${p.y + (reverse ? 24 : -24)})`);
+      const timer = window.setTimeout(() => setStarted(true), 0);
+      return () => window.clearTimeout(timer);
+    }
     place(0);
     let shown = false;
     const controls = animate(0, 1, {
       duration: ms / 1000,
       delay: (delay * ms) / 1000,
-      ease: [0.45, 0, 0.2, 1],
-      onUpdate: (v) => {
+      ease: "linear",
+      onUpdate: (time) => {
         // Staggered packets stay hidden until their own departure.
         if (!shown) {
           shown = true;
           setStarted(true);
         }
-        place(v);
+        place(time);
       },
       onComplete: () => {
-        const len = measure.getTotalLength();
-        const p = measure.getPointAtLength(reverse ? 0 : len);
+        const p = measure.getPointAtLength(reverse ? 0 : measure.getTotalLength());
         setArrival({ x: p.x, y: p.y });
       },
     });
@@ -107,29 +132,29 @@ function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
   return (
     <g className="pointer-events-none" style={{ visibility: started ? "visible" : "hidden" }}>
       <defs>
-        <filter id={filterId} x="-200%" y="-200%" width="500%" height="500%">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
+        {/* A ready-made glow: real blur is slow. */}
+        <radialGradient id={glowId}>
+          <stop offset="0" stopColor={packet.color} stopOpacity={0.95} />
+          <stop offset="0.22" stopColor={packet.color} stopOpacity={0.5} />
+          <stop offset="0.55" stopColor={packet.color} stopOpacity={0.14} />
+          <stop offset="1" stopColor={packet.color} stopOpacity={0} />
+        </radialGradient>
       </defs>
       <path ref={measureRef} d={path} fill="none" stroke="none" />
-      <path
-        ref={tailRef}
-        d={path}
-        fill="none"
-        pathLength={1}
-        stroke={packet.color}
-        strokeWidth={3.5}
-        strokeLinecap="round"
-        strokeDasharray={`${TAIL} 1.4`}
-        strokeDashoffset={TAIL}
-        opacity={arrival ? 0 : 0.9}
-        style={{ transition: "opacity 300ms" }}
-      />
+      <g ref={tailRef} style={{ opacity: arrival ? 0 : 1, transition: "opacity 200ms" }}>
+        {TAIL.map(({ width, opacity }) => (
+          <path key={width} d={path} fill="none" pathLength={1} stroke={packet.color} strokeWidth={width} strokeDasharray="0 2" opacity={opacity} />
+        ))}
+      </g>
+      {/* The light goes into the box at once; its name stays a moment longer, so you can read it. */}
+      <g ref={orbRef}>
+        <motion.g initial={{ opacity: 1, scale: 1 }} animate={arrival ? { opacity: 0, scale: 0.3 } : { opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
+          <circle r={40} fill={`url(#${glowId})`} />
+          <circle r={6.5} fill={packet.color} />
+          <circle r={4} fill="#fffaf0" />
+        </motion.g>
+      </g>
       <motion.g initial={{ opacity: 1 }} animate={{ opacity: arrival ? 0 : 1 }} transition={{ delay: arrival ? 0.9 : 0, duration: 0.4 }}>
-        <g ref={orbRef}>
-          <circle r={11} fill={packet.color} opacity={0.55} filter={`url(#${filterId})`} />
-          <circle r={4.5} fill="#fafafa" stroke={packet.color} strokeWidth={2} />
-        </g>
         <g ref={labelRef}>
           <rect
             x={-labelWidth / 2}
@@ -139,7 +164,7 @@ function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
             rx={12}
             style={{ fill: "var(--packet-label-bg)" }}
             stroke={packet.color}
-            strokeOpacity={0.7}
+            strokeOpacity={0.8}
           />
           <text
             textAnchor="middle"
@@ -154,16 +179,12 @@ function PacketOrb({ edgeId, path, packet, duration, sides }: OrbProps) {
         </g>
       </motion.g>
       {arrival && (
-        <motion.circle
-          cx={arrival.x}
-          cy={arrival.y}
-          fill="none"
-          stroke={packet.color}
-          strokeWidth={2}
-          initial={{ r: 4, opacity: 0.9 }}
-          animate={{ r: 28, opacity: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        />
+        <g transform={`translate(${arrival.x} ${arrival.y})`}>
+          <motion.circle r={70} fill={`url(#${glowId})`} initial={{ opacity: 0.9, scale: 0.3 }} animate={{ opacity: 0, scale: 1 }} transition={{ duration: 0.7, ease: "easeOut" }} />
+          {[0, 0.13].map((delay) => (
+            <motion.circle key={delay} fill="none" stroke={packet.color} initial={{ r: 4, opacity: 0.95, strokeWidth: 4 }} animate={{ r: 46, opacity: 0, strokeWidth: 0.5 }} transition={{ duration: 0.85, delay, ease: [0.1, 0.7, 0.3, 1] }} />
+          ))}
+        </g>
       )}
     </g>
   );
@@ -190,30 +211,47 @@ function PacketEdgeImpl({
   const chaos = data.variant === "chaos";
   const [dash, dashLoop] = DASH[data.variant];
 
+  const solid = data.variant === "call";
+  const { active, travelled } = data;
+
   return (
     <>
-      {data.active && (
-        <path d={path} fill="none" stroke={data.color} strokeWidth={10} strokeOpacity={0.12} strokeLinecap="round" />
-      )}
+      {/* Light around the line: wide and soft, then narrower. */}
+      {active && [14, 7].map((width, i) => <path key={width} d={path} fill="none" stroke={data.color} strokeWidth={width} strokeOpacity={[0.09, 0.2][i]} />)}
+      {travelled && !active && <path d={path} fill="none" stroke={data.color} strokeWidth={7} strokeOpacity={data.dim ? 0.05 : 0.12} />}
       <BaseEdge
         id={id}
         path={path}
         markerEnd={markerEnd}
-        className={chaos ? "edge-chaos" : data.active ? "edge-live" : undefined}
+        className={chaos ? "edge-chaos" : active && !solid ? "edge-live" : undefined}
         style={{
           stroke: data.color,
-          strokeWidth: data.active ? 2.25 : chaos ? 1.6 : 1.3,
-          strokeDasharray: data.variant === "call" && !data.active ? undefined : dash,
+          strokeWidth: active ? 2.4 : chaos ? 1.8 : 1.5,
+          strokeDasharray: solid ? undefined : dash,
           "--dash-loop": -dashLoop,
-          opacity: data.dim ? 0.3 : 1,
+          opacity: data.dim ? (travelled ? 0.6 : 0.42) : 1,
           transition: "stroke 300ms, opacity 300ms",
         } as CSSProperties}
       />
+      {/* Small lights keep every line alive that is in use, or was. */}
+      {solid && (active || travelled) && (
+        <path
+          d={path}
+          fill="none"
+          stroke={active ? "#fff" : data.color}
+          strokeWidth={active ? 3.6 : 3}
+          strokeLinecap="round"
+          strokeDasharray={`0 ${LIGHTS_GAP}`}
+          strokeOpacity={active ? 0.85 : data.dim ? 0.35 : 0.75}
+          className={active ? "edge-lights" : "edge-lights-slow"}
+          style={{ "--dash-loop": data.packets[0]?.reverse ? LIGHTS_GAP : -LIGHTS_GAP } as CSSProperties}
+        />
+      )}
       {data.label && !data.active && (
         <EdgeLabelRenderer>
           <div
-            className="nodrag nopan pointer-events-none absolute whitespace-pre rounded border border-zinc-800 bg-zinc-950/90 px-1.5 py-px text-center font-mono text-[11px] leading-[15px] text-zinc-400"
-            style={{ transform: `translate(-50%, -50%) translate(${spot.x}px, ${spot.y}px)`, opacity: data.dim ? 0.55 : 1 }}
+            className="nodrag nopan pointer-events-none absolute whitespace-pre rounded-md border border-zinc-800 bg-[var(--canvas)] px-1.5 py-px text-center font-mono text-[11px] leading-[15px] text-zinc-400"
+            style={{ transform: `translate(-50%, -50%) translate(${spot.x}px, ${spot.y}px)`, opacity: data.dim ? 0.75 : 1 }}
           >
             {labelBox(data.label).lines.join("\n")}
           </div>

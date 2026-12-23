@@ -64,8 +64,8 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
             className="group relative h-3 min-w-[6px] flex-1 pointer-coarse:h-7"
           >
             <span
-              className="absolute inset-x-[1.5px] top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors group-hover:h-[5px] pointer-coarse:h-[5px]"
-              style={{ background: i <= index ? accent : "var(--color-zinc-700)", opacity: i <= index ? 1 : 0.8 }}
+              className="absolute inset-x-[1.5px] top-1/2 h-[4px] -translate-y-1/2 rounded-full transition-[background-color,box-shadow] duration-300 group-hover:h-[6px] pointer-coarse:h-[5px]"
+              style={i <= index ? { background: accent, boxShadow: `0 0 12px ${withAlpha(accent, 0.75)}` } : { background: "var(--color-zinc-700)" }}
             />
             {/* Fills while the step is being read, so a long step doesn't look stuck. */}
             {playing && i === index + 1 && (
@@ -74,8 +74,8 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: stepMs / 1000, ease: "linear" }}
-                className="absolute inset-x-[1.5px] top-1/2 h-[3px] -translate-y-1/2 origin-left rounded-full pointer-coarse:h-[5px]"
-                style={{ background: accent, opacity: 0.6 }}
+                className="absolute inset-x-[1.5px] top-1/2 h-[4px] -translate-y-1/2 origin-left rounded-full pointer-coarse:h-[5px]"
+                style={{ background: `linear-gradient(90deg, ${withAlpha(accent, 0.35)}, ${accent} 80%, #fff)`, opacity: 0.8 }}
                 aria-hidden
               />
             )}
@@ -83,8 +83,8 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
               <motion.span
                 layoutId="dockScrubHead"
                 transition={SPRING}
-                className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white pointer-coarse:size-3.5 ring-1 ring-black/10"
-                style={{ boxShadow: `0 0 10px ${accent}` }}
+                className="absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white pointer-coarse:size-3.5"
+                style={{ boxShadow: `0 0 0 3px ${withAlpha(accent, 0.35)}, 0 0 18px 5px ${accent}` }}
               />
             )}
           </button>

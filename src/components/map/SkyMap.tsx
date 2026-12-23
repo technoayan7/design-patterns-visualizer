@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
-import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, ViewportPortal, useReactFlow, useViewportStore, type Rect } from "@xyflow/react";
+import { ReactFlow, ReactFlowProvider, ViewportPortal, useReactFlow, useViewportStore, type Rect } from "@xyflow/react";
 import { useReducedMotion } from "framer-motion";
 import { RotateCw } from "lucide-react";
 import { CATEGORY_META, withAlpha } from "../../lib/theme";
-import { PALETTE, modeOf, useTheme } from "../../lib/themeMode";
+import { NIGHT_LINE } from "../../lib/night";
 import { LESSONS, lessonInfo } from "../../patterns/catalog";
 import type { LessonInfo, PatternId } from "../../patterns/types";
+import { Comet } from "../night/Comet";
+import { Stars } from "../night/Stars";
 import { CELL, LEVELS, LINKS, NEIGHBOURS, type MapLayout } from "./layout";
 
 /** Below this zoom, names are too small to read, so only the important ones are shown. */
 const READABLE = 0.62;
-const FLY_MS = 700;
+const FLY_MS = 900;
+const NOTHING: readonly string[] = [];
 
 export interface Star {
   /** 1 = learned today, 0 = time to review, `null` = not learned yet. */
@@ -68,7 +71,11 @@ function StarButton({ lesson, star, x, y, look, nameSize, onHover, onSelect }: {
       style={{ width: CELL.w - 28, minHeight: 74, left: x - (CELL.w - 28) / 2, top: y - 26 }}
     >
       <span className="relative grid h-[52px] place-items-center">
-        {lit && <span aria-hidden className="absolute rounded-full" style={{ width: size * 2.7, height: size * 2.7, opacity: glow, background: `radial-gradient(circle, ${withAlpha(color, 0.5)}, ${withAlpha(color, 0.12)} 45%, transparent 70%)` }} />}
+        <span
+          aria-hidden
+          className="absolute rounded-full transition-transform duration-300 group-hover:scale-125"
+          style={{ width: size * (lit ? 3.6 : 2), height: size * (lit ? 3.6 : 2), opacity: lit ? glow : look === "strong" ? 0.75 : 0.4, background: `radial-gradient(circle, ${withAlpha(color, 0.7)}, ${withAlpha(color, 0.18)} 42%, transparent 70%)` }}
+        />
         {next && <span aria-hidden className="star-next absolute rounded-full border-2" style={{ width: size + 12, height: size + 12, borderColor: color }} />}
         {fresh && lit && <span aria-hidden className="star-burst absolute rounded-full border-2" style={{ width: size, height: size, borderColor: color }} />}
         <span
@@ -79,7 +86,7 @@ function StarButton({ lesson, star, x, y, look, nameSize, onHover, onSelect }: {
               height: size,
               borderColor: due ? color : lit ? "transparent" : withAlpha(color, number || look === "strong" ? 0.95 : 0.55),
               borderStyle: due ? "dashed" : "solid",
-              background: lit && !due ? `color-mix(in oklab, ${color} ${Math.round(45 + 55 * strength)}%, var(--canvas))` : due ? `color-mix(in oklab, ${color} 22%, var(--canvas))` : `color-mix(in oklab, ${color} 13%, var(--canvas))`,
+              background: lit && !due ? `radial-gradient(circle at 35% 30%, #fff, ${color} ${Math.round(30 + 40 * strength)}%, color-mix(in oklab, ${color} ${Math.round(45 + 55 * strength)}%, var(--canvas)))` : due ? `color-mix(in oklab, ${color} 22%, var(--canvas))` : `color-mix(in oklab, ${color} 13%, var(--canvas))`,
               color: lit && !due && strength > 0.35 ? "#0b0b0f" : "var(--color-zinc-100)",
             } as CSSProperties
           }
@@ -99,8 +106,6 @@ function StarButton({ lesson, star, x, y, look, nameSize, onHover, onSelect }: {
 }
 
 function Sky({ layout, stars, path, selected, hovered, onHover, onSelect }: Props) {
-  const { theme } = useTheme();
-  const palette = PALETTE[theme];
   const reduceMotion = useReducedMotion();
   const { fitBounds } = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
@@ -160,12 +165,12 @@ function Sky({ layout, stars, path, selected, hovered, onHover, onSelect }: Prop
       zoomOnDoubleClick={false}
       nodesConnectable={false}
       onPaneClick={() => onSelect(null)}
-      forceColorMode={modeOf(theme)}
+      forceColorMode="dark"
       attributionPosition="bottom-left"
       className="!bg-transparent"
       aria-label="Map of all lessons"
     >
-      <Background variant={BackgroundVariant.Dots} gap={26} size={1.2} color={palette.dots} />
+      <Stars lit={NOTHING} color={focus ? CATEGORY_META[lessonInfo(focus).category].color : "#5b7cff"} />
       <ViewportPortal>
         {LEVELS.map((name, i) => (
           <p key={name} aria-hidden className="absolute whitespace-nowrap font-semibold text-zinc-500" style={{ left: 0, top: layout.levels[i] - 30, fontSize: 15 / Math.min(Math.max(zoom, 0.36), 1), lineHeight: 1 }}>
@@ -182,7 +187,7 @@ function Sky({ layout, stars, path, selected, hovered, onHover, onSelect }: Prop
                 key={`${a}-${b}`}
                 d={d}
                 fill="none"
-                stroke={strong || known ? color : palette.idleEdge}
+                stroke={strong || known ? color : NIGHT_LINE}
                 strokeWidth={strong ? 2.5 : known ? 2 : 1.2}
                 className="transition-opacity duration-300"
                 opacity={strong ? 0.95 : focus ? 0.07 : onPath.size > 0 ? 0.1 : known ? 0.65 : 0.4}
@@ -193,17 +198,16 @@ function Sky({ layout, stars, path, selected, hovered, onHover, onSelect }: Prop
             const color = CATEGORY_META[lessonInfo(path[i + 1]).category].color;
             return (
               <g key={`${path[i]}-${path[i + 1]}`} className="transition-opacity duration-300" opacity={focus ? 0.12 : 1}>
-                <path d={d} fill="none" stroke={color} strokeWidth={9} strokeLinecap="round" opacity={0.16} />
-                <path d={d} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="7 9" className="star-thread" opacity={0.95} />
+                <path d={d} fill="none" stroke={color} strokeWidth={14} opacity={0.09} />
+                <path d={d} fill="none" stroke={color} strokeWidth={7} opacity={0.2} />
+                <path d={d} fill="none" stroke={color} strokeWidth={2.4} />
+                <path d={d} fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" strokeDasharray="0 32" className="star-thread" opacity={0.9} />
               </g>
             );
           })}
           {!focus &&
             lights.map(({ a, b, d }, i) => (
-              <circle key={`${a}-${b}`} r={3.5} opacity={0} fill={CATEGORY_META[lessonInfo(b).category].color}>
-                <animateMotion dur={`${4 + (i % 4)}s`} begin={`${i * 0.7}s`} repeatCount="indefinite" path={d} />
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur={`${4 + (i % 4)}s`} begin={`${i * 0.7}s`} repeatCount="indefinite" />
-              </circle>
+              <Comet key={`${a}-${b}`} d={d} color={CATEGORY_META[lessonInfo(b).category].color} seconds={3.5 + (i % 4) * 0.8} delay={i * 0.7} size={0.75} />
             ))}
         </svg>
         {LESSONS.map((lesson) => {

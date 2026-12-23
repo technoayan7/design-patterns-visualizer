@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
-  Background,
-  BackgroundVariant,
   Controls,
   Panel,
   ReactFlow,
@@ -15,17 +13,22 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { TriangleAlert } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Playback } from "../../hooks/usePlayback";
-import { alreadyInView, fitsReadably, frameView, pickFocus, shows } from "../../lib/camera";
+import { alreadyInView, fitsReadably, frameView, leanView, pickFocus, shows } from "../../lib/camera";
 import { ANTI_COLOR, PACKET_BASE_MS, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternConfig, PatternDefinition, SimStep } from "../../patterns/types";
-import { PALETTE, modeOf, type Theme } from "../../lib/themeMode";
+import { partColor } from "../../lib/night";
+import { Night } from "../night/Night";
+import { Stars } from "../night/Stars";
 import { PlaybackDock } from "./PlaybackDock";
 import { TriggerChips } from "./TriggerChips";
-import { StageContext, toFlow, type FlowNode } from "./flowTypes";
+import { StageContext, toFlow, travelledLines, type FlowNode } from "./flowTypes";
 import { edgeTypes, nodeTypes } from "./nodeTypes";
 
 /** Space kept between the diagram and the stage edges or panels. */
 const GAP = { wide: { side: 36, end: 28 }, phone: { side: 10, end: 12 } } as const;
+
+/** One flight of the camera. The light behind the boxes travels with it. */
+const FLY_MS = 750;
 
 interface Props {
   pattern: PatternDefinition;
@@ -35,7 +38,6 @@ interface Props {
   anti: boolean;
   config: PatternConfig;
   onConfigChange: (config: PatternConfig) => void;
-  theme: Theme;
   /** Quiz mode: clicking a node answers the pending question. */
   onNodeClick?: (nodeId: string) => void;
   /** Overlay shown top-right (quiz prompt / score). */
@@ -64,11 +66,11 @@ function answerByKey(event: KeyboardEvent<HTMLElement>, onAnswer: (nodeId: strin
 }
 
 function Stage(props: Props) {
-  const { pattern, steps, playback, accent, anti, config, onConfigChange, theme, onNodeClick, overlay, caption, compact, follow, onFollowChange } = props;
-  const palette = PALETTE[theme];
+  const { pattern, steps, playback, accent, anti, config, onConfigChange, onNodeClick, overlay, caption, compact, follow, onFollowChange } = props;
   const step = steps[playback.index];
   const stepKey = `${playback.index}:${step.codeTag}:${step.packet?.label ?? ""}`;
-  const flow = useMemo(() => toFlow(step, stepKey, accent, palette.idleEdge), [step, stepKey, accent, palette.idleEdge]);
+  const travelled = useMemo(() => travelledLines(steps, playback.index), [steps, playback.index]);
+  const flow = useMemo(() => toFlow(step, stepKey, accent, travelled), [step, stepKey, accent, travelled]);
   const [nodes, setNodes, onNodesChangeBase] = useNodesState<FlowNode>(flow.nodes);
   const { getNodes, getNodesBounds, getViewport, setViewport } = useReactFlow();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -143,11 +145,12 @@ function Stage(props: Props) {
         // The calls are too far apart to read together: show them all while the messages travel, then zoom in.
         const pan = reducedMotion ? 0 : duration;
         void setViewport(frameView(whole, area, calls), { duration: pan });
-        zoomInTimer.current = window.setTimeout(() => latestFrame.current(500), pan + travelMs);
+        zoomInTimer.current = window.setTimeout(() => latestFrame.current(FLY_MS), pan + travelMs);
         return;
       }
       if (focus && duration > 0 && !fitsReadably(whole, area) && alreadyInView(getViewport(), area, focus)) return;
-      void setViewport(frameView(whole, area, focus), { duration: reducedMotion ? 0 : duration });
+      const view = focus && fitsReadably(whole, area) ? leanView(whole, area, focus) : frameView(whole, area, focus);
+      void setViewport(view, { duration: reducedMotion ? 0 : duration });
     },
     [getNodes, getNodesBounds, getViewport, setViewport, focusChoices, callEnds, travelMs, follow, reducedMotion, cancelZoomIn],
   );
@@ -191,11 +194,15 @@ function Stage(props: Props) {
     if (view === lastView.current) return;
     lastView.current = view;
     const timer = window.setTimeout(() => {
-      latestFrame.current(500, index.current !== lastIndex.current);
+      latestFrame.current(FLY_MS, index.current !== lastIndex.current);
       lastIndex.current = index.current;
     }, 60);
     return () => window.clearTimeout(timer);
   }, [view]);
+
+  // The light behind the diagram takes the colour of the box that this step is about.
+  const lead = step.nodes.find((n) => n.id === focusChoices.at(-1)?.[0])?.data;
+  const light = anti || !lead || !("icon" in lead) || !lead.icon ? accent : partColor(lead.icon);
 
   const stage = useMemo(() => ({ accent, speed: playback.speed, anti }), [accent, playback.speed, anti]);
 
@@ -215,19 +222,14 @@ function Stage(props: Props) {
         onKeyDown={onNodeClick ? (event) => answerByKey(event, onNodeClick) : undefined}
         minZoom={0.1}
         maxZoom={2}
-        forceColorMode={modeOf(theme)}
+        forceColorMode="dark"
         attributionPosition="bottom-left"
         nodesConnectable={false}
         elementsSelectable={false}
         className={`!bg-transparent ${onNodeClick ? "quiz-mode" : ""}`}
         aria-label={`${pattern.name} diagram${anti ? " (without the pattern)" : ""}`}
       >
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.3}
-          color={anti ? withAlpha(ANTI_COLOR, 0.28) : palette.dots}
-        />
+        <Stars lit={step.active} color={light} />
         {!compact && <Controls showInteractive={false} showFitView={false} position="bottom-right" className="glass-controls" />}
 
         <Panel position="top-center" className={`stretch-panel ${compact ? "stretch-panel-tight" : ""}`} ref={topRef}>
@@ -247,7 +249,7 @@ function Stage(props: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={SPRING}
-                className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[12.5px] font-medium text-rose-200 backdrop-blur-md max-sm:hidden sideways:hidden light:text-rose-700"
+                className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[12.5px] font-medium text-rose-200 backdrop-blur-md max-sm:hidden sideways:hidden"
                 style={{ borderColor: withAlpha(ANTI_COLOR, 0.5), background: withAlpha(ANTI_COLOR, 0.1) }}
               >
                 <TriangleAlert size={14} color={ANTI_COLOR} />
@@ -276,7 +278,13 @@ function Stage(props: Props) {
 
 export function FlowStage(props: Props) {
   return (
-    <div className="@container relative h-full w-full">
+    <Night className="@container relative h-full w-full">
+      <ReactFlowProvider>
+        {/* Namespaces layoutIds so two stages side by side never animate into each other. */}
+        <LayoutGroup id={props.anti ? "stage-anti" : "stage-main"}>
+          <Stage {...props} />
+        </LayoutGroup>
+      </ReactFlowProvider>
       <AnimatePresence>
         {props.anti && (
           <motion.div
@@ -285,20 +293,10 @@ export function FlowStage(props: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="pointer-events-none absolute inset-0 z-0"
-            style={{ background: `radial-gradient(ellipse at center, transparent 40%, ${withAlpha(ANTI_COLOR, 0.12)} 100%)` }}
+            style={{ background: `radial-gradient(ellipse at center, transparent 40%, ${withAlpha(ANTI_COLOR, 0.14)} 100%)` }}
           />
         )}
       </AnimatePresence>
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{ background: `radial-gradient(800px 400px at 50% 0%, ${withAlpha(props.accent, 0.08)}, transparent 70%)` }}
-      />
-      <ReactFlowProvider>
-        {/* Namespaces layoutIds so two stages side by side never animate into each other. */}
-        <LayoutGroup id={props.anti ? "stage-anti" : "stage-main"}>
-          <Stage {...props} />
-        </LayoutGroup>
-      </ReactFlowProvider>
-    </div>
+    </Night>
   );
 }

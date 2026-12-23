@@ -373,7 +373,6 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
         anti={isAnti}
         config={config}
         onConfigChange={updateConfig}
-        theme={theme}
         compact={compact || splitView}
         onNodeClick={quiz && isFocused && expected ? answer : undefined}
         overlay={isFocused ? quizOverlay : undefined}
@@ -453,7 +452,6 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
                 anti={false}
                 config={config}
                 onConfigChange={updateConfig}
-                theme={theme}
                 compact={compact}
                 onNodeClick={quiz && expected ? answer : undefined}
                 overlay={quizOverlay}

@@ -50,6 +50,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
 - **Hard words explained in place**: tap a word with a dashed underline, or move to it with `Tab`, to see a simple meaning. The words live in `src/lib/glossary.ts`.
+- **One look for every diagram**: a window into the night, in every theme. A light with a tail carries each message, a box lights up and changes only when the light reaches it, lines that were used stay lit, and each kind of part has its own colour and its own way to work. The colours live in `src/lib/night.ts`, the shared pieces in `src/components/night/`.
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
@@ -66,7 +67,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
-- **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`.
+- **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`. Diagrams are always at night.
 - Honours *reduce motion*, screen-reader narration of each step, a layout for phones, upright and sideways.
 
 ## Run
@@ -106,6 +107,7 @@ src/
   patterns/            one file per pattern (each loads when it is opened), catalog of all lessons, Scene builder, types, dagre auto-layout, validator, coupling metrics
   patterns/snippets/   code listings per pattern (lazy-loaded chunks)
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
+  components/night/    what every diagram shares: the night window, star dust, the light with a tail, the working icon
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
   components/journey/  the food order journey: its world, camera, seven scenes and page

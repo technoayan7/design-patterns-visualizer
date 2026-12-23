@@ -1,6 +1,6 @@
 import { BORN, NEWS_LEGS, ORDER, REPLY, STOPS, clamp, clockOf, lightAt, litAt, type Clock, type EdgeId, type Leg } from "../../journey/foodOrder";
 import { withAlpha } from "../../lib/theme";
-import { GOLD, GREEN, NIGHT, beam, disc, glow, ripple, write, type Pen, type Point } from "./pen";
+import { GOLD, GREEN, NIGHT, beam, disc, dust, glow, ripple, write, type Pen, type Point } from "./pen";
 import { COLOR, NAME, NAME_AT, SCENES, momentOf } from "./scenes";
 import { WORLDS, along, cameraAt, upTo, type Camera, type Shape } from "./world";
 
@@ -41,27 +41,13 @@ interface Frame {
 const shapeOf = (free: Area): Shape => (free.w > free.h ? "wide" : "tall");
 const rest = (n: number, by: number) => ((n % by) + by) % by;
 
-/** Dust in three depths. Near dust moves more than far dust. */
 function drawSpace(g: Pen, { t, width, height, free, camera, before }: Frame, color: string) {
   g.fillStyle = NIGHT;
   g.fillRect(0, 0, width, height);
   const size = Math.max(free.w, free.h);
   glow(g, free.x + free.w / 2, free.y + free.h / 2, size * 0.85, color, 0.2);
   glow(g, free.x + free.w * 0.1, free.y + free.h * 1.05, size * 0.6, "#3b5bff", 0.13);
-  g.lineCap = "round";
-  for (let i = 0; i < 130; i++) {
-    const depth = 0.12 + ((i * 7) % 10) / 14;
-    const [a, b] = [Math.sin(i * 127.1) * 43758.5, Math.sin(i * 311.7) * 24634.6];
-    const x = rest(rest(a, 1) * (width + 80) - camera.x * depth, width + 80) - 40;
-    const y = rest(rest(b, 1) * (height + 80) - camera.y * depth, height + 80) - 40;
-    const [dx, dy] = [(camera.x - before.x) * depth * 1.6, (camera.y - before.y) * depth * 1.6];
-    g.strokeStyle = `rgb(190 212 255 / ${(0.16 + 0.5 * depth) * (0.7 + 0.3 * Math.sin(t * 1.3 + i))})`;
-    g.lineWidth = 0.7 + depth * 1.5;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + dx + 0.01, y + dy);
-    g.stroke();
-  }
+  dust(g, width, height, camera, before, t);
 }
 
 /** A light with a tail. The tail is where it was a moment ago, so it grows with its speed. */

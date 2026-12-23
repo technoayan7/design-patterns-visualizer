@@ -1,7 +1,5 @@
 import { memo, useEffect, useRef } from "react";
 import {
-  Background,
-  BackgroundVariant,
   BaseEdge,
   EdgeLabelRenderer,
   Handle,
@@ -16,9 +14,12 @@ import {
   type OnNodesChange,
 } from "@xyflow/react";
 import { BOX, bendAround, curveOf, type Box, type Placed } from "../../lib/draw";
+import { NIGHT_PLATE, partColor } from "../../lib/night";
 import { TONE_COLOR } from "../../lib/theme";
-import { modeOf, useTheme } from "../../lib/themeMode";
-import { ICONS } from "../flow/icons";
+import { Comet } from "../night/Comet";
+import { Machine } from "../night/Machine";
+import { Night } from "../night/Night";
+import { Stars } from "../night/Stars";
 
 export type Tone = "plain" | "picked" | "right" | "extra" | "missing" | "hurt";
 export type BoxNode = Node<{ box: Box; tone: Tone; onPick?: (id: string) => void }, "box">;
@@ -32,14 +33,17 @@ export const LINE_COLOR: Record<Tone, string> = {
   missing: TONE_COLOR.danger,
   hurt: TONE_COLOR.danger,
 };
+/** How long a light needs for one line. */
+const LIGHT_SECONDS = 0.6;
 const TONE_NOTE: Partial<Record<Tone, string>> = { right: "right", extra: "not in the lesson", missing: "missing in your drawing", hurt: "in trouble" };
 
 const BoxCard = memo(function BoxCard({ id, data: { box, tone, onPick } }: NodeProps<BoxNode>) {
-  const Icon = ICONS[box.icon];
-  const color = tone === "plain" ? "var(--color-zinc-600)" : LINE_COLOR[tone];
+  const own = partColor(box.icon);
+  const color = tone === "plain" ? own : LINE_COLOR[tone];
+  const lit = tone === "right" || tone === "picked";
   const inside = (
     <>
-      <Icon size={18} className="shrink-0 text-zinc-300" aria-hidden />
+      <Machine icon={box.icon} color={tone === "right" ? color : own} on={lit} size={32} />
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-semibold text-zinc-50">{box.title}</span>
         <span className="block truncate text-[12.5px] text-zinc-400">{box.caption}</span>
@@ -47,8 +51,16 @@ const BoxCard = memo(function BoxCard({ id, data: { box, tone, onPick } }: NodeP
       {TONE_NOTE[tone] && <span className="sr-only">, {TONE_NOTE[tone]}</span>}
     </>
   );
-  const look = `flex items-center gap-2.5 rounded-xl border-2 bg-zinc-900 px-3 text-left transition-colors ${tone === "hurt" ? "box-hurt" : ""}`;
-  const style = { width: BOX.w, height: BOX.h, borderColor: color, borderStyle: tone === "missing" ? "dashed" : "solid" };
+  const look = `flex items-center gap-2.5 rounded-xl border-[1.5px] px-3 text-left transition-[border-color,box-shadow] duration-300 ${tone === "hurt" ? "box-hurt" : ""}`;
+  const mix = (share: number) => `color-mix(in srgb, ${color} ${share}%, transparent)`;
+  const style = {
+    width: BOX.w,
+    height: BOX.h,
+    borderColor: tone === "plain" ? mix(45) : color,
+    borderStyle: tone === "missing" ? "dashed" : "solid",
+    background: `linear-gradient(180deg, ${mix(lit ? 26 : 13)}, ${mix(3)}), ${NIGHT_PLATE}`,
+    boxShadow: lit ? `0 0 0 4px ${mix(12)}, 0 0 26px ${mix(45)}` : undefined,
+  };
   return (
     <>
       {onPick ? (
@@ -82,16 +94,23 @@ const BoxLine = memo(function BoxLine({ id, sourceX, sourceY, targetX, targetY, 
   const to = border(targetX, targetY, control.x, control.y);
   const color = LINE_COLOR[data?.tone ?? "plain"];
   const path = `M${from.x},${from.y}Q${control.x},${control.y} ${to.x},${to.y}`;
+  const lit = data?.tone === "right" || !!data?.light;
   const angle = (Math.atan2(to.y - control.y, to.x - control.x) * 180) / Math.PI;
   return (
     <>
+      {lit && [12, 6].map((width, i) => <path key={width} d={path} fill="none" stroke={color} strokeWidth={width} strokeOpacity={[0.1, 0.2][i]} />)}
       <BaseEdge
         id={id}
         path={path}
         style={{ stroke: color, strokeWidth: 2, strokeDasharray: data?.tone === "missing" ? "6 5" : undefined }}
       />
       {data?.arrow && <path d="M-9,-5L0,0L-9,5Z" transform={`translate(${to.x},${to.y}) rotate(${angle})`} fill={color} />}
-      {data?.light && <circle key={data.light.key} r={7} fill={LINE_COLOR.right} className="line-light" style={{ offsetPath: `path("${path}")`, animationDirection: data.light.back ? "reverse" : "normal" }} />}
+      {data?.light && (
+        <g key={data.light.key}>
+          <Comet d={path} color={LINE_COLOR.right} seconds={LIGHT_SECONDS} back={data.light.back} tail={0.4} once />
+          <circle {...(data.light.back ? { cx: from.x, cy: from.y } : { cx: to.x, cy: to.y })} r={34} fill="none" stroke={LINE_COLOR.right} className="ripple" style={{ animationDelay: `${LIGHT_SECONDS}s` }} />
+        </g>
+      )}
       {label && (
         <EdgeLabelRenderer>
           <span
@@ -119,8 +138,9 @@ interface CanvasProps {
 }
 
 function Board({ nodes, edges, label, empty, onMove, className = "h-[460px] sm:h-[560px]" }: CanvasProps) {
-  const { theme } = useTheme();
   const { fitView } = useReactFlow();
+  const lit = nodes.filter((n) => n.data.tone === "right" || n.data.tone === "hurt").map((n) => n.id);
+  const light = nodes.some((n) => n.data.tone === "hurt") ? TONE_COLOR.danger : "#5b7cff";
   const wrap = useRef<HTMLDivElement>(null);
   const fit = useRef(() => {});
   useEffect(() => {
@@ -144,7 +164,7 @@ function Board({ nodes, edges, label, empty, onMove, className = "h-[460px] sm:h
     for (const c of changes) if (c.type === "position" && c.position) onMove?.(c.id, c.position.x, c.position.y);
   };
   return (
-    <div ref={wrap} className={`relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 ${className}`}>
+    <Night ref={wrap} className={`relative overflow-hidden rounded-2xl border border-zinc-700 ${className}`}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -164,14 +184,14 @@ function Board({ nodes, edges, label, empty, onMove, className = "h-[460px] sm:h
         zoomOnDoubleClick={false}
         preventScrolling={false}
         minZoom={0.2}
-        forceColorMode={modeOf(theme)}
+        forceColorMode="dark"
         className="!bg-transparent"
         aria-label={label}
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color="var(--color-zinc-700)" />
+        <Stars lit={lit} color={light} />
       </ReactFlow>
       {empty && nodes.length === 0 && <p className="pointer-events-none absolute inset-0 grid place-items-center px-8 text-center text-[16px] text-zinc-400">{empty}</p>}
-    </div>
+    </Night>
   );
 }
 

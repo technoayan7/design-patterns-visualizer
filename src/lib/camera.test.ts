@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { READABLE_ZOOM, alreadyInView, fitsReadably, frameView, pickFocus, shows, type Box, type View } from "./camera";
+import { READABLE_ZOOM, alreadyInView, fitsReadably, frameView, leanView, pickFocus, shows, type Box, type View } from "./camera";
 
 const area: Box = { x: 40, y: 80, width: 640, height: 500 };
 const wide: Box = { x: 0, y: 0, width: 2000, height: 400 };
@@ -24,6 +24,16 @@ describe("camera", () => {
   it("shows a small diagram whole, whatever the focus", () => {
     expect(fitsReadably(small, area)).toBe(true);
     expect(frameView(small, area, { x: 0, y: 0, width: 100, height: 100 })).toEqual(frameView(small, area));
+  });
+
+  it("leans towards the focus of a small diagram, and keeps all of it on screen", () => {
+    const right = { x: 300, y: 100, width: 100, height: 100 };
+    const view = leanView(small, area, right);
+    expect(view.x).toBeLessThan(frameView(small, area).x);
+    expectInside(view, small);
+    // No free space beside it, so no lean to that side.
+    const full = { x: 0, y: 0, width: area.width, height: 200 };
+    expect(leanView(full, area, right).x).toBeCloseTo(frameView(full, area).x);
   });
 
   it("zooms a wide diagram in on the focus at a readable size", () => {

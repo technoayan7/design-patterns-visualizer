@@ -5,7 +5,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { VIEW_INFO } from "../../lib/pages";
 import { readingMs } from "../../lib/pace";
 import { lessonUrl, zoomUrl } from "../../lib/site";
-import { CATEGORY_META, ink, withAlpha } from "../../lib/theme";
+import { CATEGORY_META, ink } from "../../lib/theme";
 import { lessonInfo } from "../../patterns/catalog";
 import { paymentSystem } from "../../patterns/paymentSystem";
 import type { Lang } from "../../patterns/types";
@@ -13,8 +13,10 @@ import { placeOnGrid } from "../../zoom/grid";
 import { paymentWorld as world } from "../../zoom/payment";
 import { CodePanel } from "../inspector/CodePanel";
 import { explained } from "../inspector/rich";
+import { travelledLines } from "../flow/flowTypes";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
 import { SiteHeader } from "../layout/SiteHeader";
+import { Night } from "../night/Night";
 import { ZoomStage, type Flight } from "./ZoomStage";
 
 /** Where you are: the whole system, inside a box, or at its code. */
@@ -65,6 +67,7 @@ export default function Zoom() {
   const [at, setAt] = useState({ index: 0, playing: !reduceMotion });
   const index = Math.min(at.index, steps.length - 1);
   const step = steps[index];
+  const travelled = useMemo(() => travelledLines(steps, index), [steps, index]);
   const last = index === steps.length - 1;
   const playing = at.playing && !last;
   useEffect(() => {
@@ -125,7 +128,7 @@ export default function Zoom() {
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--canvas)] text-zinc-300">
       <SiteHeader full />
       <main className="flex min-h-0 flex-1 flex-col border-t border-zinc-800 lg:flex-row sideways:flex-row">
-        <div className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1" style={{ background: `radial-gradient(900px 480px at 50% 0%, ${withAlpha(accent, 0.1)}, transparent 75%)` }}>
+        <Night className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1" stars>
           <AnimatePresence custom={flight} initial={false}>
             {place.code && room ? (
               <motion.div
@@ -145,6 +148,7 @@ export default function Zoom() {
                 step={step}
                 stepKey={`${place.box}:${index}`}
                 accent={accent}
+                travelled={travelled}
                 arrival={flight}
                 doors={doors}
                 onEnter={(box) => go(room ? { box: room.box, code: true } : { box, code: false })}
@@ -171,7 +175,7 @@ export default function Zoom() {
               ))}
             </ol>
           </nav>
-        </div>
+        </Night>
 
         <section aria-label="What you see" className="scroll-thin flex min-h-0 flex-[9] flex-col overflow-y-auto border-t border-zinc-800 px-5 py-5 sm:px-7 sideways:border-l sideways:border-t-0 lg:w-[400px] lg:flex-none lg:border-l lg:border-t-0 lg:py-7">
           <h1 ref={heading} tabIndex={-1} className="text-balance text-[22px] font-semibold leading-tight tracking-tight text-zinc-50 outline-none lg:text-[27px]">

@@ -14,6 +14,7 @@ import { LESSONS, isPatternId, lessonInfo } from "../../patterns/catalog";
 import type { PatternDefinition, PatternId } from "../../patterns/types";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
 import { SiteHeader } from "../layout/SiteHeader";
+import { Night } from "../night/Night";
 import { SkyMap, type Star } from "./SkyMap";
 import { NEIGHBOURS, layoutMap } from "./layout";
 
@@ -148,9 +149,9 @@ export default function LessonMap() {
     <div className="flex h-dvh flex-col overflow-hidden bg-[var(--canvas)] text-zinc-300">
       <SiteHeader view="map" full />
       <main className="flex min-h-0 flex-1 flex-col border-t border-zinc-800 lg:flex-row sideways:flex-row">
-        <div className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1">
+        <Night className="relative min-h-0 flex-[11] overflow-hidden lg:flex-1">
           <SkyMap key={phone ? "phone" : "wide"} layout={layout} stars={stars} path={path} selected={selected} hovered={hovered} onHover={setHovered} onSelect={select} />
-        </div>
+        </Night>
 
         <section ref={panel} aria-label="About the map" className="scroll-thin flex min-h-0 flex-[9] flex-col overflow-y-auto border-t border-zinc-800 px-5 py-5 sm:px-7 sideways:border-l sideways:border-t-0 lg:w-[380px] lg:flex-none lg:border-l lg:border-t-0 lg:py-7">
           {selected ? (
