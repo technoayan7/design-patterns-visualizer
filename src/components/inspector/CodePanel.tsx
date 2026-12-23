@@ -6,7 +6,8 @@ import { parseSource, type ParsedCode } from "../../patterns/code";
 import type { CodeSource, Lang } from "../../patterns/types";
 import { TOKEN_CLASS, tokenize } from "./highlight";
 
-const LINE_H = 20;
+/** Height of a line, in pixels. */
+const LINE = { usual: 20, large: 24 };
 const TABS: Array<{ id: Lang; label: string; file: string }> = [
   { id: "java", label: "Java", file: ".java" },
   { id: "cpp", label: "C++", file: ".cpp" },
@@ -44,9 +45,12 @@ interface Props {
   fileName: string;
   /** Clicking a tagged line jumps to the step that executes it. */
   onSeekTag?: (tag: string) => void;
+  /** Bigger letters, for the big view. */
+  large?: boolean;
 }
 
-export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChange, accent, fileName, onSeekTag }: Props) {
+export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChange, accent, fileName, onSeekTag, large }: Props) {
+  const lineH = large ? LINE.large : LINE.usual;
   const failed = loaded === "failed";
   const source = failed ? null : loaded;
   const all = source ? parseSource(source) : null;
@@ -86,35 +90,56 @@ export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChan
     const el = scrollRef.current;
     // Re-centre whenever the line or the listing (language / pattern / mode) changes.
     if (!el || activeLine < 0 || parsed.lines.length === 0) return;
-    const target = activeLine * LINE_H - el.clientHeight / 2 + LINE_H * 2;
+    const target = activeLine * lineH - el.clientHeight / 2 + lineH * 2;
     el.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
-  }, [activeLine, parsed]);
+  }, [activeLine, parsed, lineH]);
+
+  // A resized panel must still show the line that is running.
+  const line = useRef({ index: activeLine, height: lineH });
+  useEffect(() => {
+    line.current = { index: activeLine, height: lineH };
+  }, [activeLine, lineH]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let height = el.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (el.clientHeight === height) return;
+      height = el.clientHeight;
+      const { index, height: h } = line.current;
+      const top = index * h;
+      const seen = top >= el.scrollTop && top + h * 2 <= el.scrollTop + height;
+      if (index >= 0 && !seen) el.scrollTo({ top: Math.max(0, top - height / 2 + h * 2) });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const ext = TABS.find((l) => l.id === lang)?.file ?? "";
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2 text-[12px] text-zinc-400">
+        <div className="flex min-w-5 shrink-[20] items-center gap-2 text-[12px] text-zinc-400">
           <Code2 size={14} color={ink(accent)} className="shrink-0" />
           <span className="truncate font-mono text-zinc-300">
             {fileName}
             <span className="text-zinc-500">{ext}</span>
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
         <button
           type="button"
           onClick={copy}
           disabled={!source}
           aria-label={copied ? "Copied" : "Copy code"}
           title="Copy code"
-          className="grid size-7 place-items-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-40"
+          className="grid size-7 shrink-0 place-items-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-40"
         >
           {copied ? <Check size={13} color={ink(accent)} /> : <Copy size={13} />}
         </button>
         <LayoutGroup id="lang-tabs">
-          <div className="flex rounded-lg bg-zinc-950/70 p-0.5" role="tablist" aria-label="Language">
+          <div className="scroll-none flex min-w-0 overflow-x-auto rounded-lg bg-zinc-950/70 p-0.5" role="tablist" aria-label="Language">
             {tabs.map((l) => (
               <button
                 key={l.id}
@@ -151,7 +176,7 @@ export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChan
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
-            className="min-w-max font-mono text-[11.5px] [tab-size:4]"
+            className={`min-w-max font-mono [tab-size:4] ${large ? "text-[14px]" : "text-[11.5px]"}`}
           >
             {highlighted.map((tokens, i) => {
               const active = i === activeLine;
@@ -161,7 +186,7 @@ export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChan
                 <div
                   key={i}
                   className={`relative flex pr-4 ${seekable ? "group/line cursor-pointer" : ""}`}
-                  style={{ height: LINE_H, lineHeight: `${LINE_H}px` }}
+                  style={{ height: lineH, lineHeight: `${lineH}px` }}
                   {...(seekable ? seekProps(tag as string, i) : {})}
                   title={seekable && !active ? "Jump to the step that runs this line" : undefined}
                 >

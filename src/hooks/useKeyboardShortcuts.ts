@@ -12,6 +12,8 @@ export interface ShortcutHandlers {
   onToggleSplit: () => void;
   onToggleQuiz: () => void;
   onToggleRefactor: () => void;
+  onTogglePanel: () => void;
+  onToggleBigPanel: () => void;
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -66,6 +68,8 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
         s: h.onToggleSplit,
         q: h.onToggleQuiz,
         f: h.onToggleRefactor,
+        c: h.onTogglePanel,
+        e: h.onToggleBigPanel,
       };
       const action = map[event.key];
       if (!action) return;

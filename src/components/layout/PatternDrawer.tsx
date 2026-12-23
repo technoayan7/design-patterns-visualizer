@@ -29,6 +29,8 @@ const SHORTCUTS: Array<[string, string]> = [
   ["S", "side by side"],
   ["Q", "quiz"],
   ["F", "build it step by step"],
+  ["C", "hide / show the code panel"],
+  ["E", "code and explanation, big"],
 ];
 
 export function PatternDrawer({ open, onToggle, current, onSelect, overlay }: Props) {
