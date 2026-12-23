@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DRINKS = ["tea", "coffee"] as const;
@@ -225,10 +226,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const templateMethod: PatternDefinition = {
-  id: "templateMethod",
-  name: "Template Method",
-  category: "behavioral",
-  tagline: "One recipe for every hot drink; tea and coffee fill the gaps",
+  ...lessonInfo("templateMethod"),
   intent: "Write the steps of a job once in a base class (boil, brew, pour, add extras), and let subclasses fill in only the steps that differ. The order of steps never changes.",
   defaultConfig: { drink: "tea", noExtras: false },
   controls: [
@@ -244,7 +242,6 @@ export const templateMethod: PatternDefinition = {
     { type: "toggle", key: "noExtras", label: "No extras", icon: "minimize" },
   ],
   build,
-  preview: { nodes: [[10, 30], [40, 30], [72, 14], [72, 46], [40, 54]], edges: [[0, 1], [2, 1], [3, 1], [1, 4]] },
   layout: "auto",
   snippets: () => import("./snippets/templateMethod"),
   anti: {

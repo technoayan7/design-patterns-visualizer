@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const SERVICES = ["users", "orders", "pay"] as const;
@@ -230,10 +231,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const apiGateway: PatternDefinition = {
-  id: "apiGateway",
-  name: "API Gateway",
-  category: "traffic",
-  tagline: "One front door that checks, limits and routes every request",
+  ...lessonInfo("apiGateway"),
   intent: "Put a single entry point in front of your services that handles login, rate limits and routing for every client.",
   controls: [
     { type: "toggle", key: "noToken", label: "No login token", icon: "lock" },
@@ -242,10 +240,6 @@ export const apiGateway: PatternDefinition = {
   defaultConfig: { noToken: false, slowOrders: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 25], [10, 65], [45, 45], [85, 15], [85, 45], [85, 75]],
-    edges: [[0, 2], [1, 2], [2, 3], [2, 4], [2, 5]],
-  },
   snippets: () => import("./snippets/apiGateway"),
   anti: {
     title: "Clients call every service directly",

@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DOCS = ["small", "large"] as const;
@@ -280,10 +281,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const flyweight: PatternDefinition = {
-  id: "flyweight",
-  name: "Flyweight",
-  category: "structural",
-  tagline: "Thousands of letters, two shared fonts",
+  ...lessonInfo("flyweight"),
   intent: "When thousands of objects repeat the same heavy data, keep one shared copy of it and let each object store only what's unique to it.",
   defaultConfig: { doc: "small" },
   controls: [
@@ -299,10 +297,6 @@ export const flyweight: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 30], [40, 14], [76, 8], [76, 40], [40, 54]],
-    edges: [[0, 1], [0, 4], [1, 2], [1, 3], [4, 3]],
-  },
   snippets: () => import("./snippets/flyweight"),
   anti: {
     title: "Every letter gets its own font",

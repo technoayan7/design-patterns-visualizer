@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const MODES = ["start", "end"] as const;
@@ -281,10 +282,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const facade: PatternDefinition = {
-  id: "facade",
-  name: "Facade",
-  category: "structural",
-  tagline: "One movie-night button instead of four remotes",
+  ...lessonInfo("facade"),
   intent: "Give a group of parts one simple front door, so callers press one button instead of driving every part themselves.",
   defaultConfig: { mode: "start", popcorn: true },
   controls: [
@@ -301,10 +299,6 @@ export const facade: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 36], [40, 36], [76, 8], [76, 28], [76, 48], [76, 66]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5]],
-  },
   snippets: () => import("./snippets/facade"),
   anti: {
     title: "You press every device yourself",

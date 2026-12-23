@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DEVICES = ["laptop", "phone"] as const;
@@ -276,10 +277,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const adapter: PatternDefinition = {
-  id: "adapter",
-  name: "Adapter",
-  category: "structural",
-  tagline: "A travel plug adapter for your code",
+  ...lessonInfo("adapter"),
   intent: "Make something with the wrong shape fit where it's needed, by putting a small translator in between. Like a travel adapter that lets a US laptop charger fit an Indian wall socket.",
   defaultConfig: { device: "laptop", adapter: true },
   controls: [
@@ -296,7 +294,6 @@ export const adapter: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[10, 30], [50, 10], [50, 30], [90, 30]], edges: [[0, 2], [2, 1], [2, 3]] },
   snippets: () => import("./snippets/adapter"),
   anti: {
     title: "the socket checks every plug type",

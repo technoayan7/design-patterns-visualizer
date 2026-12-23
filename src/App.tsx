@@ -13,18 +13,13 @@ import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
-import { SITE_NAME } from "./lib/site";
+import { SITE_NAME, lessonUrl } from "./lib/site";
 import { useTheme } from "./lib/themeMode";
-import { PATTERNS, buildSteps, getPattern } from "./patterns";
+import { buildSteps, loadLesson } from "./patterns";
+import { LESSONS } from "./patterns/catalog";
 import { couplingStats, packetReceiver, type CouplingStats } from "./patterns/metrics";
 import { buildRefactor } from "./patterns/refactor";
-import type { Lang, PatternConfig, PatternId, SimStep } from "./patterns/types";
-
-type ConfigMap = Record<PatternId, PatternConfig>;
-
-function defaultConfigs(): ConfigMap {
-  return Object.fromEntries(PATTERNS.map((p) => [p.id, { ...p.defaultConfig }])) as ConfigMap;
-}
+import type { Lang, PatternConfig, PatternDefinition, PatternId, SimStep } from "./patterns/types";
 
 interface QuizState {
   correct: number;
@@ -60,13 +55,16 @@ function CouplingBadge({ stats, accent, label }: { stats: CouplingStats; accent:
   );
 }
 
-export default function App() {
+export default function App({ initialLesson }: { initialLesson: PatternDefinition }) {
   const [initial] = useState(readUrlState);
-  const [patternId, setPatternId] = useState<PatternId>(initial.pattern ?? "observer");
-  const [configs, setConfigs] = useState<ConfigMap>(() => {
-    const base = defaultConfigs();
-    if (initial.pattern && initial.config) base[initial.pattern] = { ...base[initial.pattern], ...initial.config };
-    return base;
+  const [pattern, setPattern] = useState(initialLesson);
+  const patternId = pattern.id;
+  // The lesson picked last. It becomes `pattern` once it has loaded; until then the old one stays on screen.
+  const [wantedId, setWantedId] = useState(patternId);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  // Settings changed in each lesson, kept while the reader visits other lessons.
+  const [configs, setConfigs] = useState<Partial<Record<PatternId, PatternConfig>>>({
+    [patternId]: { ...pattern.defaultConfig, ...initial.config },
   });
   const [anti, setAnti] = useState(initial.anti ?? false);
   const [lang, setLang] = useState<Lang>(initial.lang ?? "java");
@@ -85,8 +83,7 @@ export default function App() {
   const [quizState, setQuizState] = useState<QuizState>(QUIZ_START);
   const [refactor, setRefactor] = useState(initial.refactor ?? false);
 
-  const pattern = getPattern(patternId);
-  const config = configs[patternId];
+  const config = configs[patternId] ?? pattern.defaultConfig;
   const mainSteps = useMemo(() => buildSteps(pattern, config, false, direction), [pattern, config, direction]);
   const antiSteps = useMemo(() => buildSteps(pattern, config, true, direction), [pattern, config, direction]);
   const mainPlayback = usePlayback(mainSteps, { index: anti ? 0 : initial.step, speed: initial.speed });
@@ -145,15 +142,36 @@ export default function App() {
   /* ── navigation ───────────────────────────────────────────────────── */
   const selectPattern = useCallback(
     (id: PatternId) => {
-      setPatternId(id);
-      resetAll();
+      setWantedId(id);
+      if (id === patternId) resetAll();
     },
-    [resetAll],
+    [patternId, resetAll],
   );
 
+  useEffect(() => {
+    if (wantedId === patternId) return;
+    let live = true; // false once another lesson was picked
+    loadLesson(wantedId).then(
+      (next) => {
+        if (!live) return;
+        setPattern(next);
+        resetAll();
+      },
+      (err: unknown) => {
+        if (!live) return;
+        window.history.replaceState(null, "", lessonUrl(wantedId)); // so that "Reload" opens the lesson they picked
+        setLoadError(err);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [wantedId, patternId, resetAll]);
+  if (loadError) throw loadError; // shows the error page
+
   const shiftPattern = (delta: number) => {
-    const i = PATTERNS.findIndex((p) => p.id === patternId);
-    selectPattern(PATTERNS[(i + delta + PATTERNS.length) % PATTERNS.length].id);
+    const i = LESSONS.findIndex((l) => l.id === wantedId);
+    selectPattern(LESSONS[(i + delta + LESSONS.length) % LESSONS.length].id);
   };
 
   const setAntiMode = (next: boolean) => {
@@ -396,7 +414,7 @@ export default function App() {
         <PatternDrawer
           open={compact ? sheetOpen : drawerOpen}
           onToggle={() => (compact ? setSheetOpen((o) => !o) : setDrawerOpen((o) => !o))}
-          current={patternId}
+          current={wantedId}
           onSelect={selectPattern}
           overlay={compact}
         />
@@ -444,7 +462,7 @@ export default function App() {
           )}
         </div>
         <Inspector
-          source={snippets ? (anti && !refactorOn ? snippets.anti : snippets.code) : null}
+          source={snippets === null || snippets === "failed" ? snippets : anti && !refactorOn ? snippets.anti : snippets.code}
           step={step}
           index={playback.index}
           total={steps.length}

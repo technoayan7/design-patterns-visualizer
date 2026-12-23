@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const COPIES = ["deep", "shallow"] as const;
@@ -208,10 +209,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const prototype: PatternDefinition = {
-  id: "prototype",
-  name: "Prototype",
-  category: "creational",
-  tagline: "Design one invitation, then copy it for each guest",
+  ...lessonInfo("prototype"),
   intent: "Make new objects by copying a ready-made one and changing just what differs.",
   defaultConfig: { copy: "deep" },
   controls: [
@@ -227,7 +225,6 @@ export const prototype: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[10, 50], [40, 50], [40, 85], [75, 25], [75, 70]], edges: [[0, 1], [1, 2], [1, 3], [1, 4]] },
   snippets: () => import("./snippets/prototype"),
   anti: {
     title: "Type every card from scratch",

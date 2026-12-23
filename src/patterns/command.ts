@@ -1,4 +1,5 @@
 import { Scene, readBool, readList } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DISHES = ["Pizza", "Pasta", "Dosa", "Ice Cream"] as const;
@@ -196,10 +197,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const command: PatternDefinition = {
-  id: "command",
-  name: "Command",
-  category: "behavioral",
-  tagline: "A waiter's order slips: queue them, cancel the last one",
+  ...lessonInfo("command"),
   intent: "Wrap a request in an object (like an order slip) so you can store it, queue it, cancel it, or run it later — without the person asking knowing who does the work.",
   defaultConfig: { dishes: [...DEFAULT_DISHES], cancel: false },
   controls: [
@@ -210,10 +208,6 @@ export const command: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [37, 50], [63, 50], [90, 50]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
   snippets: () => import("./snippets/command"),
   anti: {
     title: "Waiter shouts straight to the chef",

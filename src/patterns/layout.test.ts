@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PATTERNS, buildSteps } from "./index";
+import { PATTERNS } from "./all";
+import { buildSteps } from "./index";
 import { estimateSize, type LayoutDirection } from "./layout";
 import { buildRefactor } from "./refactor";
 import { anchor, boxesHit, curve, labelBox, overlaps, pointOn, type Rect } from "./route";

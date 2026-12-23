@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const ALGOS = ["token", "fixed"] as const;
@@ -284,10 +285,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const rateLimiter: PatternDefinition = {
-  id: "rateLimiter",
-  name: "Rate Limiter",
-  category: "traffic",
-  tagline: "Each client gets a fair share; extra requests get a polite 429",
+  ...lessonInfo("rateLimiter"),
   intent: "Cap how many requests each user or API key can send per second, so one client can't overload the system for everyone.",
   controls: [
     {
@@ -304,10 +302,6 @@ export const rateLimiter: PatternDefinition = {
   defaultConfig: { algo: "token", bot: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 40], [45, 40], [45, 80], [85, 40]],
-    edges: [[0, 1], [1, 2], [1, 3]],
-  },
   snippets: () => import("./snippets/rateLimiter"),
   anti: {
     title: "No limit at all",

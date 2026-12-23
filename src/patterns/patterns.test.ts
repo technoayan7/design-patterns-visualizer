@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PATTERNS, buildSteps, loadSnippets } from "./index";
+import { PATTERNS } from "./all";
+import { LESSONS } from "./catalog";
+import { buildSteps, loadSnippets } from "./index";
 import { parseCode } from "./code";
 import { LANGS } from "./types";
 import { tokenize } from "../components/inspector/highlight";
@@ -7,6 +9,10 @@ import { validatePattern } from "./validate";
 import { Scene } from "./scene";
 import { applyAutoLayout, estimateSize } from "./layout";
 import { loadBalancer } from "./loadBalancer";
+
+it("opens the right lesson for every catalog entry", () => {
+  expect(PATTERNS.map((p) => p.id)).toEqual(LESSONS.map((l) => l.id));
+});
 
 describe("parseCode", () => {
   it("strips «tag» markers and records zero-based line numbers", () => {

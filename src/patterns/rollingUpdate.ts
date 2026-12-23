@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, Tone } from "./types";
 
 type Traffic = { edge: string; label: string; tone?: Tone; delay?: number; reverse?: boolean };
@@ -365,10 +366,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const rollingUpdate: PatternDefinition = {
-  id: "rollingUpdate",
-  name: "Rolling Updates",
-  category: "orchestration",
-  tagline: "Replace pods one by one, never dropping below capacity",
+  ...lessonInfo("rollingUpdate"),
   intent: "Ship a new version by starting one new pod, waiting until it's ready, then stopping one old pod, until all are replaced.",
   controls: [
     { type: "toggle", key: "broken", label: "v2 is broken", icon: "flame" },
@@ -377,10 +375,6 @@ export const rollingUpdate: PatternDefinition = {
   defaultConfig: { broken: false, noProbe: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [34, 50], [34, 12], [72, 14], [72, 38], [72, 62], [72, 86]],
-    edges: [[0, 1], [1, 3], [1, 4], [1, 5], [2, 6]],
-  },
   snippets: () => import("./snippets/rollingUpdate"),
   anti: {
     title: "Stop everything, then start v2",

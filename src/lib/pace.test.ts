@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PATTERNS, buildSteps } from "../patterns";
+import { buildSteps } from "../patterns";
+import { PATTERNS } from "../patterns/all";
 import { readingMs } from "./pace";
 import { STEP_BASE_MS } from "./theme";
 

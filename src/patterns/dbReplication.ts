@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const REPLICAS = ["r1", "r2"] as const;
@@ -253,10 +254,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const dbReplication: PatternDefinition = {
-  id: "dbReplication",
-  name: "Database Replication",
-  category: "databases",
-  tagline: "One leader takes the writes, replicas share the reads",
+  ...lessonInfo("dbReplication"),
   intent: "Keep copies of the database on several machines: one leader accepts writes and streams them to read replicas.",
   controls: [
     { type: "toggle", key: "lag", label: "Replication lag", icon: "timer" },
@@ -265,10 +263,6 @@ export const dbReplication: PatternDefinition = {
   defaultConfig: { lag: false, fail: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 45], [34, 45], [62, 15], [88, 45], [88, 80]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4]],
-  },
   snippets: () => import("./snippets/dbReplication"),
   anti: {
     title: "One database does everything",

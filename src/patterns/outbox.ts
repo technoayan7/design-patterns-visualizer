@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const STATES = ["down", "up"] as const;
@@ -247,10 +248,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const outbox: PatternDefinition = {
-  id: "outbox",
-  name: "Transactional Outbox",
-  category: "distributed",
-  tagline: "Never lose the 'order confirmed' email",
+  ...lessonInfo("outbox"),
   intent:
     "When saving data must also send a message, save the message as a note in the same save as the data. A separate worker later reads the notes, sends them, and crosses them off only once they've gone out.",
   defaultConfig: { email: "down" },
@@ -267,10 +265,6 @@ export const outbox: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[6, 30], [30, 30], [55, 30], [78, 52], [95, 30]],
-    edges: [[0, 1], [1, 2], [3, 2], [3, 4]],
-  },
   snippets: () => import("./snippets/outbox"),
   anti: {
     title: "Save, then email directly",

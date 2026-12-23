@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -213,10 +214,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const visitor: PatternDefinition = {
-  id: "visitor",
-  name: "Visitor",
-  category: "behavioral",
-  tagline: "Price and ship a cart without touching the item classes",
+  ...lessonInfo("visitor"),
   intent: "Keep each calculation (pricing, shipping) in its own visitor class with one method per item type. Items just say `accept(visitor)`, so you can add new calculations without editing the items.",
   defaultConfig: { visitor: "both" },
   controls: [
@@ -232,7 +230,6 @@ export const visitor: PatternDefinition = {
     },
   ],
   build,
-  preview: { nodes: [[8, 30], [38, 12], [38, 30], [38, 48], [72, 18], [72, 42]], edges: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 5]] },
   layout: "auto",
   snippets: () => import("./snippets/visitor"),
   anti: {

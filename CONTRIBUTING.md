@@ -21,10 +21,10 @@ A lesson is two files. The quickest start is to copy an existing pair:
 | HLD (system design) | `cacheAside`, or `urlShortener` for a case study |
 | Infra (Docker, Kubernetes) | `dockerLayers` |
 
-1. Add the id to `ALL_PATTERN_IDS` in `src/patterns/types.ts`.
+1. Add the lesson's name, category, one-line summary and small preview to `src/patterns/catalog.ts`. That order is the menu order.
 2. Write the lesson in `src/patterns/<id>.ts`. `build()` returns the animated steps and `anti.build()` returns the version without the pattern.
 3. Write the code listings in `src/patterns/snippets/<id>.ts`.
-4. Import it and add it to `PATTERNS` in `src/patterns/index.ts`. That order is the menu order.
+4. Add it to `LOADERS` in `src/patterns/index.ts`, so it loads when someone opens it.
 5. Add it to the lesson table in `README.md`.
 
 The README explains [how a pattern is defined](README.md#how-a-pattern-is-defined).

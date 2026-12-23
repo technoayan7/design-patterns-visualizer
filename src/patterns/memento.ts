@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const WORDS = ["Buy ", "milk ", "and cake"];
@@ -191,10 +192,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const memento: PatternDefinition = {
-  id: "memento",
-  name: "Memento",
-  category: "behavioral",
-  tagline: "Ctrl+Z in a notes app → sealed snapshots",
+  ...lessonInfo("memento"),
   intent: "Save an object's state in a sealed snapshot so you can restore it later, without letting anyone else peek inside. It's how Ctrl+Z works.",
   defaultConfig: { edits: "3", undo: true },
   controls: [
@@ -212,7 +210,6 @@ export const memento: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[20, 30], [80, 12], [80, 48]], edges: [[0, 1], [0, 2], [2, 1]] },
   snippets: () => import("./snippets/memento"),
   anti: {
     title: "Outside code copies public fields",

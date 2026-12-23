@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const CAT = 2;
@@ -310,19 +311,12 @@ function buildAnti(): SimStep[] {
 }
 
 export const composite: PatternDefinition = {
-  id: "composite",
-  name: "Composite",
-  category: "structural",
-  tagline: "Folders inside folders, one size() for all",
+  ...lessonInfo("composite"),
   intent: "Treat a single thing and a group of things the same way, so groups can hold other groups and you can ask the whole tree one question.",
   defaultConfig: { trip: true },
   controls: [{ type: "toggle", key: "trip", label: "Trip inside Photos", icon: "boxes" }],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 30], [36, 30], [64, 12], [64, 48], [92, 36], [92, 60]],
-    edges: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5]],
-  },
   snippets: () => import("./snippets/composite"),
   anti: {
     title: "Folders that can only hold files",

@@ -2,24 +2,30 @@ import { StrictMode, Suspense, lazy } from "react";
 import { MotionConfig } from "framer-motion";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { ErrorBoundary } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
-import { isPatternId } from "./patterns";
+import { loadLesson } from "./patterns";
+import { isPatternId, type PatternId } from "./patterns/catalog";
 
-// The lesson player (React Flow, code panel) only loads when a lesson is opened.
-const App = lazy(() => import("./App"));
-const inLesson = isPatternId(new URLSearchParams(window.location.search).get("p"));
+/** The lesson player (React Flow, code panel) and the lesson itself only load when a lesson is opened. */
+const lessonPage = (id: PatternId) =>
+  lazy(async () => {
+    const [{ default: App }, lesson] = await Promise.all([import("./App"), loadLesson(id)]);
+    return { default: () => <App initialLesson={lesson} /> };
+  });
+
+const id = new URLSearchParams(window.location.search).get("p");
+const Page = isPatternId(id) ? lessonPage(id) : Home;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {/* Honour the OS "reduce motion" setting for every framer animation. */}
-    <MotionConfig reducedMotion="user">
-      {inLesson ? (
+    <ErrorBoundary>
+      {/* Honour the OS "reduce motion" setting for every framer animation. */}
+      <MotionConfig reducedMotion="user">
         <Suspense fallback={null}>
-          <App />
+          <Page />
         </Suspense>
-      ) : (
-        <Home />
-      )}
-    </MotionConfig>
+      </MotionConfig>
+    </ErrorBoundary>
   </StrictMode>,
 );

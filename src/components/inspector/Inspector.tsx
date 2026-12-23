@@ -6,7 +6,8 @@ import { CodePanel } from "./CodePanel";
 import { NarrativeCard } from "./NarrativeCard";
 
 interface Props {
-  source: CodeSource | null;
+  /** `null` while loading. */
+  source: CodeSource | "failed" | null;
   step: SimStep;
   index: number;
   total: number;

@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const SERVICES = ["catalog", "cart", "pay"] as const;
@@ -224,10 +225,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const microservices: PatternDefinition = {
-  id: "microservices",
-  name: "Monolith vs Microservices",
-  category: "architecture",
-  tagline: "Small services that deploy, fail and scale on their own",
+  ...lessonInfo("microservices"),
   intent: "Split an app by business area into services that each own their data, so they can be deployed, scaled and broken independently.",
   controls: [
     { type: "toggle", key: "crash", label: "Payments crashes", icon: "power" },
@@ -236,10 +234,6 @@ export const microservices: PatternDefinition = {
   defaultConfig: { crash: false, sale: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[6, 40], [30, 40], [58, 12], [58, 40], [58, 68], [88, 12], [88, 40], [88, 68]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 6], [4, 7]],
-  },
   snippets: () => import("./snippets/microservices"),
   anti: {
     title: "One big monolith",

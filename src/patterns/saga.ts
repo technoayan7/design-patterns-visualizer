@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -197,10 +198,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const saga: PatternDefinition = {
-  id: "saga",
-  name: "Saga",
-  category: "distributed",
-  tagline: "Book a trip; if one part fails, cancel the rest",
+  ...lessonInfo("saga"),
   intent:
     "Do a big job as a series of small steps, where each step has a matching undo. If a step fails, run the undos for the steps already done, in reverse order, so nothing is left half-finished.",
   defaultConfig: { fail: "cab" },
@@ -218,10 +216,6 @@ export const saga: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 30], [80, 8], [80, 30], [80, 52]],
-    edges: [[0, 1], [0, 2], [0, 3]],
-  },
   snippets: () => import("./snippets/saga"),
   anti: {
     title: "Book each one directly",

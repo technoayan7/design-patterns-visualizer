@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const KEY = "k-7f3a";
@@ -237,10 +238,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const idempotency: PatternDefinition = {
-  id: "idempotency",
-  name: "Idempotency Keys",
-  category: "architecture",
-  tagline: "Retry as often as you like, charge only once",
+  ...lessonInfo("idempotency"),
   intent: "Give each operation a unique key so the server can recognise a repeat and return the first result instead of doing the work again.",
   controls: [
     { type: "toggle", key: "lost", label: "Response is lost, client retries", icon: "unplug" },
@@ -249,10 +247,6 @@ export const idempotency: PatternDefinition = {
   defaultConfig: { lost: false, race: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 40], [45, 40], [82, 16], [82, 64]],
-    edges: [[0, 1], [1, 2], [1, 3]],
-  },
   snippets: () => import("./snippets/idempotency"),
   anti: {
     title: "Retries without a key",

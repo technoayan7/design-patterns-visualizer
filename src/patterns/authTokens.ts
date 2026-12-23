@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const KINDS = ["jwt", "session"] as const;
@@ -278,10 +279,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const authTokens: PatternDefinition = {
-  id: "authTokens",
-  name: "Login & Tokens",
-  category: "security",
-  tagline: "Show your password once, then use a key card",
+  ...lessonInfo("authTokens"),
   intent: "Check a password one time, then give the user a token that proves who they are. Every service can check it, it ends soon, and it can be taken back.",
   controls: [
     {
@@ -299,10 +297,6 @@ export const authTokens: PatternDefinition = {
   defaultConfig: { kind: "jwt", expired: false, stolen: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [48, 25], [48, 75], [88, 12], [88, 50]],
-    edges: [[0, 1], [0, 2], [1, 3], [1, 4]],
-  },
   snippets: () => import("./snippets/authTokens"),
   anti: { title: "Send the password every time", build: buildAnti },
   guide: {

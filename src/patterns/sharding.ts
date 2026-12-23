@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const ALGOS = ["mod", "ring"] as const;
@@ -268,10 +269,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const sharding: PatternDefinition = {
-  id: "sharding",
-  name: "Sharding & Consistent Hashing",
-  category: "databases",
-  tagline: "Split one huge table across machines by a key",
+  ...lessonInfo("sharding"),
   intent: "Split data across several databases by a shard key, and use consistent hashing so adding a machine moves as little data as possible.",
   controls: [
     {
@@ -288,10 +286,6 @@ export const sharding: PatternDefinition = {
   defaultConfig: { algo: "mod", hot: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[12, 50], [80, 12], [80, 37], [80, 62], [80, 87]],
-    edges: [[0, 1], [0, 2], [0, 3], [0, 4]],
-  },
   snippets: () => import("./snippets/sharding"),
   anti: {
     title: "One huge table on one machine",

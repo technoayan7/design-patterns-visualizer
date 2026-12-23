@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DEVICES = ["tv", "radio"] as const;
@@ -232,10 +233,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const bridge: PatternDefinition = {
-  id: "bridge",
-  name: "Bridge",
-  category: "structural",
-  tagline: "Any remote works with any device",
+  ...lessonInfo("bridge"),
   intent: "Split one big idea into two families that can change on their own, and connect them with a field. Like remotes and devices: any remote can control any TV or radio.",
   defaultConfig: { device: "tv", remote: "advanced" },
   controls: [
@@ -260,10 +258,6 @@ export const bridge: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 30], [38, 18], [38, 46], [66, 30], [92, 14], [92, 46]],
-    edges: [[0, 1], [2, 1], [1, 3], [4, 3], [5, 3]],
-  },
   snippets: () => import("./snippets/bridge"),
   anti: {
     title: "a remote class for every device",

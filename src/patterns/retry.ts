@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const LINES = ["busy", "wrong", "never"] as const;
@@ -260,10 +261,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const retry: PatternDefinition = {
-  id: "retry",
-  name: "Retry with Backoff",
-  category: "distributed",
-  tagline: "Redial a busy friend, patiently",
+  ...lessonInfo("retry"),
   intent:
     "When something fails for a reason that may pass (a busy line), try again a few times, waiting longer after each failure. Don't retry failures that will never pass, and give up after a fixed number of tries.",
   defaultConfig: { line: "busy" },
@@ -281,10 +279,6 @@ export const retry: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 30], [45, 30], [85, 15], [85, 50]],
-    edges: [[0, 1], [1, 2], [1, 3]],
-  },
   snippets: () => import("./snippets/retry"),
   anti: {
     title: "Redial instantly, forever",

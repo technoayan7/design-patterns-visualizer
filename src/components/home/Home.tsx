@@ -3,8 +3,8 @@ import { ArrowRight, Workflow } from "lucide-react";
 import { REPO_URL, SITE_NAME, lessonUrl } from "../../lib/site";
 import { CATEGORY_META, TRACK_META } from "../../lib/theme";
 import { useTheme } from "../../lib/themeMode";
-import { CATEGORIES, PATTERNS, getPattern } from "../../patterns";
-import { TRACKS, type PatternDefinition, type PatternId, type Track } from "../../patterns/types";
+import { CATEGORIES, LESSONS, lessonInfo } from "../../patterns/catalog";
+import { TRACKS, type LessonInfo, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "../layout/MiniPreview";
 import { ThemePicker } from "../layout/ThemePicker";
 import { GrowingSystem } from "./GrowingSystem";
@@ -28,13 +28,13 @@ const TRACK_INTRO: Record<Track, string> = {
   infra: "What Docker and Kubernetes do with your containers, drawn as layers, nodes and pods. Each lesson has an interview card.",
 };
 
-const lessonsIn = (track: Track) => PATTERNS.filter((p) => CATEGORY_META[p.category].track === track);
+const lessonsIn = (track: Track) => LESSONS.filter((l) => CATEGORY_META[l.category].track === track);
 
-function LessonLink({ pattern }: { pattern: PatternDefinition }) {
+function LessonLink({ lesson }: { lesson: LessonInfo }) {
   const [active, setActive] = useState(false);
   return (
     <a
-      href={lessonUrl(pattern.id)}
+      href={lessonUrl(lesson.id)}
       onPointerEnter={() => setActive(true)}
       onPointerLeave={() => setActive(false)}
       onFocus={() => setActive(true)}
@@ -42,10 +42,10 @@ function LessonLink({ pattern }: { pattern: PatternDefinition }) {
       className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 py-2.5 pl-4 pr-3 transition-colors hover:border-zinc-600"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-medium text-zinc-100">{pattern.name}</span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-zinc-400">{pattern.tagline}</span>
+        <span className="block text-[14.5px] font-medium text-zinc-100">{lesson.name}</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-zinc-400">{lesson.tagline}</span>
       </span>
-      <MiniPreview preview={pattern.preview} color={CATEGORY_META[pattern.category].color} active={active} />
+      <MiniPreview preview={lesson.preview} color={CATEGORY_META[lesson.category].color} active={active} />
     </a>
   );
 }
@@ -69,7 +69,7 @@ export function Home() {
           <div>
             <h1 className="text-balance text-[38px] font-semibold leading-[1.08] tracking-tight text-zinc-50 sm:text-[52px]">Watch software design work</h1>
             <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-zinc-400">
-              {PATTERNS.length} animated lessons on design patterns, system design and Kubernetes. Step through each one, break it, and read the code behind it.
+              {LESSONS.length} animated lessons on design patterns, system design and Kubernetes. Step through each one, break it, and read the code behind it.
             </p>
             <h2 className="mt-9 text-[14px] font-medium text-zinc-400">Where to start</h2>
             <ul className="mt-3 divide-y divide-zinc-800 border-y border-zinc-800">
@@ -78,7 +78,7 @@ export function Home() {
                   <a href={lessonUrl(id)} className="group flex items-center gap-4 py-3.5">
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-medium text-zinc-100">{goal}</span>
-                      <span className="block text-[14px] text-zinc-400">{getPattern(id).name}</span>
+                      <span className="block text-[14px] text-zinc-400">{lessonInfo(id).name}</span>
                     </span>
                     <ArrowRight size={18} aria-hidden className="shrink-0 text-zinc-500 transition-transform group-hover:translate-x-1 group-hover:text-zinc-100" />
                   </a>
@@ -114,8 +114,8 @@ export function Home() {
                   {CATEGORY_META[category].label}
                 </h3>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {PATTERNS.filter((p) => p.category === category).map((p) => (
-                    <LessonLink key={p.id} pattern={p} />
+                  {LESSONS.filter((l) => l.category === category).map((l) => (
+                    <LessonLink key={l.id} lesson={l} />
                   ))}
                 </div>
               </div>

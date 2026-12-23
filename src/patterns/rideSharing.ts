@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function build(config: PatternConfig): SimStep[] {
@@ -296,10 +297,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const rideSharing: PatternDefinition = {
-  id: "rideSharing",
-  name: "Design a Ride-Sharing App",
-  category: "caseStudies",
-  tagline: "Uber: live locations, nearest driver, no double booking",
+  ...lessonInfo("rideSharing"),
   intent: "Find a free driver nearby in seconds, while hundreds of thousands of cars keep moving.",
   controls: [
     { type: "toggle", key: "declines", label: "First driver declines", icon: "userMinus" },
@@ -309,10 +307,6 @@ export const rideSharing: PatternDefinition = {
   defaultConfig: { declines: false, race: false, quiet: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[7, 45], [29, 45], [52, 12], [52, 48], [52, 80], [75, 62], [94, 40]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [4, 5], [5, 6]],
-  },
   snippets: () => import("./snippets/rideSharing"),
   anti: {
     title: "One database for everything",

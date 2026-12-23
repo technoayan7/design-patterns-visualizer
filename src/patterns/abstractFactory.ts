@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const THEMES = ["light", "dark"] as const;
@@ -182,10 +183,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const abstractFactory: PatternDefinition = {
-  id: "abstractFactory",
-  name: "Abstract Factory",
-  category: "creational",
-  tagline: "One theme makes a matching button and checkbox",
+  ...lessonInfo("abstractFactory"),
   intent: "Give one object the job of creating a whole set of things that belong together, so they always match.",
   defaultConfig: { theme: "light" },
   controls: [
@@ -201,10 +199,6 @@ export const abstractFactory: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [38, 50], [62, 25], [62, 75], [90, 30], [90, 70]],
-    edges: [[0, 1], [2, 1], [3, 1], [2, 4], [2, 5]],
-  },
   snippets: () => import("./snippets/abstractFactory"),
   anti: {
     title: "if (dark) inside every widget",

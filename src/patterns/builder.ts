@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function build(config: PatternConfig): SimStep[] {
@@ -179,10 +180,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const builder: PatternDefinition = {
-  id: "builder",
-  name: "Builder",
-  category: "creational",
-  tagline: "Order a sandwich one choice at a time",
+  ...lessonInfo("builder"),
   intent: "Put a complex object together step by step with clearly named calls, then get the finished object with build().",
   defaultConfig: { cheese: true, toasted: false },
   controls: [
@@ -191,7 +189,6 @@ export const builder: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[12, 50], [50, 50], [88, 50]], edges: [[0, 1], [1, 2]] },
   snippets: () => import("./snippets/builder"),
   anti: {
     title: "One constructor, five parameters",

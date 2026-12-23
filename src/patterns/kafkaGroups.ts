@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { Packet, PatternConfig, PatternDefinition, SimStep } from "./types";
 
 type PacketInput = Omit<Packet, "edgeId" | "tone"> & { edge: string; tone?: Packet["tone"] };
@@ -351,10 +352,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const kafkaGroups: PatternDefinition = {
-  id: "kafkaGroups",
-  name: "Kafka Consumer Groups",
-  category: "messaging",
-  tagline: "Split a stream into partitions, one owner each",
+  ...lessonInfo("kafkaGroups"),
   intent: "Spread a stream of events across several workers so each event is handled once, in order per key, and work moves to another worker when one dies.",
   controls: [
     {
@@ -373,10 +371,6 @@ export const kafkaGroups: PatternDefinition = {
   defaultConfig: { consumers: "3", crash: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 40], [45, 14], [45, 40], [45, 66], [82, 14], [82, 40], [82, 66]],
-    edges: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 5], [3, 6]],
-  },
   snippets: () => import("./snippets/kafkaGroups"),
   anti: {
     title: "Two workers, one list",

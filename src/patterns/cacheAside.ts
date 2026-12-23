@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function build(config: PatternConfig): SimStep[] {
@@ -347,10 +348,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const cacheAside: PatternDefinition = {
-  id: "cacheAside",
-  name: "Cache-Aside with Redis",
-  category: "caching",
-  tagline: "Check the fast cache first, fall back to the database",
+  ...lessonInfo("cacheAside"),
   intent: "Keep copies of popular reads in memory so most requests never reach the database.",
   controls: [
     { type: "toggle", key: "expire", label: "TTL expires", icon: "timer" },
@@ -360,10 +358,6 @@ export const cacheAside: PatternDefinition = {
   defaultConfig: { expire: false, update: false, redisDown: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 40], [42, 40], [82, 15], [82, 65]],
-    edges: [[0, 1], [1, 2], [1, 3]],
-  },
   snippets: () => import("./snippets/cacheAside"),
   anti: {
     title: "Every request hits the database",

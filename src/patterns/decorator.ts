@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -195,10 +196,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const decorator: PatternDefinition = {
-  id: "decorator",
-  name: "Decorator",
-  category: "structural",
-  tagline: "Add-ons wrapped around a coffee",
+  ...lessonInfo("decorator"),
   intent: "Add extra features to an object by wrapping it, layer by layer, without changing its class. Like a coffee: wrap it in milk, then sugar, then cream, and the price grows with each layer.",
   defaultConfig: { milk: true, sugar: true, cream: true },
   controls: [
@@ -208,7 +206,6 @@ export const decorator: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[8, 30], [30, 30], [52, 30], [74, 30], [94, 30]], edges: [[0, 1], [1, 2], [2, 3], [3, 4]] },
   snippets: () => import("./snippets/decorator"),
   anti: {
     title: "a class for every combination",

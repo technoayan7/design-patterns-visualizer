@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const EXPRS = ["a", "b", "c"] as const;
@@ -189,10 +190,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const interpreter: PatternDefinition = {
-  id: "interpreter",
-  name: "Interpreter",
-  category: "behavioral",
-  tagline: "A tiny calculator: 2 + 3 * 4 as a tree that evaluates itself",
+  ...lessonInfo("interpreter"),
   intent: "Turn each piece of a small language (a number, a plus, a times) into its own class, build a tree from them, and let every piece evaluate itself.",
   defaultConfig: { expr: "a" },
   controls: [
@@ -209,10 +207,6 @@ export const interpreter: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [35, 50], [60, 25], [60, 75], [88, 60], [88, 88]],
-    edges: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5]],
-  },
   snippets: () => import("./snippets/interpreter"),
   anti: {
     title: "One left-to-right loop",

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isPatternId } from "../patterns";
+import { isPatternId } from "../patterns/catalog";
 import type { PatternConfig, PatternId } from "../patterns/types";
 import { SPEEDS, type Speed } from "./usePlayback";
 import { LANGS, type Lang } from "../patterns/types";

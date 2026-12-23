@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function build(config: PatternConfig): SimStep[] {
@@ -300,10 +301,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const chatSystem: PatternDefinition = {
-  id: "chatSystem",
-  name: "Design a Chat App",
-  category: "caseStudies",
-  tagline: "WhatsApp: instant delivery, ticks, offline catch-up",
+  ...lessonInfo("chatSystem"),
   intent: "Deliver messages in a blink when both people are online, and never lose one when they aren't.",
   controls: [
     { type: "toggle", key: "offline", label: "Ben is offline", icon: "unplug" },
@@ -313,10 +311,6 @@ export const chatSystem: PatternDefinition = {
   defaultConfig: { offline: false, lostAck: false, crash: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 48], [34, 48], [62, 10], [62, 36], [62, 62], [62, 88], [90, 75]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [4, 6], [5, 6]],
-  },
   snippets: () => import("./snippets/chatSystem"),
   anti: {
     title: "Phones keep asking “anything new?”",

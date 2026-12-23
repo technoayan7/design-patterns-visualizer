@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const KINDS = ["sql", "document"] as const;
@@ -290,10 +291,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const sqlVsNoSql: PatternDefinition = {
-  id: "sqlVsNoSql",
-  name: "SQL vs NoSQL",
-  category: "databases",
-  tagline: "Split data into tables, or keep it together?",
+  ...lessonInfo("sqlVsNoSql"),
   intent: "See how one order is saved, read and searched in a SQL database and in a document database, so you can pick by how the data is used and not by fashion.",
   controls: [
     {
@@ -311,10 +309,6 @@ export const sqlVsNoSql: PatternDefinition = {
   defaultConfig: { kind: "sql", crash: false, report: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [54, 12], [54, 37], [54, 63], [54, 88], [90, 50]],
-    edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]],
-  },
   snippets: () => import("./snippets/sqlVsNoSql"),
   anti: { title: "Pick the popular database and hope", build: buildAnti },
   guide: {

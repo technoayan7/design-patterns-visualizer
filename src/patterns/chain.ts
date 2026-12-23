@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const QUESTIONS = ["faq", "refund", "complaint"] as const;
@@ -196,10 +197,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const chain: PatternDefinition = {
-  id: "chain",
-  name: "Chain of Responsibility",
-  category: "behavioral",
-  tagline: "Customer support: bot → agent → manager",
+  ...lessonInfo("chain"),
   intent: "Pass a request along a line of helpers. Each one either handles it or hands it to the next, so the sender never needs to know who will answer.",
   defaultConfig: { question: "faq" },
   controls: [
@@ -216,10 +214,6 @@ export const chain: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [35, 50], [60, 50], [85, 50]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
   snippets: () => import("./snippets/chain"),
   anti: {
     title: "One big if / else support desk",

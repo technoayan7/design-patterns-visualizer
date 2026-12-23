@@ -1,8 +1,8 @@
 import { parseCode } from "./code";
 import { buildRefactor } from "./refactor";
 import { CATEGORY_META } from "../lib/theme";
+import { isPatternId } from "./catalog";
 import {
-  ALL_PATTERN_IDS,
   LANGS,
   LEVELS,
   PROGRAM_LANGS,
@@ -116,7 +116,7 @@ export function validatePattern(def: PatternDefinition, snippets: PatternSnippet
     if (def.guide.avoidWhen.length < 2) errors.push(`${def.id}: guide.avoidWhen needs at least 2 bullets`);
     if (def.guide.related.length < 2) errors.push(`${def.id}: guide.related needs at least 2 entries`);
     for (const r of def.guide.related) {
-      if (!(ALL_PATTERN_IDS as readonly string[]).includes(r.id)) errors.push(`${def.id}: guide.related "${r.id}" is not a pattern id`);
+      if (!isPatternId(r.id)) errors.push(`${def.id}: guide.related "${r.id}" is not a pattern id`);
       if (r.id === def.id) errors.push(`${def.id}: guide.related points at itself`);
     }
   }

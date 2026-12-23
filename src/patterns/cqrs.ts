@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const LOOKS = ["before", "after"] as const;
@@ -233,10 +234,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const cqrs: PatternDefinition = {
-  id: "cqrs",
-  name: "CQRS",
-  category: "distributed",
-  tagline: "A librarian's catalog for changes, a notice board for readers",
+  ...lessonInfo("cqrs"),
   intent:
     "Keep *changing* data and *reading* data apart. Commands (lend, return) update one model; a separate read model (the notice board) is built from it, shaped for quick lookups, and updated a moment later.",
   defaultConfig: { look: "before" },
@@ -253,10 +251,6 @@ export const cqrs: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[6, 15], [32, 15], [58, 15], [84, 40], [58, 52]],
-    edges: [[0, 1], [1, 2], [2, 3], [4, 3]],
-  },
   snippets: () => import("./snippets/cqrs"),
   anti: {
     title: "One shared register",

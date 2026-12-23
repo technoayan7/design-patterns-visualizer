@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -184,10 +185,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const observer: PatternDefinition = {
-  id: "observer",
-  name: "Observer",
-  category: "behavioral",
-  tagline: "YouTube channel → subscribers get notified",
+  ...lessonInfo("observer"),
   intent: "When one thing changes, tell everyone who signed up, without knowing who they are. Like hitting the bell on a YouTube channel.",
   defaultConfig: { phone: true, email: true, tv: true },
   controls: [
@@ -197,7 +195,6 @@ export const observer: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[20, 30], [80, 10], [80, 30], [80, 50]], edges: [[0, 1], [0, 2], [0, 3]] },
   snippets: () => import("./snippets/observer"),
   anti: {
     title: "Channel calls every viewer by name",

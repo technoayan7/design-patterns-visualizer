@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, Tone } from "./types";
 
 type Traffic = { edge: string; label: string; tone?: Tone; delay?: number; reverse?: boolean };
@@ -315,10 +316,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const selfHealing: PatternDefinition = {
-  id: "selfHealing",
-  name: "Self-Healing: Probes & Restarts",
-  category: "orchestration",
-  tagline: "Restart what's stuck, hide what isn't ready",
+  ...lessonInfo("selfHealing"),
   intent: "Probes tell Kubernetes when a container is stuck or not ready; it restarts or hides it, with back-off, so users don't notice.",
   controls: [
     {
@@ -335,10 +333,6 @@ export const selfHealing: PatternDefinition = {
   defaultConfig: { scenario: "stuck" },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 40], [32, 40], [55, 75], [80, 20], [80, 50], [80, 82]],
-    edges: [[0, 1], [1, 3], [1, 4], [2, 3], [2, 4]],
-  },
   snippets: () => import("./snippets/selfHealing"),
   anti: {
     title: "No probes, no limits",

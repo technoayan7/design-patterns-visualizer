@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, Tone } from "./types";
 
 type Traffic = { edge: string; label: string; tone?: Tone; delay?: number; reverse?: boolean };
@@ -297,10 +298,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const hpa: PatternDefinition = {
-  id: "hpa",
-  name: "Autoscaling (HPA)",
-  category: "orchestration",
-  tagline: "Add pods when CPU climbs, remove them when it falls",
+  ...lessonInfo("hpa"),
   intent: "A control loop that keeps average CPU near a target by changing the number of pods.",
   controls: [
     { type: "toggle", key: "capped", label: "Hit maxReplicas", icon: "trending" },
@@ -309,10 +307,6 @@ export const hpa: PatternDefinition = {
   defaultConfig: { capped: false, noRequests: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [34, 50], [34, 12], [72, 10], [72, 30], [72, 50], [72, 70], [72, 90]],
-    edges: [[0, 1], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3]],
-  },
   snippets: () => import("./snippets/hpa"),
   anti: {
     title: "A fixed number of pods",
