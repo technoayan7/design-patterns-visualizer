@@ -45,7 +45,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the zoom and the map, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
+- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the zoom and the map, the food order journey, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -53,6 +53,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **Food order journey** (`/journeys/food-order`): one order, from the phone to the kitchen and back, through seven parts that you can see working. Play it, drag through it, or switch the kitchen off. Drawn on a plain canvas, only from the time on its clock. The story lives in `src/journey/`.
 - **Zoom** (`/zoom`): fly from a whole payment system into one box, see the pattern inside it, then fly on into its code. The camera moves; nothing is 3D. The content lives in `src/zoom/`.
 - **Map** (`/map`): all lessons as one graph on four levels, from whole systems down to machines. A lesson lights up when you finish it and fades over 7, 30, then 90 days; playing it again or knowing one of its interview questions lights it up again. Pick a goal, and its path glows.
 - **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
@@ -107,11 +108,13 @@ src/
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
+  components/journey/  the food order journey: its world, camera, seven scenes and page
   components/zoom/     the zoom page: camera flights between a system, a room and its code
   components/map/      the lesson map and its layout
   components/roadmap/  software cycle, study steps and the learning-path graph
   components/practice/ interview questions, mock interview, draw and defend a design
   components/layout/   top bar, pattern drawer, mini previews
+  journey/             the story of the food order: chapters, and when each light moves
   zoom/                what you see when you zoom into the payment system
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs
