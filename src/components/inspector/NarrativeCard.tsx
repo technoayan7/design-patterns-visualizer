@@ -2,7 +2,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb, MessageSquareQuote, Ruler, Scale, ScrollText } from "lucide-react";
 import { CATEGORY_META, TRACK_META, ink, toneColor } from "../../lib/theme";
-import { PATTERN_BY_ID } from "../../patterns";
+import { lessonInfo } from "../../patterns/catalog";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { splitTerms } from "../../lib/glossary";
 import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
@@ -235,22 +235,21 @@ function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; ac
         <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Related patterns</h4>
         <div className="space-y-1.5">
           {guide.related.map((r) => {
-            const target = PATTERN_BY_ID[r.id];
-            const color = target ? CATEGORY_META[target.category].color : "var(--color-zinc-600)";
+            const target = lessonInfo(r.id);
+            const { color } = CATEGORY_META[target.category];
             return (
               <button
                 key={r.id}
                 type="button"
-                disabled={!target}
-                aria-label={`Open ${target?.name ?? r.id}: ${r.note.replace(/[`*]/g, "")}`}
+                aria-label={`Open ${target.name}: ${r.note.replace(/[`*]/g, "")}`}
                 onClick={() => onSelectPattern?.(r.id)}
-                className="group flex w-full items-start gap-2.5 rounded-xl border border-zinc-800 px-3 py-2 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-900 disabled:opacity-50"
+                className="group flex w-full items-start gap-2.5 rounded-xl border border-zinc-800 px-3 py-2 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-900"
               >
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full" style={{ background: color }} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 text-[14px] font-medium text-zinc-100">
-                    {target?.name ?? r.id}
-                    {target && <ArrowUpRight size={12} className="text-zinc-500 group-hover:text-zinc-200" />}
+                    {target.name}
+                    <ArrowUpRight size={12} className="text-zinc-500 group-hover:text-zinc-200" />
                   </span>
                   <span className="block text-[13px] leading-snug text-zinc-400">{rich(r.note, accent)}</span>
                 </span>

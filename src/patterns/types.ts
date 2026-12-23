@@ -1,4 +1,7 @@
 import type { IconName } from "../components/flow/icons";
+import type { PatternId } from "./catalog";
+
+export type { PatternId };
 
 /** Tracks are the top-level sections of the library; each category belongs to one. */
 export type Track = "lld" | "hld" | "infra";
@@ -25,76 +28,6 @@ export type Category =
   | "containers"
   | "orchestration";
 
-/** Every id the app knows about, in no particular order (the drawer order lives in index.ts). */
-export const ALL_PATTERN_IDS = [
-  // principles
-  "solid",
-  // creational
-  "factory",
-  "abstractFactory",
-  "builder",
-  "prototype",
-  "singleton",
-  // structural
-  "adapter",
-  "bridge",
-  "composite",
-  "decorator",
-  "facade",
-  "flyweight",
-  "proxy",
-  // behavioral
-  "chain",
-  "command",
-  "interpreter",
-  "iterator",
-  "mediator",
-  "memento",
-  "observer",
-  "state",
-  "strategy",
-  "templateMethod",
-  "visitor",
-  // distributed / resilience
-  "circuitBreaker",
-  "retry",
-  "saga",
-  "outbox",
-  "cqrs",
-  // HLD building blocks
-  "loadBalancer",
-  "cacheAside",
-  "kafkaGroups",
-  "apiGateway",
-  "rateLimiter",
-  "cdn",
-  "dbReplication",
-  "sharding",
-  "capTheorem",
-  "pubSub",
-  "idempotency",
-  "microservices",
-  "dbIndexes",
-  "sqlVsNoSql",
-  "authTokens",
-  "distributedLock",
-  "monitoring",
-  // HLD case studies: whole systems built from the blocks above
-  "urlShortener",
-  "newsFeed",
-  "chatSystem",
-  "rideSharing",
-  "paymentSystem",
-  "notificationSystem",
-  // Infra
-  "dockerLayers",
-  "containerVsVm",
-  "k8sBasics",
-  "rollingUpdate",
-  "hpa",
-  "selfHealing",
-] as const;
-export type PatternId = (typeof ALL_PATTERN_IDS)[number];
 /** Languages whose listings are complete programs (compiled and run by `npm run snippets`). */
 export type ProgramLang = "java" | "cpp" | "go" | "python" | "rust";
 export const PROGRAM_LANGS: readonly ProgramLang[] = ["java", "cpp", "go", "python", "rust"];
@@ -313,11 +246,16 @@ export interface PatternPreview {
   edges: Array<[number, number]>;
 }
 
-export interface PatternDefinition {
+/** A lesson as the home page and the menu list it (see catalog.ts). */
+export interface LessonInfo {
   id: PatternId;
   name: string;
   category: Category;
   tagline: string;
+  preview: PatternPreview;
+}
+
+export interface PatternDefinition extends LessonInfo {
   intent: string;
   controls: Control[];
   defaultConfig: PatternConfig;
@@ -328,7 +266,6 @@ export interface PatternDefinition {
     title: string;
     build: (config: PatternConfig) => SimStep[];
   };
-  preview: PatternPreview;
   /**
    * "auto" ignores the x/y given to Scene and lays nodes out with dagre
    * (left → right), using the union of every step so positions stay stable.

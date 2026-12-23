@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const FAULTS = ["slow", "errors"] as const;
@@ -249,10 +250,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const monitoring: PatternDefinition = {
-  id: "monitoring",
-  name: "Monitoring: Metrics, Logs & Traces",
-  category: "reliability",
-  tagline: "Know it's broken before your users tell you",
+  ...lessonInfo("monitoring"),
   intent: "Let every service send numbers, request paths and log lines, all with the same request id. Then you can see that something is wrong, where it is, and why, in minutes.",
   controls: [
     {
@@ -270,10 +268,6 @@ export const monitoring: PatternDefinition = {
   defaultConfig: { fault: "slow", noisy: false, sampling: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [34, 50], [64, 10], [64, 30], [64, 52], [64, 72], [64, 92], [93, 52]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [4, 7]],
-  },
   snippets: () => import("./snippets/monitoring"),
   anti: { title: "Wait until somebody complains", build: buildAnti },
   guide: {

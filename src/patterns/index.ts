@@ -1,175 +1,88 @@
-import { apiGateway } from "./apiGateway";
-import { authTokens } from "./authTokens";
-import { capTheorem } from "./capTheorem";
-import { cdn } from "./cdn";
-import { containerVsVm } from "./containerVsVm";
-import { dbIndexes } from "./dbIndexes";
-import { dbReplication } from "./dbReplication";
-import { chatSystem } from "./chatSystem";
-import { distributedLock } from "./distributedLock";
-import { hpa } from "./hpa";
-import { idempotency } from "./idempotency";
-import { k8sBasics } from "./k8sBasics";
-import { microservices } from "./microservices";
-import { monitoring } from "./monitoring";
-import { newsFeed } from "./newsFeed";
-import { notificationSystem } from "./notificationSystem";
-import { paymentSystem } from "./paymentSystem";
-import { pubSub } from "./pubSub";
-import { rateLimiter } from "./rateLimiter";
-import { rideSharing } from "./rideSharing";
-import { rollingUpdate } from "./rollingUpdate";
-import { selfHealing } from "./selfHealing";
-import { sharding } from "./sharding";
-import { solid } from "./solid";
-import { sqlVsNoSql } from "./sqlVsNoSql";
-import { urlShortener } from "./urlShortener";
-import { abstractFactory } from "./abstractFactory";
-import { adapter } from "./adapter";
-import { cacheAside } from "./cacheAside";
-import { chain } from "./chain";
-import { circuitBreaker } from "./circuitBreaker";
-import { bridge } from "./bridge";
-import { builder } from "./builder";
-import { command } from "./command";
-import { composite } from "./composite";
-import { cqrs } from "./cqrs";
-import { decorator } from "./decorator";
-import { dockerLayers } from "./dockerLayers";
-import { facade } from "./facade";
-import { factory } from "./factory";
-import { interpreter } from "./interpreter";
-import { loadBalancer } from "./loadBalancer";
-import { iterator } from "./iterator";
-import { kafkaGroups } from "./kafkaGroups";
-import { mediator } from "./mediator";
-import { memento } from "./memento";
-import { flyweight } from "./flyweight";
+import type { PatternId } from "./catalog";
 import { applyAutoLayout, fitGroups, type LayoutDirection } from "./layout";
-import { observer } from "./observer";
-import { outbox } from "./outbox";
-import { prototype } from "./prototype";
-import { proxy } from "./proxy";
-import { retry } from "./retry";
-import { saga } from "./saga";
-import { singleton } from "./singleton";
-import { state } from "./state";
-import { strategy } from "./strategy";
-import { templateMethod } from "./templateMethod";
-import { visitor } from "./visitor";
-import type { Category, PatternConfig, PatternDefinition, PatternId, PatternSnippets, SimStep } from "./types";
+import type { PatternConfig, PatternDefinition, PatternSnippets, SimStep } from "./types";
 
-/** Drawer order: grouped by category, which is also the ↑/↓ navigation order. */
-export const PATTERNS: PatternDefinition[] = [
-  solid,
-  factory,
-  abstractFactory,
-  builder,
-  prototype,
-  singleton,
-  decorator,
-  adapter,
-  bridge,
-  composite,
-  proxy,
-  facade,
-  flyweight,
-  observer,
-  strategy,
-  command,
-  interpreter,
-  iterator,
-  mediator,
-  memento,
-  state,
-  chain,
-  templateMethod,
-  visitor,
-  circuitBreaker,
-  retry,
-  saga,
-  outbox,
-  cqrs,
-  // HLD
-  loadBalancer,
-  apiGateway,
-  rateLimiter,
-  cacheAside,
-  cdn,
-  sqlVsNoSql,
-  dbIndexes,
-  dbReplication,
-  sharding,
-  capTheorem,
-  kafkaGroups,
-  pubSub,
-  idempotency,
-  microservices,
-  authTokens,
-  distributedLock,
-  monitoring,
-  urlShortener,
-  newsFeed,
-  chatSystem,
-  rideSharing,
-  paymentSystem,
-  notificationSystem,
-  // Infra
-  dockerLayers,
-  containerVsVm,
-  k8sBasics,
-  rollingUpdate,
-  hpa,
-  selfHealing,
-];
+/** Each lesson is its own download, fetched when somebody opens it. */
+const LOADERS: Record<PatternId, () => Promise<PatternDefinition>> = {
+  solid: () => import("./solid").then((m) => m.solid),
+  factory: () => import("./factory").then((m) => m.factory),
+  abstractFactory: () => import("./abstractFactory").then((m) => m.abstractFactory),
+  builder: () => import("./builder").then((m) => m.builder),
+  prototype: () => import("./prototype").then((m) => m.prototype),
+  singleton: () => import("./singleton").then((m) => m.singleton),
+  decorator: () => import("./decorator").then((m) => m.decorator),
+  adapter: () => import("./adapter").then((m) => m.adapter),
+  bridge: () => import("./bridge").then((m) => m.bridge),
+  composite: () => import("./composite").then((m) => m.composite),
+  proxy: () => import("./proxy").then((m) => m.proxy),
+  facade: () => import("./facade").then((m) => m.facade),
+  flyweight: () => import("./flyweight").then((m) => m.flyweight),
+  observer: () => import("./observer").then((m) => m.observer),
+  strategy: () => import("./strategy").then((m) => m.strategy),
+  command: () => import("./command").then((m) => m.command),
+  interpreter: () => import("./interpreter").then((m) => m.interpreter),
+  iterator: () => import("./iterator").then((m) => m.iterator),
+  mediator: () => import("./mediator").then((m) => m.mediator),
+  memento: () => import("./memento").then((m) => m.memento),
+  state: () => import("./state").then((m) => m.state),
+  chain: () => import("./chain").then((m) => m.chain),
+  templateMethod: () => import("./templateMethod").then((m) => m.templateMethod),
+  visitor: () => import("./visitor").then((m) => m.visitor),
+  circuitBreaker: () => import("./circuitBreaker").then((m) => m.circuitBreaker),
+  retry: () => import("./retry").then((m) => m.retry),
+  saga: () => import("./saga").then((m) => m.saga),
+  outbox: () => import("./outbox").then((m) => m.outbox),
+  cqrs: () => import("./cqrs").then((m) => m.cqrs),
+  loadBalancer: () => import("./loadBalancer").then((m) => m.loadBalancer),
+  apiGateway: () => import("./apiGateway").then((m) => m.apiGateway),
+  rateLimiter: () => import("./rateLimiter").then((m) => m.rateLimiter),
+  cacheAside: () => import("./cacheAside").then((m) => m.cacheAside),
+  cdn: () => import("./cdn").then((m) => m.cdn),
+  sqlVsNoSql: () => import("./sqlVsNoSql").then((m) => m.sqlVsNoSql),
+  dbIndexes: () => import("./dbIndexes").then((m) => m.dbIndexes),
+  dbReplication: () => import("./dbReplication").then((m) => m.dbReplication),
+  sharding: () => import("./sharding").then((m) => m.sharding),
+  capTheorem: () => import("./capTheorem").then((m) => m.capTheorem),
+  kafkaGroups: () => import("./kafkaGroups").then((m) => m.kafkaGroups),
+  pubSub: () => import("./pubSub").then((m) => m.pubSub),
+  idempotency: () => import("./idempotency").then((m) => m.idempotency),
+  microservices: () => import("./microservices").then((m) => m.microservices),
+  authTokens: () => import("./authTokens").then((m) => m.authTokens),
+  distributedLock: () => import("./distributedLock").then((m) => m.distributedLock),
+  monitoring: () => import("./monitoring").then((m) => m.monitoring),
+  urlShortener: () => import("./urlShortener").then((m) => m.urlShortener),
+  newsFeed: () => import("./newsFeed").then((m) => m.newsFeed),
+  chatSystem: () => import("./chatSystem").then((m) => m.chatSystem),
+  rideSharing: () => import("./rideSharing").then((m) => m.rideSharing),
+  paymentSystem: () => import("./paymentSystem").then((m) => m.paymentSystem),
+  notificationSystem: () => import("./notificationSystem").then((m) => m.notificationSystem),
+  dockerLayers: () => import("./dockerLayers").then((m) => m.dockerLayers),
+  containerVsVm: () => import("./containerVsVm").then((m) => m.containerVsVm),
+  k8sBasics: () => import("./k8sBasics").then((m) => m.k8sBasics),
+  rollingUpdate: () => import("./rollingUpdate").then((m) => m.rollingUpdate),
+  hpa: () => import("./hpa").then((m) => m.hpa),
+  selfHealing: () => import("./selfHealing").then((m) => m.selfHealing),
+};
 
-export const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map((p) => [p.id, p])) as Partial<
-  Record<PatternId, PatternDefinition>
->;
-
-export const CATEGORIES: Category[] = [
-  "principles",
-  "creational",
-  "structural",
-  "behavioral",
-  "distributed",
-  "scaling",
-  "traffic",
-  "caching",
-  "databases",
-  "messaging",
-  "architecture",
-  "security",
-  "reliability",
-  "caseStudies",
-  "containers",
-  "orchestration",
-];
-
-export function isPatternId(value: string | null): value is PatternId {
-  return value !== null && Object.hasOwn(PATTERN_BY_ID, value);
+/** Remembers each download, but not a failed one, so it can be tried again. */
+function loadOnce<T>(cache: Map<PatternId, Promise<T>>, id: PatternId, load: () => Promise<T>): Promise<T> {
+  let hit = cache.get(id);
+  if (!hit) {
+    hit = load();
+    hit.catch(() => cache.delete(id));
+    cache.set(id, hit);
+  }
+  return hit;
 }
 
-export function getPattern(id: PatternId): PatternDefinition {
-  return PATTERN_BY_ID[id] ?? PATTERNS[0];
-}
+const lessons = new Map<PatternId, Promise<PatternDefinition>>();
+export const loadLesson = (id: PatternId) => loadOnce(lessons, id, LOADERS[id]);
+
+const snippets = new Map<PatternId, Promise<PatternSnippets>>();
+export const loadSnippets = (pattern: PatternDefinition) => loadOnce(snippets, pattern.id, () => pattern.snippets().then((m) => m.default));
 
 /** Runs the scene builder and, for `layout: "auto"` patterns, the dagre pass. */
 export function buildSteps(pattern: PatternDefinition, config: PatternConfig, anti: boolean, direction?: LayoutDirection): SimStep[] {
   const steps = anti ? pattern.anti.build(config) : pattern.build(config);
   return pattern.layout === "auto" ? applyAutoLayout(steps, direction) : fitGroups(steps);
 }
-
-const snippetCache = new Map<PatternId, Promise<PatternSnippets>>();
-
-export function loadSnippets(pattern: PatternDefinition): Promise<PatternSnippets> {
-  let hit = snippetCache.get(pattern.id);
-  if (!hit) {
-    hit = pattern.snippets().then((m) => m.default);
-    hit.catch(() => snippetCache.delete(pattern.id));
-    snippetCache.set(pattern.id, hit);
-  }
-  return hit;
-}
-
-export type { PatternDefinition, PatternId } from "./types";

@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function users(s: Scene) {
@@ -234,10 +235,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const cdn: PatternDefinition = {
-  id: "cdn",
-  name: "CDN",
-  category: "caching",
-  tagline: "Copies of your files on servers near every user",
+  ...lessonInfo("cdn"),
   intent: "Serve static files from edge servers close to users, so pages load fast and the origin server only sends each file once per region.",
   controls: [
     { type: "toggle", key: "deploy", label: "New deploy", icon: "reset" },
@@ -246,10 +244,6 @@ export const cdn: PatternDefinition = {
   defaultConfig: { deploy: false, personal: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 25], [10, 70], [48, 25], [48, 70], [88, 48]],
-    edges: [[0, 2], [1, 3], [2, 4], [3, 4]],
-  },
   snippets: () => import("./snippets/cdn"),
   anti: {
     title: "Everyone downloads from the origin",

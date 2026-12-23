@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const MODES = ["cp", "ap"] as const;
@@ -229,10 +230,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const capTheorem: PatternDefinition = {
-  id: "capTheorem",
-  name: "CAP Theorem",
-  category: "databases",
-  tagline: "When copies can't talk: refuse, or answer and fix it later",
+  ...lessonInfo("capTheorem"),
   intent: "When a network partition splits your replicas, choose consistency (refuse some requests) or availability (answer and reconcile later).",
   controls: [
     {
@@ -249,10 +247,6 @@ export const capTheorem: PatternDefinition = {
   defaultConfig: { mode: "cp", heal: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 25], [10, 75], [55, 25], [55, 75]],
-    edges: [[0, 2], [1, 3], [2, 3]],
-  },
   snippets: () => import("./snippets/capTheorem"),
   anti: {
     title: "Pretend the network never breaks",

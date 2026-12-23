@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const server = await createServer({ root, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
 let failed = false;
 try {
-  const { PATTERNS, loadSnippets, buildSteps } = await server.ssrLoadModule("/src/patterns/index.ts");
+  const { PATTERNS } = await server.ssrLoadModule("/src/patterns/all.ts");
+  const { loadSnippets, buildSteps } = await server.ssrLoadModule("/src/patterns/index.ts");
   const { validatePattern } = await server.ssrLoadModule("/src/patterns/validate.ts");
   const ids = process.argv.slice(2);
   const targets = ids.length ? PATTERNS.filter((p) => ids.includes(p.id)) : [...PATTERNS];

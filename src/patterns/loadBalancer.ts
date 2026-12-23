@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const ALGOS = ["roundRobin", "least"] as const;
@@ -258,10 +259,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const loadBalancer: PatternDefinition = {
-  id: "loadBalancer",
-  name: "Load Balancer",
-  category: "scaling",
-  tagline: "One address, many servers sharing the work",
+  ...lessonInfo("loadBalancer"),
   intent: "Spread incoming requests across identical servers and route around the ones that fail.",
   controls: [
     {
@@ -278,10 +276,6 @@ export const loadBalancer: PatternDefinition = {
   defaultConfig: { algo: "roundRobin", crash: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 40], [42, 40], [82, 12], [82, 40], [82, 68]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4]],
-  },
   snippets: () => import("./snippets/loadBalancer"),
   anti: {
     title: "One server for everyone",

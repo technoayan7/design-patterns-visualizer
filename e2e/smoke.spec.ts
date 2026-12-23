@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { READABLE_ZOOM } from "../src/lib/camera";
-import { PATTERNS } from "../src/patterns/index";
+import { LESSONS } from "../src/patterns/catalog";
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -20,7 +20,7 @@ async function openLesson(page: Page, url: string) {
 
 const counter = (page: Page) => page.locator("text=/step \\d+\\/\\d+/").first();
 
-for (const pattern of PATTERNS) {
+for (const pattern of LESSONS) {
   test(`${pattern.id}: plays to the end in both modes without errors`, async ({ page }) => {
     const errors = trackErrors(page);
     for (const anti of [false, true]) {
@@ -42,7 +42,7 @@ test("landing page: lists every lesson, opens one and comes back", async ({ page
   await expect(page).toHaveTitle("Software Design Visualizer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
   const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-  expect(listed.toSorted()).toEqual(PATTERNS.map((p) => `/?p=${p.id}`).toSorted());
+  expect(listed.toSorted()).toEqual(LESSONS.map((l) => `/?p=${l.id}`).toSorted());
 
   await page.getByRole("button", { name: /^Stage 5/ }).click();
   await expect(page.getByText("Count in batches", { exact: true })).toBeVisible();

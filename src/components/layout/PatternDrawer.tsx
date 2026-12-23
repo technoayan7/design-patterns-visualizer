@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
 import { CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "../../lib/theme";
-import { CATEGORIES, PATTERNS, getPattern } from "../../patterns";
+import { CATEGORIES, LESSONS, lessonInfo } from "../../patterns/catalog";
 import { TRACKS, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "./MiniPreview";
 
@@ -59,10 +59,10 @@ export function PatternDrawer({ open, onToggle, current, onSelect, overlay }: Pr
   return <DrawerBody open={open} onToggle={onToggle} current={current} onSelect={onSelect} />;
 }
 
-const countIn = (track: Track) => PATTERNS.filter((p) => CATEGORY_META[p.category].track === track).length;
+const countIn = (track: Track) => LESSONS.filter((p) => CATEGORY_META[p.category].track === track).length;
 
 function DrawerBody({ open, onToggle, current, onSelect }: Props) {
-  const currentTrack = CATEGORY_META[getPattern(current).category].track;
+  const currentTrack = CATEGORY_META[lessonInfo(current).category].track;
   // Which track the list shows. Follows the current lesson when it changes track (↑/↓, links).
   const [picked, setPicked] = useState<{ track: Track; for: PatternId }>({ track: currentTrack, for: current });
   const track = picked.for === current ? picked.track : currentTrack;
@@ -126,7 +126,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
       <nav className="scroll-thin flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2 pb-4" aria-label={TRACK_META[track].label}>
         {CATEGORIES.filter((cat) => CATEGORY_META[cat].track === track).map((cat) => {
           const meta = CATEGORY_META[cat];
-          const items = PATTERNS.filter((p) => p.category === cat);
+          const items = LESSONS.filter((p) => p.category === cat);
           return (
             <div key={cat}>
               <div className="mb-1.5 flex h-5 items-center gap-2 px-2">

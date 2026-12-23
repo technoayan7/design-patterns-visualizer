@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -189,10 +190,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const singleton: PatternDefinition = {
-  id: "singleton",
-  name: "Singleton",
-  category: "creational",
-  tagline: "One settings object the whole app shares",
+  ...lessonInfo("singleton"),
   intent: "Make sure a class has only one object, and give everyone the same way to get it. Like app settings: every screen should see the same dark-mode switch.",
   defaultConfig: { first: "home" },
   controls: [
@@ -209,7 +207,6 @@ export const singleton: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[10, 10], [10, 30], [10, 50], [50, 30], [88, 30]], edges: [[0, 3], [1, 3], [2, 3], [3, 4]] },
   snippets: () => import("./snippets/singleton"),
   anti: {
     title: "every screen makes its own",

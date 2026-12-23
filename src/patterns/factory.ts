@@ -1,4 +1,5 @@
 import { Scene, readList } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const DISHES = ["pizza", "burger", "biryani"] as const;
@@ -168,10 +169,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const factory: PatternDefinition = {
-  id: "factory",
-  name: "Factory Method",
-  category: "creational",
-  tagline: "Each kitchen decides which dish to make",
+  ...lessonInfo("factory"),
   intent: "Write the general steps once in a base class, and let each subclass decide which object gets created.",
   defaultConfig: { orders: ["pizza", "burger"] },
   controls: [
@@ -182,7 +180,6 @@ export const factory: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[10, 50], [40, 50], [65, 20], [65, 80], [90, 50]], edges: [[0, 1], [2, 1], [3, 1], [2, 4], [3, 4]] },
   snippets: () => import("./snippets/factory"),
   anti: {
     title: "One if/else that cooks everything",

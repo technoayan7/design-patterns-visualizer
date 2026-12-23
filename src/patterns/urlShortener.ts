@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const CODE = "8sud3";
@@ -311,10 +312,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const urlShortener: PatternDefinition = {
-  id: "urlShortener",
-  name: "Design a URL Shortener",
-  category: "caseStudies",
-  tagline: "TinyURL: short codes, fast redirects, click counts",
+  ...lessonInfo("urlShortener"),
   intent: "Turn long links into short ones and redirect millions of clicks without making anyone wait.",
   controls: [
     { type: "toggle", key: "viral", label: "A link goes viral", icon: "trending" },
@@ -324,10 +322,6 @@ export const urlShortener: PatternDefinition = {
   defaultConfig: { viral: false, permanent: false, idsDown: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 45], [34, 45], [62, 10], [62, 34], [62, 58], [62, 84], [90, 84]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [5, 6]],
-  },
   snippets: () => import("./snippets/urlShortener"),
   anti: {
     title: "One server, random codes",

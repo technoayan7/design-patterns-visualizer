@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { Packet, PatternConfig, PatternDefinition, SimStep } from "./types";
 
 type PacketInput = Omit<Packet, "edgeId" | "tone"> & { edge: string; tone?: Packet["tone"] };
@@ -304,10 +305,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const k8sBasics: PatternDefinition = {
-  id: "k8sBasics",
-  name: "Pods, Deployments & Services",
-  category: "orchestration",
-  tagline: "Say how many copies you want; Kubernetes keeps it true",
+  ...lessonInfo("k8sBasics"),
   intent: "A Deployment keeps the desired number of pods running across nodes; a Service gives those changing pods one stable name.",
   controls: [
     { type: "toggle", key: "deletePod", label: "Delete a pod", icon: "power" },
@@ -316,10 +314,6 @@ export const k8sBasics: PatternDefinition = {
   defaultConfig: { deletePod: false, nodeDies: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [32, 50], [32, 15], [68, 20], [68, 50], [68, 80]],
-    edges: [[0, 1], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5]],
-  },
   snippets: () => import("./snippets/k8sBasics"),
   anti: {
     title: "Run containers by hand with docker run",

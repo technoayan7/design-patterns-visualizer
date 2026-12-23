@@ -67,7 +67,7 @@ const server = await createServer({ root, logLevel: "error", server: { middlewar
 let failed = 0;
 const skipped = new Set();
 try {
-  const { PATTERNS } = await server.ssrLoadModule("/src/patterns/index.ts");
+  const { PATTERNS } = await server.ssrLoadModule("/src/patterns/all.ts");
   const { parseCode } = await server.ssrLoadModule("/src/patterns/code.ts");
   const targets = [];
   for (const id of ids.length ? ids : PATTERNS.map((p) => p.id)) {

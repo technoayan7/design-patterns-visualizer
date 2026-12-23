@@ -35,7 +35,8 @@ function resolveLang(source: CodeSource | null, preferred: Lang): Lang {
 }
 
 interface Props {
-  source: CodeSource | null;
+  /** `null` while loading. */
+  source: CodeSource | "failed" | null;
   codeTag: string;
   lang: Lang;
   onLangChange: (lang: Lang) => void;
@@ -45,7 +46,9 @@ interface Props {
   onSeekTag?: (tag: string) => void;
 }
 
-export function CodePanel({ source, codeTag, lang: preferred, onLangChange, accent, fileName, onSeekTag }: Props) {
+export function CodePanel({ source: loaded, codeTag, lang: preferred, onLangChange, accent, fileName, onSeekTag }: Props) {
+  const failed = loaded === "failed";
+  const source = failed ? null : loaded;
   const all = source ? parseSource(source) : null;
   const tabs = tabsFor(source);
   const lang = resolveLang(source, preferred);
@@ -134,7 +137,8 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
       </header>
 
       <div ref={scrollRef} data-arrow-scroll className="scroll-thin relative min-h-0 flex-1 overflow-auto py-2">
-        {!source && (
+        {failed && <p className="px-4 py-2 text-[14px] text-zinc-400">The code didn't load. Check your internet connection, then reload the page.</p>}
+        {!source && !failed && (
           <div className="space-y-2 px-4 py-2" aria-label="Loading code">
             {[72, 54, 88, 40, 66, 58].map((w, i) => (
               <div key={i} className="h-3 animate-pulse rounded bg-zinc-800/70" style={{ width: `${w}%` }} />

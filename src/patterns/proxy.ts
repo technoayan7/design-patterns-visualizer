@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const VISITORS = ["friend", "stranger"] as const;
@@ -265,10 +266,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const proxy: PatternDefinition = {
-  id: "proxy",
-  name: "Proxy",
-  category: "structural",
-  tagline: "A security guard in front of the apartment door",
+  ...lessonInfo("proxy"),
   intent: "Put a stand-in with the same shape in front of the real object, so it can check, log or delay calls before passing them on.",
   defaultConfig: { visitor: "friend" },
   controls: [
@@ -284,10 +282,6 @@ export const proxy: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 30], [38, 30], [70, 8], [70, 52], [94, 30]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4]],
-  },
   snippets: () => import("./snippets/proxy"),
   anti: {
     title: "Anyone walks straight in",

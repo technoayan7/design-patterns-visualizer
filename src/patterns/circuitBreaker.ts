@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, Tone } from "./types";
 
 const HEALTH = ["healthy", "recovers", "down"] as const;
@@ -269,10 +270,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const circuitBreaker: PatternDefinition = {
-  id: "circuitBreaker",
-  name: "Circuit Breaker",
-  category: "distributed",
-  tagline: "Trip like a home fuse; show the saved forecast instead of waiting",
+  ...lessonInfo("circuitBreaker"),
   intent: "Put a breaker between your app and a service it calls. After a few failures the breaker trips and answers instantly with a fallback, then after a cool-down it tries once to see if the service is back.",
   defaultConfig: { health: "recovers" },
   controls: [
@@ -288,7 +286,6 @@ export const circuitBreaker: PatternDefinition = {
     },
   ],
   build,
-  preview: { nodes: [[10, 30], [42, 30], [76, 16], [76, 46]], edges: [[0, 1], [1, 2], [1, 3]] },
   layout: "auto",
   snippets: () => import("./snippets/circuitBreaker"),
   anti: {

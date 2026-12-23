@@ -33,7 +33,7 @@ function growthSteps() {
   return [{ ...naive, ...intro }, ...moves];
 }
 
-/** The URL shortener's own "Scale it up" steps, drawn small: one naive setup growing into a system. */
+/** The URL shortener's own "Scale it up" steps, drawn small: one naive setup growing into a system. This is the one lesson that downloads with the home page. */
 export function GrowingSystem() {
   const steps = useMemo(() => growthSteps(), []);
   const reduceMotion = useReducedMotion();

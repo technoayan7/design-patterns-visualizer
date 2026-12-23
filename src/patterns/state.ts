@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, Tone } from "./types";
 
 type StateId = "idle" | "hasCoin" | "soldOut";
@@ -214,10 +215,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const state: PatternDefinition = {
-  id: "state",
-  name: "State",
-  category: "behavioral",
-  tagline: "Vending machine → each mode is its own class",
+  ...lessonInfo("state"),
   intent: "Let an object change how it behaves when its mode changes, by handing each button press to a small class for the current mode. Like a vending machine: the same button does different things when it's idle, has a coin, or is sold out.",
   defaultConfig: { story: "buy" },
   controls: [
@@ -234,7 +232,6 @@ export const state: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[10, 30], [40, 30], [80, 10], [80, 30], [80, 50]], edges: [[0, 1], [1, 2], [1, 3], [1, 4]] },
   snippets: () => import("./snippets/state"),
   anti: {
     title: "One big switch on a status string",

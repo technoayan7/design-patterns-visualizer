@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function workers(s: Scene) {
@@ -220,10 +221,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const distributedLock: PatternDefinition = {
-  id: "distributedLock",
-  name: "Distributed Locks",
-  category: "reliability",
-  tagline: "Two servers, one job: only one may do it",
+  ...lessonInfo("distributedLock"),
   intent: "Let only one of many servers do a job at a time, with a lock that they all can see, that ends by itself after a crash, and that hands out ticket numbers.",
   controls: [
     { type: "toggle", key: "crash", label: "The holder crashes", icon: "power" },
@@ -232,10 +230,6 @@ export const distributedLock: PatternDefinition = {
   defaultConfig: { crash: false, pause: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[14, 25], [14, 75], [60, 25], [60, 75]],
-    edges: [[0, 2], [1, 2], [0, 3], [1, 3]],
-  },
   snippets: () => import("./snippets/distributedLock"),
   anti: { title: "Every server runs the job", build: buildAnti },
   guide: {

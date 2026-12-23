@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, StackLayer } from "./types";
 
 /** Same numbers as the code listings: one 16 GB server, 2 copies already running. */
@@ -214,10 +215,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const containerVsVm: PatternDefinition = {
-  id: "containerVsVm",
-  name: "Containers vs Virtual Machines",
-  category: "containers",
-  tagline: "Ship the app with its libraries, share the kernel",
+  ...lessonInfo("containerVsVm"),
   intent: "A VM carries a whole OS per copy; a container shares the host's kernel and carries only its app and libraries.",
   controls: [
     { type: "toggle", key: "more", label: "Start 10 more copies", icon: "userPlus" },
@@ -226,10 +224,6 @@ export const containerVsVm: PatternDefinition = {
   defaultConfig: { more: false, kernel: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[12, 50], [62, 22], [62, 78]],
-    edges: [[0, 1], [0, 2]],
-  },
   snippets: () => import("./snippets/containerVsVm"),
   anti: {
     title: "Install everything directly on the server",

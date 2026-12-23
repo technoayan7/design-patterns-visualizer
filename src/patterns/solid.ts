@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const PRICE = 200;
@@ -278,10 +279,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const solid: PatternDefinition = {
-  id: "solid",
-  name: "SOLID Principles",
-  category: "principles",
-  tagline: "Five rules that keep code easy to change",
+  ...lessonInfo("solid"),
   intent: "Five short rules for classes: one job each, add instead of edit, keep promises, keep interfaces small, and depend on interfaces. Together they mean a change in one place doesn't break another.",
   controls: [
     { type: "toggle", key: "student", label: "Add a student offer", icon: "users" },
@@ -291,10 +289,6 @@ export const solid: PatternDefinition = {
   defaultConfig: { student: false, gift: false, fake: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 50], [36, 50], [64, 14], [64, 50], [64, 86], [90, 14], [90, 50]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [5, 2], [6, 3]],
-  },
   snippets: () => import("./snippets/solid"),
   anti: { title: "One class that does everything", build: buildAnti },
   guide: {

@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const MEMBERS = ["asha", "ben", "chen"] as const;
@@ -189,10 +190,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const mediator: PatternDefinition = {
-  id: "mediator",
-  name: "Mediator",
-  category: "behavioral",
-  tagline: "WhatsApp group → members talk through the chat",
+  ...lessonInfo("mediator"),
   intent: "Let objects talk through one middleman instead of directly to each other. Like a WhatsApp group: you post to the group, the group delivers to everyone.",
   defaultConfig: { sender: "asha", muteChen: false },
   controls: [
@@ -210,7 +208,6 @@ export const mediator: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: { nodes: [[50, 30], [15, 10], [85, 10], [50, 55]], edges: [[0, 1], [0, 2], [0, 3]] },
   snippets: () => import("./snippets/mediator"),
   anti: {
     title: "Everyone keeps everyone's number",

@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const QUERIES = ["one", "range", "wrapped"] as const;
@@ -224,10 +225,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const dbIndexes: PatternDefinition = {
-  id: "dbIndexes",
-  name: "Database Indexes",
-  category: "databases",
-  tagline: "Find one row in 10 million without reading them all",
+  ...lessonInfo("dbIndexes"),
   intent: "Keep a sorted copy of a column with shortcuts on top, so the database can jump to a row instead of reading the whole table.",
   controls: [
     {
@@ -246,10 +244,6 @@ export const dbIndexes: PatternDefinition = {
   defaultConfig: { query: "one", covering: false, writes: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [28, 50], [50, 22], [50, 78], [72, 58], [72, 92], [93, 58]],
-    edges: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5], [4, 6]],
-  },
   snippets: () => import("./snippets/dbIndexes"),
   anti: { title: "Read every row, every time", build: buildAnti },
   guide: {

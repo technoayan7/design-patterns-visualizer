@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const PAY = "pay_7";
@@ -217,10 +218,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const paymentSystem: PatternDefinition = {
-  id: "paymentSystem",
-  name: "Design a Payment System",
-  category: "caseStudies",
-  tagline: "Take the money once, and never lose track of it",
+  ...lessonInfo("paymentSystem"),
   intent: "Take card payments for a shop without charging twice or losing a payment, even when servers crash and answers get lost.",
   controls: [
     { type: "toggle", key: "twice", label: "Tap Pay twice", icon: "phone" },
@@ -230,10 +228,6 @@ export const paymentSystem: PatternDefinition = {
   defaultConfig: { twice: false, lost: false, mismatch: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [32, 50], [58, 15], [58, 50], [58, 85], [78, 50], [94, 50]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [5, 6]],
-  },
   snippets: () => import("./snippets/paymentSystem"),
   anti: { title: "Charge first, save later", build: buildAnti },
   guide: {

@@ -1,5 +1,6 @@
 import { Scene, readBool } from "./scene";
 import type { IconName } from "../components/flow/icons";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const CHANNELS: Array<{ id: "push" | "email" | "sms"; name: string; icon: IconName; via: string }> = [
@@ -215,10 +216,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const notificationSystem: PatternDefinition = {
-  id: "notificationSystem",
-  name: "Design a Notification System",
-  category: "caseStudies",
-  tagline: "The right message, once, and not at 3 a.m.",
+  ...lessonInfo("notificationSystem"),
   intent: "Send push, email and SMS for many services: respect each user's settings, survive outside companies that fail, and keep urgent messages fast during a big burst.",
   controls: [
     { type: "toggle", key: "night", label: "It's night for the user", icon: "timer" },
@@ -228,10 +226,6 @@ export const notificationSystem: PatternDefinition = {
   defaultConfig: { night: false, down: false, sale: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 50], [32, 50], [60, 18], [60, 50], [60, 82], [90, 18], [90, 50], [90, 82]],
-    edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 6], [4, 7]],
-  },
   snippets: () => import("./snippets/notificationSystem"),
   anti: { title: "Every service sends by itself", build: buildAnti },
   guide: {

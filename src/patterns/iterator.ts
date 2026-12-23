@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const MODES = ["normal", "shuffle"] as const;
@@ -166,10 +167,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const iterator: PatternDefinition = {
-  id: "iterator",
-  name: "Iterator",
-  category: "behavioral",
-  tagline: "A music player walking a playlist with next()",
+  ...lessonInfo("iterator"),
   intent: "Give a way to go through a collection one item at a time — `hasNext()`, `next()` — without showing how the collection is stored inside.",
   defaultConfig: { mode: "normal" },
   controls: [
@@ -185,10 +183,6 @@ export const iterator: PatternDefinition = {
   ],
   build,
   layout: "auto",
-  preview: {
-    nodes: [[12, 50], [50, 22], [88, 50]],
-    edges: [[0, 1], [1, 2], [0, 2]],
-  },
   snippets: () => import("./snippets/iterator"),
   anti: {
     title: "Player reaches into the songs array",

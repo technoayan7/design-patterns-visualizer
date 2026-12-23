@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PATTERNS } from "../src/patterns";
+import { LESSONS } from "../src/patterns/catalog";
 import { ANTI_COLOR, CATEGORY_META, TONE_COLOR, ink } from "../src/lib/theme";
 import { THEMES } from "../src/lib/themeMode";
 
@@ -175,7 +175,7 @@ test("far-apart calls are shown whole before the camera zooms in", async ({ page
 
 test("accent text is readable in the light theme, in every category", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  const onePerCategory = Object.keys(CATEGORY_META).map((c) => PATTERNS.find((p) => p.category === c)!.id);
+  const onePerCategory = Object.keys(CATEGORY_META).map((c) => LESSONS.find((l) => l.category === c)!.id);
   for (const id of onePerCategory) {
     await openLesson(page, `/?p=${id}`);
     const label = page.getByText(/^Why it (helps|matters) ·/);

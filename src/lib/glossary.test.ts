@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PATTERNS, buildSteps } from "../patterns";
+import { buildSteps } from "../patterns";
+import { PATTERNS } from "../patterns/all";
 import { GLOSSARY, splitTerms } from "./glossary";
 
 const found = (text: string) => splitTerms(text).flatMap((p) => (p.entry ? [`${p.text} → ${p.entry.term}`] : []));

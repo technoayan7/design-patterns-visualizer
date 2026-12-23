@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 function build(config: PatternConfig): SimStep[] {
@@ -278,10 +279,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const newsFeed: PatternDefinition = {
-  id: "newsFeed",
-  name: "Design a News Feed",
-  category: "caseStudies",
-  tagline: "Twitter / Instagram: build feeds before they're opened",
+  ...lessonInfo("newsFeed"),
   intent: "Show each person the newest posts from everyone they follow, quickly, even at rush hour.",
   controls: [
     { type: "toggle", key: "celebrity", label: "10M followers", icon: "sparkles" },
@@ -291,10 +289,6 @@ export const newsFeed: PatternDefinition = {
   defaultConfig: { celebrity: false, crash: false, inactive: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 25], [8, 65], [32, 45], [58, 12], [58, 50], [82, 30], [82, 78]],
-    edges: [[0, 2], [1, 2], [2, 3], [2, 4], [4, 5], [2, 6]],
-  },
   snippets: () => import("./snippets/newsFeed"),
   anti: {
     title: "Build the feed on every open",

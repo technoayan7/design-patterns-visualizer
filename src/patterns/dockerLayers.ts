@@ -1,4 +1,5 @@
 import { Scene, readBool } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep, StackLayer } from "./types";
 
 /** The good Dockerfile, bottom layer first: rarely-changing things low, app code on top. */
@@ -187,10 +188,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const dockerLayers: PatternDefinition = {
-  id: "dockerLayers",
-  name: "Docker Image Layers",
-  category: "containers",
-  tagline: "Order your Dockerfile so the cache does the work",
+  ...lessonInfo("dockerLayers"),
   intent: "An image is a stack of cached layers; a change rebuilds its layer and everything above it.",
   controls: [
     { type: "toggle", key: "deps", label: "Change requirements.txt", icon: "package" },
@@ -199,10 +197,6 @@ export const dockerLayers: PatternDefinition = {
   defaultConfig: { deps: false, noIgnore: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[10, 45], [40, 45], [70, 25], [92, 60]],
-    edges: [[0, 1], [1, 2], [2, 3]],
-  },
   snippets: () => import("./snippets/dockerLayers"),
   anti: {
     title: "Copy everything, then install",

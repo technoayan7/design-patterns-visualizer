@@ -88,7 +88,7 @@ After you click in the notes or the code, `↑` / `↓` scroll that text instead
 
 ```
 src/
-  patterns/            one file per pattern, Scene builder, types, dagre auto-layout, validator, coupling metrics
+  patterns/            one file per pattern (each loads when it is opened), catalog of all lessons, Scene builder, types, dagre auto-layout, validator, coupling metrics
   patterns/snippets/   code listings per pattern (lazy-loaded chunks)
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
@@ -102,7 +102,7 @@ Want to add a lesson? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### How a pattern is defined
 
-Each pattern exports a `PatternDefinition`. Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
+Each pattern exports a `PatternDefinition`. Its name, category, summary and preview come from `src/patterns/catalog.ts`, the only lesson data the home page loads. Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
 
 Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows. Lines pick their sides, go around other boxes and find a free spot for their label on their own (`patterns/route.ts`), so a lesson never sets these by hand.
 

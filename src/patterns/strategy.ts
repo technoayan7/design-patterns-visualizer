@@ -1,4 +1,5 @@
 import { Scene, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 import type { IconName } from "../components/flow/icons";
 
@@ -253,10 +254,7 @@ function buildAnti(config: PatternConfig): SimStep[] {
 }
 
 export const strategy: PatternDefinition = {
-  id: "strategy",
-  name: "Strategy",
-  category: "behavioral",
-  tagline: "Car, bike or walk: swap how the route is worked out",
+  ...lessonInfo("strategy"),
   intent: "Put each way of doing a job (driving, cycling, walking) in its own small class with the same method, and let the main object hold one of them. You can swap it at any time without changing the main object.",
   defaultConfig: { mode: "car" },
   controls: [
@@ -272,7 +270,6 @@ export const strategy: PatternDefinition = {
     },
   ],
   build,
-  preview: { nodes: [[10, 30], [36, 30], [62, 30], [88, 12], [88, 30], [88, 48]], edges: [[0, 1], [1, 2], [3, 2], [4, 2], [5, 2]] },
   layout: "auto",
   snippets: () => import("./snippets/strategy"),
   anti: {

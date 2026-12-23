@@ -1,4 +1,5 @@
 import { Scene, readBool, readString } from "./scene";
+import { lessonInfo } from "./catalog";
 import type { PatternConfig, PatternDefinition, SimStep } from "./types";
 
 const MODES = ["queue", "pubsub"] as const;
@@ -341,10 +342,7 @@ function buildAnti(): SimStep[] {
 }
 
 export const pubSub: PatternDefinition = {
-  id: "pubSub",
-  name: "Queue vs Pub/Sub",
-  category: "messaging",
-  tagline: "Share the work, or share the news",
+  ...lessonInfo("pubSub"),
   intent: "Hand work to other services through a broker: a work queue gives each job to one worker, pub/sub gives every subscriber its own copy of an event.",
   controls: [
     {
@@ -361,10 +359,6 @@ export const pubSub: PatternDefinition = {
   defaultConfig: { mode: "pubsub", offline: false },
   build,
   layout: "auto",
-  preview: {
-    nodes: [[8, 40], [32, 40], [56, 40], [86, 14], [86, 40], [86, 66]],
-    edges: [[0, 1], [1, 2], [2, 3], [2, 4], [2, 5]],
-  },
   snippets: () => import("./snippets/pubSub"),
   anti: {
     title: "Order service calls everyone directly",
