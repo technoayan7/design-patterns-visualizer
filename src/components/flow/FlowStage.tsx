@@ -9,8 +9,6 @@ import {
   useNodesInitialized,
   useNodesState,
   useReactFlow,
-  type EdgeTypes,
-  type NodeTypes,
   type OnNodesChange,
 } from "@xyflow/react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
@@ -21,18 +19,11 @@ import { alreadyInView, fitsReadably, frameView, pickFocus, shows } from "../../
 import { ANTI_COLOR, PACKET_BASE_MS, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternConfig, PatternDefinition, SimStep } from "../../patterns/types";
 import { PALETTE, modeOf, type Theme } from "../../lib/themeMode";
-import { PacketEdge } from "./PacketEdge";
-import { GroupNode } from "./GroupNode";
-import { InfraNode } from "./InfraNode";
-import { PayloadNode } from "./PayloadNode";
-import { StackNode } from "./StackNode";
 import { PlaybackDock } from "./PlaybackDock";
 import { TriggerChips } from "./TriggerChips";
-import { UmlNode } from "./UmlNode";
 import { StageContext, toFlow, type FlowNode } from "./flowTypes";
+import { edgeTypes, nodeTypes } from "./nodeTypes";
 
-const nodeTypes: NodeTypes = { uml: UmlNode, payload: PayloadNode, infra: InfraNode, group: GroupNode, stack: StackNode };
-const edgeTypes: EdgeTypes = { packet: PacketEdge };
 /** Space kept between the diagram and the stage edges or panels. */
 const GAP = { wide: { side: 36, end: 28 }, phone: { side: 10, end: 12 } } as const;
 
