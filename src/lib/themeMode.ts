@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { read, save } from "./storage";
 
@@ -44,10 +44,26 @@ function readMode(): "light" | "dark" | null {
   return stored === "dark" || stored === "light" ? stored : null;
 }
 
-/** Owns the theme: light or dark follows the OS until the user picks one, and <html> carries the result for the CSS. */
+/** What was picked. Shared, so every part of the page changes together. */
+let picked: { mode: "light" | "dark" | null; darkTheme: DarkTheme } | null = null;
+const listeners = new Set<() => void>();
+const getPicked = () => (picked ??= { mode: readMode(), darkTheme: readDarkTheme() });
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+function pick(next: Theme) {
+  const mode = modeOf(next);
+  picked = { mode, darkTheme: next === "light" ? getPicked().darkTheme : next };
+  save(MODE_KEY, mode);
+  if (next !== "light") save(DARK_KEY, next);
+  listeners.forEach((l) => l());
+}
+
+/** The theme: light or dark follows the OS until the user picks one, and <html> carries the result for the CSS. */
 export function useTheme() {
-  const [mode, setMode] = useState(readMode);
-  const [darkTheme, setDarkTheme] = useState(readDarkTheme);
+  const { mode, darkTheme } = useSyncExternalStore(subscribe, getPicked);
   const osLight = useMediaQuery("(prefers-color-scheme: light)");
   const theme: Theme = (mode ?? (osLight ? "light" : "dark")) === "light" ? "light" : darkTheme;
 
@@ -59,13 +75,6 @@ export function useTheme() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTE[theme].canvas);
   }, [theme]);
 
-  const pick = (next: Theme) => {
-    setMode(modeOf(next));
-    save(MODE_KEY, modeOf(next));
-    if (next === "light") return;
-    setDarkTheme(next);
-    save(DARK_KEY, next);
-  };
   /** Light, or the dark theme used last. */
   const toggle = () => pick(theme === "light" ? darkTheme : "light");
   return { theme, pick, toggle };

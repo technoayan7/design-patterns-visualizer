@@ -60,7 +60,7 @@ const Drawing = () => (
 const WAYS: Array<{ title: string; text: string; href: string; picture: ReactNode }> = [
   { title: "Answer real questions", text: "One at a time, at your level. The ones you miss come back the next day.", href: practiceUrl(), picture: <Question /> },
   { title: "Take a mock interview", text: "One design question, 45 minutes, six parts. The clock tells you when to move on.", href: mockUrl(), picture: <Clock /> },
-  { title: "Draw it yourself", text: "Build the diagram from memory, then compare it with the lesson.", href: drawUrl(), picture: <Drawing /> },
+  { title: "Draw it, then defend it", text: "Build the diagram from memory. We run it, break it, and ask: what happens now?", href: drawUrl(), picture: <Drawing /> },
 ];
 
 /** The three ways to practise, each with a small picture of its page. */

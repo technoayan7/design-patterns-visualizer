@@ -45,7 +45,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: a real lesson that plays by itself and that you can break, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
+- **Landing page** at `/`: a real lesson that plays by itself and that you can break, the zoom and the map, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -53,10 +53,12 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **Zoom** (`/zoom`): fly from a whole payment system into one box, see the pattern inside it, then fly on into its code. The camera moves; nothing is 3D. The content lives in `src/zoom/`.
+- **Map** (`/map`): all lessons as one graph on four levels, from whole systems down to machines. A lesson lights up when you finish it and fades over 7, 30, then 90 days; playing it again or knowing one of its interview questions lights it up again. Pick a goal, and its path glows.
 - **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
 - **Interview practice** (`/practice`): random questions for your level. Answer out loud and compare. Your answers are saved: missed questions come back the next day, the others after 7, 30 and 90 days.
 - **Mock interview** (`/mock-interview`): one case study in 45 minutes, in six timed parts. Write notes on the way, and compare them with the lesson at the end.
-- **Draw it yourself** (`/draw`): pick the boxes, join them with lines, and see what you missed.
+- **Draw it, then defend it** (`/draw`): pick the boxes and join them with lines. Then your drawing runs, step by step, and stops where a line is missing. Whole systems get three bad days each ("the SMS company goes down. What happens now?"), and what you drew decides if your design survives. The questions live in `src/patterns/challenges.ts`.
 - **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
 - **Saved progress**: finished lessons get a tick and the home page offers to continue. All of this, and your answers and notes, stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
@@ -79,7 +81,7 @@ npm run dev
 | `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
-| `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
+| `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern, and `zoom` for the zoom page) in each language whose toolchain is installed; missing toolchains are skipped |
 | `npm run previews -- [id…]` | draws the pictures that shared links show (`public/og/`), from the last step of each lesson; uses your installed Chrome |
 | `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek, interview levels, the glossary and the small-screen layout (uses your installed Chrome locally) |
 | `npm run ci` | lint + typecheck + unit tests + build + e2e (also runs in GitHub Actions) |
@@ -105,9 +107,12 @@ src/
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
+  components/zoom/     the zoom page: camera flights between a system, a room and its code
+  components/map/      the lesson map and its layout
   components/roadmap/  software cycle, study steps and the learning-path graph
-  components/practice/ interview questions, mock interview, draw it yourself
+  components/practice/ interview questions, mock interview, draw and defend a design
   components/layout/   top bar, pattern drawer, mini previews
+  zoom/                what you see when you zoom into the payment system
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs
 ```

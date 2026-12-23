@@ -10,6 +10,7 @@ import { TRACKS, type LessonInfo, type PatternId, type Track } from "../../patte
 import { MiniPreview } from "../layout/MiniPreview";
 import { SiteHeader } from "../layout/SiteHeader";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
+import { BigPicture } from "./BigPicture";
 import { PracticeWays } from "./PracticeWays";
 
 /** The playing lesson needs the diagram library, so it arrives after the page itself. Without it, the rest of the page still works. */
@@ -159,6 +160,13 @@ export function Home() {
               <LiveLesson />
             </Suspense>
           </div>
+        </section>
+
+        <section aria-labelledby="big-picture" className="border-t border-zinc-800 py-12">
+          <h2 id="big-picture" className={SECTION_TITLE}>
+            See how it all fits together
+          </h2>
+          <BigPicture />
         </section>
 
         <section aria-labelledby="goals" className="border-t border-zinc-800 py-12">

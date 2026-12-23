@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadLesson } from "../patterns";
-import { grade, keyOf, parseAnswers, today } from "./answers";
+import { grade, keyOf, parseAnswers } from "./answers";
+import { today } from "./day";
 import { answerCard, drawCard, newDeck } from "./practice";
 
 const LESSONS = ["observer", "strategy", "solid"] as const;

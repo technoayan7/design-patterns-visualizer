@@ -3,6 +3,7 @@ import { PATTERNS } from "./all";
 import { LESSONS } from "./catalog";
 import { buildSteps, loadSnippets } from "./index";
 import { parseCode } from "./code";
+import { RELATED } from "./links";
 import { LANGS } from "./types";
 import { tokenize } from "../components/inspector/highlight";
 import { validatePattern } from "./validate";
@@ -12,6 +13,10 @@ import { loadBalancer } from "./loadBalancer";
 
 it("opens the right lesson for every catalog entry", () => {
   expect(PATTERNS.map((p) => p.id)).toEqual(LESSONS.map((l) => l.id));
+});
+
+it("keeps the links of the map in step with the lessons", () => {
+  expect(RELATED).toEqual(Object.fromEntries(PATTERNS.map((p) => [p.id, p.guide!.related.map((r) => r.id)])));
 });
 
 describe("parseCode", () => {

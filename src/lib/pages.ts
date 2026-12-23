@@ -1,6 +1,6 @@
 import { LESSONS, isPatternId, lessonInfo } from "../patterns/catalog.ts";
 import type { LessonInfo, PatternId } from "../patterns/types.ts";
-import { SITE_DESCRIPTION, SITE_NAME, drawUrl, idOf, lessonUrl, mockUrl, practiceUrl, roadmapUrl, slugOf } from "./site.ts";
+import { SITE_DESCRIPTION, SITE_NAME, drawUrl, idOf, lessonUrl, mapUrl, mockUrl, practiceUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
 import { CATEGORY_META } from "./theme.ts";
 
 /** What search engines and link previews show for a page. */
@@ -12,17 +12,19 @@ export interface PageInfo {
   image: string;
 }
 
-export const VIEWS = ["home", "roadmap", "practice", "mock", "draw"] as const;
+export const VIEWS = ["home", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
 export type View = (typeof VIEWS)[number];
 
 const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
 
 export const VIEW_INFO: Record<View, PageInfo> = {
   home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
+  zoom: info(zoomUrl(), "Zoom into a payment system", "Fly from a whole payment system into one service, then into the design pattern inside it, and down to the code. Animated, in simple words."),
+  map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design and Kubernetes fit together. Lessons light up as you learn them."),
   roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, mid-level, senior and staff interviews, and for Docker and Kubernetes. Each one lists what to learn, in order."),
   practice: info(practiceUrl(), "Interview practice", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
   mock: info(mockUrl(), "Mock interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
-  draw: info(drawUrl(), "Draw it yourself", "Draw a design from memory: pick the boxes and join them with lines. Then see what you missed."),
+  draw: info(drawUrl(), "Draw it, then defend it", "Draw a system from memory. Then watch it run, see it break, and answer the question every interviewer asks: what happens now?"),
 };
 
 const PATTERN_GROUPS = ["creational", "structural", "behavioral"];

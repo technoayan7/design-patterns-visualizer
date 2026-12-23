@@ -46,7 +46,7 @@ test("landing page: lists every lesson, opens one and comes back", async ({ page
   expect(listed.toSorted()).toEqual(LESSONS.map((l) => lessonUrl(l.id)).toSorted());
 
   await expect(page.getByRole("link", { name: "Start your first lesson" })).toHaveAttribute("href", lessonUrl("solid"));
-  for (const [name, href] of [["Answer real questions", "/practice"], ["Take a mock interview", "/mock-interview"], ["Draw it yourself", "/draw"]]) {
+  for (const [name, href] of [["Answer real questions", "/practice"], ["Take a mock interview", "/mock-interview"], ["Draw it, then defend it", "/draw"], ["Fly inside a payment system", "/zoom"], ["Your map of software design", "/map"]]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
   }
 

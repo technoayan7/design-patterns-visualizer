@@ -6,7 +6,7 @@ import { lessonInfo } from "../../patterns/catalog";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { canDraw } from "../../lib/draw";
 import { canMock } from "../../lib/mock";
-import { drawUrl, mockUrl } from "../../lib/site";
+import { drawUrl, mapUrl, mockUrl, zoomUrl } from "../../lib/site";
 import { splitTerms } from "../../lib/glossary";
 import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type LessonInfo, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
 import { explained, rich } from "./rich";
@@ -171,7 +171,7 @@ function InterviewView({ lesson, card, accent }: { lesson: PatternId; card: Inte
         <section>
           <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Try it from memory</h4>
           <div className="flex flex-wrap gap-2">
-            {canDraw(lesson) && <PracticeLink href={drawUrl(lesson)}>Draw it yourself</PracticeLink>}
+            {canDraw(lesson) && <PracticeLink href={drawUrl(lesson)}>Draw it, then defend it</PracticeLink>}
             {canMock(lesson) && <PracticeLink href={mockUrl(lesson)}>45-minute mock interview</PracticeLink>}
           </div>
         </section>
@@ -180,7 +180,7 @@ function InterviewView({ lesson, card, accent }: { lesson: PatternId; card: Inte
   );
 }
 
-function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; accent: string; onSelectPattern?: (id: PatternId) => void }) {
+function GuideView({ lesson, guide, accent, onSelectPattern }: { lesson: PatternId; guide: PatternGuide; accent: string; onSelectPattern?: (id: PatternId) => void }) {
   const list = (items: string[], icon: ReactNode) => (
     <ul className="space-y-1.5">
       {items.map((item, i) => (
@@ -226,6 +226,10 @@ function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; ac
               </button>
             );
           })}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <PracticeLink href={mapUrl(lesson)}>See it on the map</PracticeLink>
+          {lesson === "paymentSystem" && <PracticeLink href={zoomUrl()}>Fly inside this system</PracticeLink>}
         </div>
       </section>
     </div>
@@ -274,7 +278,7 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
         </div>
       ) : showGuide && guide ? (
         <div className="px-4 py-3">
-          <GuideView guide={guide} accent={accent} onSelectPattern={onSelectPattern} />
+          <GuideView lesson={lesson} guide={guide} accent={accent} onSelectPattern={onSelectPattern} />
         </div>
       ) : (
       <div className="space-y-3 px-4 py-3">
