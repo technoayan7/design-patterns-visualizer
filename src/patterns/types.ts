@@ -5,7 +5,8 @@ export type Track = "lld" | "hld" | "infra";
 export const TRACKS: readonly Track[] = ["lld", "hld", "infra"];
 
 export type Category =
-  // LLD: design patterns
+  // LLD: principles and design patterns
+  | "principles"
   | "creational"
   | "structural"
   | "behavioral"
@@ -17,6 +18,8 @@ export type Category =
   | "databases"
   | "messaging"
   | "architecture"
+  | "security"
+  | "reliability"
   | "caseStudies"
   // Infra: containers and Kubernetes
   | "containers"
@@ -24,6 +27,8 @@ export type Category =
 
 /** Every id the app knows about, in no particular order (the drawer order lives in index.ts). */
 export const ALL_PATTERN_IDS = [
+  // principles
+  "solid",
   // creational
   "factory",
   "abstractFactory",
@@ -69,11 +74,18 @@ export const ALL_PATTERN_IDS = [
   "pubSub",
   "idempotency",
   "microservices",
+  "dbIndexes",
+  "sqlVsNoSql",
+  "authTokens",
+  "distributedLock",
+  "monitoring",
   // HLD case studies: whole systems built from the blocks above
   "urlShortener",
   "newsFeed",
   "chatSystem",
   "rideSharing",
+  "paymentSystem",
+  "notificationSystem",
   // Infra
   "dockerLayers",
   "containerVsVm",

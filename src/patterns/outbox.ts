@@ -291,6 +291,7 @@ export const outbox: PatternDefinition = {
       { id: "retry", note: "The mailman retries failed sends on every round; retry with backoff keeps those rounds polite." },
       { id: "saga", note: "Sagas use an outbox so the message that triggers the next step is never lost." },
       { id: "observer", note: "Like observer, others learn about a change, but via saved notes rather than direct calls." },
+      { id: "paymentSystem", note: "Uses an outbox so a paid order can never go unnoticed." },
     ],
   },
   interview: {

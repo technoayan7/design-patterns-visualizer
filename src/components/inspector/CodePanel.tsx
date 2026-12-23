@@ -91,15 +91,15 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-2.5">
-        <div className="flex items-center gap-2 text-[12px] text-zinc-400">
-          <Code2 size={14} color={ink(accent)} />
-          <span className="font-mono text-zinc-300">
+      <header className="flex items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2 text-[12px] text-zinc-400">
+          <Code2 size={14} color={ink(accent)} className="shrink-0" />
+          <span className="truncate font-mono text-zinc-300">
             {fileName}
             <span className="text-zinc-500">{ext}</span>
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={copy}
@@ -119,7 +119,7 @@ export function CodePanel({ source, codeTag, lang: preferred, onLangChange, acce
                 role="tab"
                 aria-selected={lang === l.id}
                 onClick={() => onLangChange(l.id)}
-                className="relative z-0 rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
+                className="relative z-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
                 style={{ color: lang === l.id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
               >
                 {lang === l.id && (

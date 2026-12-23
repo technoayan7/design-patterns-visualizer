@@ -294,6 +294,7 @@ export const strategy: PatternDefinition = {
       { id: "state", note: "Looks the same, but a State swaps *itself* as things change; a Strategy is picked from outside." },
       { id: "templateMethod", note: "Template Method changes a few steps by subclassing; Strategy swaps the whole job by plugging in an object." },
       { id: "factory", note: "A factory is a handy place to turn the text \"bike\" into `new Bike()`." },
+      { id: "solid", note: "Strategy is the **O** and the **D** of SOLID: add a new class, and depend on the interface." },
     ],
   },
   interview: {

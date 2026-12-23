@@ -1,6 +1,7 @@
 import type { Category, Tone, Track } from "../patterns/types";
 
 export const CATEGORY_META: Record<Category, { label: string; color: string; track: Track }> = {
+  principles: { label: "Principles", color: "#ec4899", track: "lld" },
   creational: { label: "Creational", color: "#10b981", track: "lld" },
   structural: { label: "Structural", color: "#8b5cf6", track: "lld" },
   behavioral: { label: "Behavioral", color: "#0ea5e9", track: "lld" },
@@ -11,6 +12,8 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   databases: { label: "Databases", color: "#84cc16", track: "hld" },
   messaging: { label: "Messaging", color: "#d946ef", track: "hld" },
   architecture: { label: "Architecture", color: "#f472b6", track: "hld" },
+  security: { label: "Security", color: "#a78bfa", track: "hld" },
+  reliability: { label: "Reliability", color: "#fb923c", track: "hld" },
   caseStudies: { label: "Case studies", color: "#22d3ee", track: "hld" },
   containers: { label: "Containers", color: "#2496ed", track: "infra" },
   orchestration: { label: "Kubernetes", color: "#6d8ff0", track: "infra" },
