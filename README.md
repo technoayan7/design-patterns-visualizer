@@ -2,8 +2,8 @@
 
 An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has three tracks:
 
-- **LLD (low-level design):** 29 lessons: the SOLID principles, the 23 Gang-of-Four patterns and 5 distributed-systems patterns.
-- **HLD (system design):** 17 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 6 case studies that combine them into whole systems.
+- **LLD (low-level design):** 33 lessons: the SOLID principles, the 23 Gang-of-Four patterns, 5 distributed-systems patterns and 4 object design case studies.
+- **HLD (system design):** 19 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 8 case studies that combine them into whole systems.
 - **Infra (Docker & Kubernetes):** 6 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
 
 Every lesson has an interview card with questions for beginners, experienced engineers and senior or staff engineers.
@@ -17,6 +17,7 @@ Every lesson has an interview card with questions for beginners, experienced eng
 | Structural | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy |
 | Behavioral | Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
 | Distributed | Circuit Breaker, Retry with Backoff, Saga, Transactional Outbox, CQRS |
+| Object design | Design a Parking Lot, Design an Elevator, Design Splitwise, Design Tic-Tac-Toe |
 
 ### HLD track
 
@@ -25,12 +26,12 @@ Every lesson has an interview card with questions for beginners, experienced eng
 | Scaling | Load Balancer (round robin vs least connections, health checks, crash a server) |
 | Traffic control | API Gateway (one front door: auth, rate limits, routing, request ids), Rate Limiter (token bucket vs fixed window, 429s) |
 | Caching | Cache-Aside with Redis (hit / miss, TTL, invalidation, Redis down), CDN (edge hits vs origin trips, new deploys, personal pages that must not be cached) |
-| Databases | SQL vs NoSQL (one order as tables or as a document, joins, transactions), Database Indexes (a B-tree step by step, ranges, covering indexes, the cost of writes), Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
-| Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers), Queue vs Pub/Sub (one worker vs every subscriber, offline catch-up) |
+| Databases | SQL vs NoSQL (one order as tables or as a document, joins, transactions), Database Indexes (a B-tree step by step, ranges, covering indexes, the cost of writes), Database Transactions (all or nothing, rollback, two people at the same moment, deadlocks), Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
+| Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers), Queue vs Pub/Sub (one worker vs every subscriber, offline catch-up), WebSockets vs Polling (asking again and again vs one open line, many servers) |
 | Architecture | Idempotency Keys (safe retries, no double charges), Monolith vs Microservices (failure isolation, scaling one service) |
 | Security | Login & Tokens (password hashes, sessions vs JWTs, refresh, a stolen token) |
 | Reliability | Distributed Locks (end times, a crashed or frozen holder, fencing tokens), Monitoring (metrics, logs and traces, alerts people trust) |
-| Case studies | Design a URL Shortener (id blocks, base62, 301 vs 302, click counts), Design a News Feed (fan-out on write, celebrities), Design a Chat App (WebSockets, ticks, offline catch-up), Design a Ride-Sharing App (map cells, driver locks, throwaway positions), Design a Payment System (no double charges, unknown answers, a ledger, nightly checks), Design a Notification System (user settings, a queue per channel, quiet hours, a second SMS company) |
+| Case studies | Design a URL Shortener (id blocks, base62, 301 vs 302, click counts), Design a News Feed (fan-out on write, celebrities), Design a Chat App (WebSockets, ticks, offline catch-up), Design a Ride-Sharing App (map cells, driver locks, throwaway positions), Design a Payment System (no double charges, unknown answers, a ledger, nightly checks), Design a Notification System (user settings, a queue per channel, quiet hours, a second SMS company), Design Search Autocomplete (answers worked out ahead, hot prefixes), Design File Storage (blocks, sending only what changed, two edits at once) |
 
 ### Infra track
 
@@ -53,9 +54,11 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
 - **Roadmap** (`/?view=roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
-- **Interview practice** (`/?view=practice`): random questions for your level. Answer out loud, compare, and get the ones you missed again.
+- **Interview practice** (`/?view=practice`): random questions for your level. Answer out loud and compare. Your answers are saved: missed questions come back the next day, the others after 7, 30 and 90 days.
+- **Mock interview** (`/?view=mock`): one case study in 45 minutes, in six timed parts. Write notes on the way, and compare them with the lesson at the end.
+- **Draw it yourself** (`/?view=draw`): pick the boxes, join them with lines, and see what you missed.
 - **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
-- **Saved progress**: finished lessons get a tick and the home page offers to continue. It stays in your browser (`localStorage`); there is no account.
+- **Saved progress**: finished lessons get a tick and the home page offers to continue. All of this, and your answers and notes, stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
@@ -98,7 +101,7 @@ src/
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
   components/roadmap/  software cycle, study steps and the learning-path graph
-  components/practice/ interview practice
+  components/practice/ interview questions, mock interview, draw it yourself
   components/layout/   top bar, pattern drawer, mini previews
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs

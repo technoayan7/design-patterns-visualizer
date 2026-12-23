@@ -1,6 +1,13 @@
 import {
   Activity,
+  ArrowUpDown,
   BarChart3,
+  Bike,
+  Car,
+  FolderOpen,
+  Grid3x3,
+  Search,
+  SquareParking,
   Bell,
   Bitcoin,
   Box,
@@ -101,6 +108,13 @@ export const ICONS = {
   unplug: Unplug,
   wallet: Wallet,
   zap: Zap,
+  bike: Bike,
+  car: Car,
+  parking: SquareParking,
+  upDown: ArrowUpDown,
+  grid: Grid3x3,
+  search: Search,
+  folder: FolderOpen,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

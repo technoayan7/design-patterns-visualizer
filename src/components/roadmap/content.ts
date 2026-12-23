@@ -35,7 +35,7 @@ export const CYCLE: Stage[] = [
     color: "#ec4899",
     what: "Write small classes with one job each, so the next change is easy.",
     example: "A new way to pay is a new class, not a longer if / else.",
-    lessons: ["solid", "strategy", "factory", "observer"],
+    lessons: ["solid", "strategy", "parkingLot", "observer"],
   },
   {
     title: "Test",
@@ -43,7 +43,7 @@ export const CYCLE: Stage[] = [
     color: "#f97316",
     what: "Check every part alone, then all together. Break things on purpose.",
     example: "Press Pay twice. Lose the reply. Is the card charged once?",
-    lessons: ["idempotency", "retry"],
+    lessons: ["idempotency", "retry", "transactions"],
   },
   {
     title: "Release",
@@ -88,14 +88,19 @@ export const STUDY_STEPS: FlowStep[] = [
   { title: "Say it out loud", icon: Megaphone, color: "#10b981", text: "Answer the interview questions in your own words." },
 ];
 
-export const INTERVIEW_STEPS: FlowStep[] = [
-  { title: "Ask", icon: HelpCircle, color: "#0ea5e9", tag: "5 min", text: "Who uses it? What must it do? What can wait?" },
-  { title: "Estimate", icon: Ruler, color: "#14b8a6", tag: "5 min", text: "Users, requests per second, and data per year. Round numbers are fine." },
-  { title: "Draw", icon: Shapes, color: "#8b5cf6", tag: "10 min", text: "The simplest design that works, from the user to the database." },
-  { title: "Go deeper", icon: MessagesSquare, color: "#ec4899", tag: "15 min", text: "Pick the hardest part. Show what breaks, and fix it." },
-  { title: "Weigh it", icon: Scale, color: "#f97316", tag: "5 min", text: "Say what you gave up, and what you would do instead." },
-  { title: "Wrap up", icon: Flag, color: "#10b981", tag: "5 min", text: "Sum it up in one minute, then ask your own questions." },
+export interface InterviewStep extends FlowStep {
+  minutes: number;
+}
+
+const interviewSteps: InterviewStep[] = [
+  { title: "Ask", icon: HelpCircle, color: "#0ea5e9", minutes: 5, text: "Who uses it? What must it do? What can wait?" },
+  { title: "Estimate", icon: Ruler, color: "#14b8a6", minutes: 5, text: "Users, requests per second, and data per year. Round numbers are fine." },
+  { title: "Draw", icon: Shapes, color: "#8b5cf6", minutes: 10, text: "The simplest design that works, from the user to the database." },
+  { title: "Go deeper", icon: MessagesSquare, color: "#ec4899", minutes: 15, text: "Pick the hardest part. Show what breaks, and fix it." },
+  { title: "Weigh it", icon: Scale, color: "#f97316", minutes: 5, text: "Say what you gave up, and what you would do instead." },
+  { title: "Wrap up", icon: Flag, color: "#10b981", minutes: 5, text: "Sum it up in one minute, then ask your own questions." },
 ];
+export const INTERVIEW_STEPS = interviewSteps.map((s) => ({ ...s, tag: `${s.minutes} min` }));
 
 /** One colour per chapter; long paths start over. */
 export const CHAPTER_COLORS = ["#0ea5e9", "#10b981", "#f97316", "#ec4899", "#8b5cf6", "#eab308", "#14b8a6", "#d946ef", "#84cc16", "#3b82f6", "#22d3ee"];

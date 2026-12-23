@@ -14,6 +14,7 @@ export type Category =
   | "structural"
   | "behavioral"
   | "distributed"
+  | "objectDesign"
   // HLD: system-design building blocks
   | "scaling"
   | "traffic"

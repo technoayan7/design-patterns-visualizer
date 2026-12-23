@@ -209,6 +209,34 @@ const CATALOG = {
     preview: { nodes: [[6, 15], [32, 15], [58, 15], [84, 40], [58, 52]], edges: [[0, 1], [1, 2], [2, 3], [4, 3]] },
   },
   // System design
+  parkingLot: {
+    name: "Design a Parking Lot",
+    category: "objectDesign",
+    tagline: "Find a spot, hand out a ticket, work out the price",
+    keywords: "low level design lld oop interview car garage ticket",
+    preview: { nodes: [[8, 30], [8, 70], [38, 50], [68, 12], [68, 36], [68, 62], [68, 88], [94, 88]], edges: [[0, 2], [1, 2], [2, 3], [2, 4], [2, 5], [2, 6], [7, 6]] },
+  },
+  elevator: {
+    name: "Design an Elevator",
+    category: "objectDesign",
+    tagline: "Pick the right car, and stop on the way",
+    keywords: "low level design lld oop interview lift scheduler floors scan",
+    preview: { nodes: [[8, 50], [36, 50], [36, 12], [66, 25], [66, 75], [92, 25], [92, 75]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [4, 6]] },
+  },
+  splitwise: {
+    name: "Design Splitwise",
+    category: "objectDesign",
+    tagline: "Share the bill, and pay each other back in few steps",
+    keywords: "low level design lld oop interview expense sharing balance debt split",
+    preview: { nodes: [[8, 50], [36, 50], [64, 15], [92, 5], [92, 30], [64, 55], [64, 88]], edges: [[0, 1], [1, 2], [3, 2], [4, 2], [1, 5], [1, 6]] },
+  },
+  ticTacToe: {
+    name: "Design Tic-Tac-Toe",
+    category: "objectDesign",
+    tagline: "A board, two players, and rules you can swap",
+    keywords: "low level design lld oop interview game board chess noughts crosses",
+    preview: { nodes: [[8, 50], [36, 50], [66, 14], [66, 50], [66, 86], [92, 40], [92, 62]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [5, 3], [6, 3]] },
+  },
   loadBalancer: {
     name: "Load Balancer",
     category: "scaling",
@@ -258,6 +286,13 @@ const CATALOG = {
     keywords: "b-tree index slow query explain",
     preview: { nodes: [[8, 50], [28, 50], [50, 22], [50, 78], [72, 58], [72, 92], [93, 58]], edges: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5], [4, 6]] },
   },
+  transactions: {
+    name: "Database Transactions",
+    category: "databases",
+    tagline: "All of it happens, or none of it does",
+    keywords: "acid isolation level commit rollback lock deadlock mvcc lost update",
+    preview: { nodes: [[8, 25], [8, 75], [40, 50], [72, 20], [72, 50], [72, 80]], edges: [[0, 2], [1, 2], [2, 3], [2, 4], [2, 5]] },
+  },
   dbReplication: {
     name: "Database Replication",
     category: "databases",
@@ -292,6 +327,13 @@ const CATALOG = {
     tagline: "Share the work, or share the news",
     keywords: "queue topic message broker sqs sns rabbitmq fan-out",
     preview: { nodes: [[8, 40], [32, 40], [56, 40], [86, 14], [86, 40], [86, 66]], edges: [[0, 1], [1, 2], [2, 3], [2, 4], [2, 5]] },
+  },
+  realtime: {
+    name: "WebSockets vs Polling",
+    category: "messaging",
+    tagline: "Keep asking for news, or keep the line open",
+    keywords: "websocket sse server sent events long polling real time push live",
+    preview: { nodes: [[8, 20], [8, 50], [8, 80], [40, 50], [68, 25], [68, 75], [92, 50]], edges: [[0, 3], [1, 3], [2, 3], [3, 4], [3, 5], [6, 4], [6, 5]] },
   },
   idempotency: {
     name: "Idempotency Keys",
@@ -371,6 +413,20 @@ const CATALOG = {
     preview: { nodes: [[8, 50], [32, 50], [60, 18], [60, 50], [60, 82], [90, 18], [90, 50], [90, 82]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 6], [4, 7]] },
   },
   // Infrastructure
+  searchAutocomplete: {
+    name: "Design Search Autocomplete",
+    category: "caseStudies",
+    tagline: "Guess the rest of the word before you finish typing",
+    keywords: "typeahead suggestions trie prefix google search",
+    preview: { nodes: [[6, 35], [28, 35], [52, 12], [52, 50], [28, 85], [54, 85], [78, 68], [94, 40]], edges: [[0, 1], [1, 2], [1, 3], [0, 4], [4, 5], [5, 6], [6, 3]] },
+  },
+  fileStorage: {
+    name: "Design File Storage",
+    category: "caseStudies",
+    tagline: "Cut files into blocks, and send only what changed",
+    keywords: "google drive dropbox sync upload chunk block storage s3",
+    preview: { nodes: [[8, 50], [34, 25], [34, 78], [64, 10], [64, 42], [64, 78], [92, 25]], edges: [[0, 1], [0, 2], [1, 3], [1, 4], [4, 6], [2, 5]] },
+  },
   dockerLayers: {
     name: "Docker Image Layers",
     category: "containers",
@@ -433,6 +489,7 @@ export const CATEGORIES: Category[] = [
   "structural",
   "behavioral",
   "distributed",
+  "objectDesign",
   "scaling",
   "traffic",
   "caching",

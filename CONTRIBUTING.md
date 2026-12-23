@@ -18,6 +18,7 @@ A lesson is two files. The quickest start is to copy an existing pair:
 | Track | Good example to copy |
 | --- | --- |
 | LLD (design patterns) | `observer` |
+| LLD (object design case study) | `parkingLot` |
 | HLD (system design) | `cacheAside`, or `urlShortener` for a case study |
 | Infra (Docker, Kubernetes) | `dockerLayers` |
 
@@ -25,7 +26,8 @@ A lesson is two files. The quickest start is to copy an existing pair:
 2. Write the lesson in `src/patterns/<id>.ts`. `build()` returns the animated steps and `anti.build()` returns the version without the pattern.
 3. Write the code listings in `src/patterns/snippets/<id>.ts`.
 4. Add it to `LOADERS` in `src/patterns/index.ts`, so it loads when someone opens it.
-5. Add it to the lesson table in `README.md`.
+5. Add it to the learning paths it fits in `src/lib/paths.ts`. The path "Everything, in order" needs every lesson.
+6. Add it to the lesson table in `README.md`.
 
 The README explains [how a pattern is defined](README.md#how-a-pattern-is-defined).
 

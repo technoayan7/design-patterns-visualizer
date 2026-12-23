@@ -2,15 +2,14 @@ import { useEffect, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { PATHS, getPath, isPathId, lessonsOf, nextLesson, type PathId } from "../../lib/paths";
 import { clearProgress, setPath, useProgress } from "../../lib/progress";
-import { SITE_NAME, lessonUrl, practiceUrl, roadmapUrl } from "../../lib/site";
+import { SITE_NAME, lessonUrl, mockUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { lessonInfo } from "../../patterns/catalog";
+import { PRIMARY } from "../layout/buttons";
 import { SiteHeader } from "../layout/SiteHeader";
 import { CycleGraph } from "./CycleGraph";
 import { PathGraph } from "./PathGraph";
 import { StepFlow } from "./StepFlow";
 import { INTERVIEW_STEPS, STUDY_STEPS } from "./content";
-
-const PRIMARY = "inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-50";
 
 const PARTS = [
   ["cycle", "How software gets made"],
@@ -148,6 +147,12 @@ export default function Roadmap() {
 
         <Part id="interview" title="Interview day" intro="A system design interview usually takes about 45 minutes. Use them like this, and say what you are thinking all the time.">
           <StepFlow steps={INTERVIEW_STEPS} />
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={mockUrl()} className={PRIMARY}>
+              Try a mock interview <ArrowRight size={17} aria-hidden />
+            </a>
+            <p className="text-[15px] text-zinc-400">The same six parts, with a clock and a real question.</p>
+          </div>
         </Part>
       </main>
     </div>

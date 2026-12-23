@@ -6,6 +6,7 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   structural: { label: "Structural", color: "#8b5cf6", track: "lld" },
   behavioral: { label: "Behavioral", color: "#0ea5e9", track: "lld" },
   distributed: { label: "Distributed", color: "#f97316", track: "lld" },
+  objectDesign: { label: "Object design", color: "#6366f1", track: "lld" },
   scaling: { label: "Scaling", color: "#14b8a6", track: "hld" },
   traffic: { label: "Traffic control", color: "#3b82f6", track: "hld" },
   caching: { label: "Caching", color: "#eab308", track: "hld" },

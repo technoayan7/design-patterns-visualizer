@@ -4,6 +4,9 @@ import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gaug
 import { CATEGORY_META, LEVEL_META, TRACK_META, ink, toneColor } from "../../lib/theme";
 import { lessonInfo } from "../../patterns/catalog";
 import { SPRING, withAlpha } from "../../lib/theme";
+import { canDraw } from "../../lib/draw";
+import { canMock } from "../../lib/mock";
+import { drawUrl, mockUrl } from "../../lib/site";
 import { splitTerms } from "../../lib/glossary";
 import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type LessonInfo, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
 import { explained, rich } from "./rich";
@@ -17,6 +20,7 @@ const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
 };
 
 interface Props {
+  lesson: PatternId;
   step: SimStep;
   index: number;
   total: number;
@@ -113,7 +117,13 @@ function Question({ question: { q, a }, accent }: { question: FollowUp; accent: 
   );
 }
 
-function InterviewView({ card, accent }: { card: InterviewCard; accent: string }) {
+const PracticeLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-[13.5px] font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-zinc-50">
+    {children} <ArrowRight size={14} aria-hidden />
+  </a>
+);
+
+function InterviewView({ lesson, card, accent }: { lesson: PatternId; card: InterviewCard; accent: string }) {
   return (
     <div className="space-y-4">
       <section className="rounded-xl border px-3 py-2.5" style={{ borderColor: withAlpha(accent, 0.3), background: withAlpha(accent, 0.07) }}>
@@ -155,6 +165,15 @@ function InterviewView({ card, accent }: { card: InterviewCard; accent: string }
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {(canDraw(lesson) || canMock(lesson)) && (
+        <section>
+          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Try it from memory</h4>
+          <div className="flex flex-wrap gap-2">
+            {canDraw(lesson) && <PracticeLink href={drawUrl(lesson)}>Draw it yourself</PracticeLink>}
+            {canMock(lesson) && <PracticeLink href={mockUrl(lesson)}>45-minute mock interview</PracticeLink>}
+          </div>
         </section>
       )}
     </div>
@@ -213,7 +232,7 @@ function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; ac
   );
 }
 
-export function NarrativeCard({ step, index, total, accent, anti, fill, insightLabel, guide, interview, track, onSelectPattern, next }: Props) {
+export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, insightLabel, guide, interview, track, onSelectPattern, next }: Props) {
   const [tab, setTab] = useState<"narrative" | "guide" | "interview">("narrative");
   const meta = TRACK_META[track];
   const showGuide = tab === "guide" && !!guide;
@@ -251,7 +270,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
 
       {showInterview && interview ? (
         <div className="px-4 py-3">
-          <InterviewView card={interview} accent={accent} />
+          <InterviewView lesson={lesson} card={interview} accent={accent} />
         </div>
       ) : showGuide && guide ? (
         <div className="px-4 py-3">

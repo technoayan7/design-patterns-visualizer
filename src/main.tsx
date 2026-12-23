@@ -17,6 +17,8 @@ const lessonPage = (id: PatternId) =>
 const PAGES: Record<string, ComponentType> = {
   roadmap: lazy(() => import("./components/roadmap/Roadmap")),
   practice: lazy(() => import("./components/practice/Practice")),
+  draw: lazy(() => import("./components/practice/DrawIt")),
+  mock: lazy(() => import("./components/practice/MockInterview")),
 };
 
 const params = new URLSearchParams(window.location.search);
