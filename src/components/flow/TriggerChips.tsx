@@ -59,7 +59,7 @@ export function TriggerChips({ controls, config, accent, onChange, patternId }: 
         if (control.type === "select") {
           const current = config[control.key];
           return (
-            <div key={`${control.key}-${ci}`} className="relative flex rounded-xl border border-zinc-800 bg-zinc-950/50 p-0.5">
+            <div key={`${control.key}-${ci}`} className="relative flex rounded-xl border border-zinc-800 bg-zinc-950/50 p-0.5 sm:max-w-full sm:flex-wrap sm:justify-center">
               {control.options.map((opt) => {
                 const on = current === opt.value;
                 const Icon = ICONS[opt.icon];

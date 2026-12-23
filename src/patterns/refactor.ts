@@ -8,12 +8,17 @@ interface Graph {
   edges: Map<string, SimEdge>;
 }
 
-/** Latest version of every node / edge that appears anywhere in a run. */
+const titleOf = (node?: SimNode) => (node && "title" in node.data ? node.data.title : undefined);
+
+/** Latest version of every node / edge that appears anywhere in a run; a node whose title changes keeps its first one. */
 function union(steps: SimStep[]): Graph {
   const nodes = new Map<string, SimNode>();
   const edges = new Map<string, SimEdge>();
   for (const step of steps) {
-    for (const n of step.nodes) nodes.set(n.id, n);
+    for (const n of step.nodes) {
+      const first = nodes.get(n.id);
+      if (!first || titleOf(first) === titleOf(n)) nodes.set(n.id, n);
+    }
     for (const e of step.edges) edges.set(e.id, e);
   }
   return { nodes, edges };

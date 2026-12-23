@@ -124,12 +124,15 @@ function Stage(props: Props) {
   const travelMs = (PACKET_BASE_MS * (1 + Math.max(0, ...(step.traffic ?? []).map((p) => p.delay ?? 0)))) / playback.speed;
   const latestFrame = useRef<(duration: number, newStep?: boolean) => void>(() => {});
   const zoomInTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(zoomInTimer.current), []);
+  const cancelZoomIn = useCallback(() => {
+    window.clearTimeout(zoomInTimer.current);
+    zoomInTimer.current = 0;
+  }, []);
+  useEffect(() => cancelZoomIn, [cancelZoomIn]);
 
   const frame = useCallback(
     (duration: number, newStep = false) => {
-      window.clearTimeout(zoomInTimer.current);
-      zoomInTimer.current = 0;
+      cancelZoomIn();
       const el = containerRef.current;
       const gap = el && el.clientWidth < 640 ? GAP.phone : GAP.wide;
       const all = getNodes();
@@ -155,7 +158,7 @@ function Stage(props: Props) {
       if (focus && duration > 0 && !fitsReadably(whole, area) && alreadyInView(getViewport(), area, focus)) return;
       void setViewport(frameView(whole, area, focus), { duration: reducedMotion ? 0 : duration });
     },
-    [getNodes, getNodesBounds, getViewport, setViewport, focusChoices, callEnds, travelMs, follow, reducedMotion],
+    [getNodes, getNodesBounds, getViewport, setViewport, focusChoices, callEnds, travelMs, follow, reducedMotion, cancelZoomIn],
   );
   useEffect(() => {
     latestFrame.current = frame;
@@ -188,15 +191,20 @@ function Stage(props: Props) {
   const view = `${follow}:${follow ? playback.index : ""}:${layoutKey}`;
   const lastView = useRef(view);
   const lastIndex = useRef(playback.index);
+  const index = useRef(playback.index);
+  useEffect(() => {
+    index.current = playback.index;
+  }, [playback.index]);
+  // Depends on the view alone: a step change that keeps the view must not cancel a pending re-frame.
   useEffect(() => {
     if (view === lastView.current) return;
     lastView.current = view;
     const timer = window.setTimeout(() => {
-      latestFrame.current(500, playback.index !== lastIndex.current);
-      lastIndex.current = playback.index;
+      latestFrame.current(500, index.current !== lastIndex.current);
+      lastIndex.current = index.current;
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [view, playback.index]);
+  }, [view]);
 
   const stage = useMemo(() => ({ accent, speed: playback.speed, anti }), [accent, playback.speed, anti]);
 
@@ -210,8 +218,9 @@ function Stage(props: Props) {
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onNodeClick={onNodeClick ? (_event, node) => onNodeClick(node.id) : undefined}
-        // Moving the diagram by hand cancels the planned zoom.
-        onMoveStart={(event) => event && window.clearTimeout(zoomInTimer.current)}
+        // Moving the diagram or a box by hand cancels the planned zoom.
+        onMoveStart={(event) => event && cancelZoomIn()}
+        onNodeDragStart={cancelZoomIn}
         onKeyDown={onNodeClick ? (event) => answerByKey(event, onNodeClick) : undefined}
         minZoom={0.1}
         maxZoom={2}

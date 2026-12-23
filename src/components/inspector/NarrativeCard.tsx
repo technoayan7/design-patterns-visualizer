@@ -372,8 +372,7 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
                           animate={{ opacity: 1, y: 0, backgroundColor: withAlpha(style.color, 0) }}
                           exit={{ opacity: 0, y: 6 }}
                           transition={{ duration: 0.5 }}
-                          className="block truncate rounded px-1 text-zinc-200"
-                          title={h.value}
+                          className="block break-words rounded px-1 text-zinc-200"
                         >
                           {h.value}
                         </motion.span>
