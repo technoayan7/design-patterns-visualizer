@@ -13,7 +13,7 @@ const question = (page: Page) => page.getByRole("heading", { level: 2 });
 
 test("practice: a missed question comes back first on the next day", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-03-02T10:00:00") });
-  await page.goto("/?view=practice&path=junior");
+  await page.goto("/practice?path=junior");
   const missed = (await question(page).textContent())!;
   await page.getByRole("button", { name: "Show the answer" }).click();
   await page.getByRole("button", { name: "Ask me again later" }).click();
@@ -35,7 +35,7 @@ test("practice: a missed question comes back first on the next day", async ({ pa
 });
 
 test("mock interview: the clock runs, stops on reload, and the notes are compared at the end", async ({ page }) => {
-  await page.goto("/?view=roadmap");
+  await page.goto("/roadmap");
   await page.getByRole("link", { name: "Try a mock interview" }).click();
   await expect(page.getByRole("button", { name: "Start the 45 minutes" })).toBeDisabled();
   await page.getByRole("button", { name: "Parking Lot" }).click();
@@ -64,7 +64,7 @@ test("mock interview: the clock runs, stops on reload, and the notes are compare
 });
 
 test("draw it yourself: from a lesson, add boxes, join them, and see what's missing", async ({ page }) => {
-  await page.goto("/?p=cacheAside");
+  await page.goto("/lessons/cache-aside");
   await page.getByRole("tab", { name: "Interview" }).click();
   await page.getByRole("link", { name: "Draw it yourself" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Draw it yourself");

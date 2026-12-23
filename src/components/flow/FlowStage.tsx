@@ -256,7 +256,7 @@ function Stage(props: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={SPRING}
-                className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[12.5px] font-medium text-rose-200 backdrop-blur-md max-sm:hidden light:text-rose-700"
+                className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[12.5px] font-medium text-rose-200 backdrop-blur-md max-sm:hidden sideways:hidden light:text-rose-700"
                 style={{ borderColor: withAlpha(ANTI_COLOR, 0.5), background: withAlpha(ANTI_COLOR, 0.1) }}
               >
                 <TriangleAlert size={14} color={ANTI_COLOR} />

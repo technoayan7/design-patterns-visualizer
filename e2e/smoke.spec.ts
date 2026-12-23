@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { lessonUrl } from "../src/lib/site";
 import { READABLE_ZOOM } from "../src/lib/camera";
 import { LESSONS } from "../src/patterns/catalog";
 
@@ -24,7 +25,7 @@ for (const pattern of LESSONS) {
   test(`${pattern.id}: plays to the end in both modes without errors`, async ({ page }) => {
     const errors = trackErrors(page);
     for (const anti of [false, true]) {
-      await page.goto(`/?p=${pattern.id}${anti ? "&anti=1" : ""}`);
+      await page.goto(`${lessonUrl(pattern.id)}${anti ? "?anti=1" : ""}`);
       await expect(page.getByRole("heading", { level: 1, name: pattern.name, exact: true })).toBeVisible();
       await expect(page.locator(".react-flow__node").first()).toBeVisible();
       const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
@@ -39,10 +40,10 @@ for (const pattern of LESSONS) {
 test("landing page: lists every lesson, opens one and comes back", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/");
-  await expect(page).toHaveTitle("Software Design Visualizer");
+  await expect(page).toHaveTitle(/^Software Design Visualizer/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
   const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-  expect(listed.toSorted()).toEqual(LESSONS.map((l) => `/?p=${l.id}`).toSorted());
+  expect(listed.toSorted()).toEqual(LESSONS.map((l) => lessonUrl(l.id)).toSorted());
 
   await page.getByRole("button", { name: /^Stage 5/ }).click();
   await expect(page.getByText("Count in batches", { exact: true })).toBeVisible();
@@ -63,15 +64,15 @@ test("pages open even when the web fonts never arrive", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
 });
 
-test("an unknown lesson link falls back to the landing page", async ({ page }) => {
+test("an unknown lesson link says that the page doesn't exist", async ({ page }) => {
   for (const id of ["nope", "constructor"]) {
-    await page.goto(`/?p=${id}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Watch software design work");
+    await page.goto(lessonUrl(id));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist");
   }
 });
 
 test("language tabs swap the listing and keep a highlighted line", async ({ page }) => {
-  await openLesson(page, "/?p=observer&step=3");
+  await openLesson(page, "/lessons/observer?step=3");
   for (const label of ["C++", "Go", "Python", "Rust", "Java"]) {
     await page.getByRole("tab", { name: label }).click();
     await expect(page.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
@@ -80,13 +81,13 @@ test("language tabs swap the listing and keep a highlighted line", async ({ page
 });
 
 test("clicking a code line seeks to its step", async ({ page }) => {
-  await openLesson(page, "/?p=observer");
+  await openLesson(page, "/lessons/observer");
   await page.getByRole("button", { name: /jump to the step/ }).last().click();
   await expect(counter(page)).not.toHaveText(/^step 1\//);
 });
 
 test("split compare shows two stages with coupling scores", async ({ page }) => {
-  await openLesson(page, "/?p=observer");
+  await openLesson(page, "/lessons/observer");
   await page.keyboard.press("s");
   await expect(page.getByRole("application")).toHaveCount(2);
   await expect(page.getByText("With pattern", { exact: true })).toBeVisible();
@@ -94,7 +95,7 @@ test("split compare shows two stages with coupling scores", async ({ page }) => 
 });
 
 test("quiz asks for the next receiver and scores the answer", async ({ page }) => {
-  await openLesson(page, "/?p=observer&step=2");
+  await openLesson(page, "/lessons/observer?step=2");
   await page.keyboard.press("q");
   await expect(page.getByText(/Which box gets/)).toBeVisible();
   // The canvas may still be fitting its view; a click mid-pan can miss, so retry until scored.
@@ -106,7 +107,7 @@ test("quiz asks for the next receiver and scores the answer", async ({ page }) =
 });
 
 test("refactor walkthrough runs from anti-pattern to pattern", async ({ page }) => {
-  await openLesson(page, "/?p=observer");
+  await openLesson(page, "/lessons/observer");
   await page.keyboard.press("f");
   await expect(page.getByText(/Fixing it step by step ·/)).toBeVisible();
   await expect(page).toHaveURL(/mode=refactor/);
@@ -116,7 +117,7 @@ test("refactor walkthrough runs from anti-pattern to pattern", async ({ page }) 
 });
 
 test("guide tab lists use/avoid and links to related patterns", async ({ page }) => {
-  await openLesson(page, "/?p=observer");
+  await openLesson(page, "/lessons/observer");
   await page.getByRole("tab", { name: "When to use" }).click();
   await expect(page.getByText("Use it when")).toBeVisible();
   await expect(page.getByText("Avoid it when")).toBeVisible();
@@ -126,7 +127,7 @@ test("guide tab lists use/avoid and links to related patterns", async ({ page })
 
 test("small screens get a menu sheet and a tabbed inspector", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1000 });
-  await openLesson(page, "/?p=strategy");
+  await openLesson(page, "/lessons/strategy");
   await expect(page.getByRole("complementary", { name: "Lesson library" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open library" }).click();
   await page.getByRole("button", { name: "Observer" }).click();
@@ -136,7 +137,7 @@ test("small screens get a menu sheet and a tabbed inspector", async ({ page }) =
 });
 
 test("system-design track: switch tracks, lesson-specific code tabs and the interview card", async ({ page }) => {
-  await openLesson(page, "/?p=observer&lang=rust");
+  await openLesson(page, "/lessons/observer?lang=rust");
   await page.getByRole("tab", { name: /^HLD/ }).click();
   await page.getByRole("button", { name: /^Load Balancer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
@@ -152,7 +153,7 @@ test("system-design track: switch tracks, lesson-specific code tabs and the inte
 });
 
 test("scale-it-up walkthrough grows the naive setup into the final design", async ({ page }) => {
-  await openLesson(page, "/?p=loadBalancer");
+  await openLesson(page, "/lessons/load-balancer");
   await page.keyboard.press("f");
   await expect(page.getByText(/Building it up ·/)).toBeVisible();
   const total = Number((await counter(page).textContent())?.match(/\/(\d+)/)?.[1]);
@@ -161,7 +162,7 @@ test("scale-it-up walkthrough grows the naive setup into the final design", asyn
 });
 
 test("case studies: listed under HLD, scale up from the naive design and link to their building blocks", async ({ page }) => {
-  await openLesson(page, "/?p=loadBalancer");
+  await openLesson(page, "/lessons/load-balancer");
   await page.getByRole("button", { name: /^Design a News Feed/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Design a News Feed", exact: true })).toBeVisible();
   await page.keyboard.press("f");
@@ -175,7 +176,7 @@ test("case studies: listed under HLD, scale up from the naive design and link to
 });
 
 test("infra track: Docker layers show a 2.5D stack with cached and rebuilt layers", async ({ page }) => {
-  await openLesson(page, "/?p=observer");
+  await openLesson(page, "/lessons/observer");
   await page.getByRole("tab", { name: /^Infra/ }).click();
   await page.getByRole("button", { name: /^Docker Image Layers/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Docker Image Layers", exact: true })).toBeVisible();
@@ -191,7 +192,7 @@ const zoomOf = (page: Page) => page.locator(".react-flow__viewport").evaluate((e
 
 test("big diagrams zoom in on each step, and can be shown whole", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openLesson(page, "/?p=urlShortener&step=2");
+  await openLesson(page, "/lessons/url-shortener?step=2");
   await expect.poll(() => zoomOf(page)).toBeGreaterThanOrEqual(READABLE_ZOOM);
 
   // Every lit box of a later step comes into view by itself.
@@ -208,7 +209,7 @@ test("big diagrams zoom in on each step, and can be shown whole", async ({ page 
 
 test("text stays inside its box while the camera moves", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openLesson(page, "/?p=decorator");
+  await openLesson(page, "/lessons/decorator");
   for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
   const strayTexts = () =>
     page.locator(".react-flow__node").evaluateAll((nodes) =>
@@ -227,7 +228,7 @@ test("text stays inside its box while the camera moves", async ({ page }) => {
 
 test("phones: the player fits, and other actions are named in a menu", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openLesson(page, "/?p=urlShortener&step=6");
+  await openLesson(page, "/lessons/url-shortener?step=6");
   await expect.poll(() => zoomOf(page)).toBeGreaterThan(0.6);
   const play = await page.getByRole("button", { name: "Play (Space)" }).boundingBox();
   expect(play?.width).toBeGreaterThan(36);
@@ -240,7 +241,7 @@ test("phones: the player fits, and other actions are named in a menu", async ({ 
 
 test("the 'without it' note doesn't cover the switches", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openLesson(page, "/?p=observer&anti=1");
+  await openLesson(page, "/lessons/observer?anti=1");
   await expect(page.getByText(/^Without it ·/)).toBeVisible();
   await page.getByRole("button", { name: "PhoneApp", exact: true }).click(); // fails if something is on top
   await expect(page).toHaveURL(/cfg=/);
@@ -248,7 +249,7 @@ test("the 'without it' note doesn't cover the switches", async ({ page }) => {
 
 /** Opens a lesson's Interview tab. */
 async function openInterview(page: Page, id: string) {
-  await openLesson(page, `/?p=${id}`);
+  await openLesson(page, lessonUrl(id));
   await page.getByRole("tab", { name: "Interview" }).click();
   await expect(page.getByText("Say this first (60 seconds)")).toBeVisible();
 }
@@ -308,5 +309,33 @@ test.describe("on a phone", () => {
     await word.tap();
     await page.getByText("Say this first (60 seconds)").evaluate((el) => el.scrollIntoView()); // scrolls the word away
     await expect(note).toHaveCount(0);
+  });
+});
+
+test.describe("on a phone held sideways", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+  test("the diagram is beside the text, and the player covers neither it nor the switches", async ({ page }) => {
+    await openLesson(page, "/lessons/url-shortener?step=6");
+    await expect.poll(() => zoomOf(page)).toBeGreaterThan(0.5);
+    const boxOf = async (name: string) => (await page.getByRole("button", { name }).first().boundingBox())!;
+    const [switches, player] = [await boxOf("A link goes viral"), await boxOf("Go to step 1")];
+    expect(player.y - (switches.y + switches.height)).toBeGreaterThan(150);
+    const notes = (await page.getByRole("region", { name: "Lesson notes" }).boundingBox())!;
+    expect(notes.x).toBeGreaterThan(400);
+    await expect(page.getByRole("tab", { name: "Interview" })).toBeInViewport({ ratio: 0.99 });
+  });
+
+  test("the step bar is tall enough for a finger, and can be dragged", async ({ page }) => {
+    await openLesson(page, "/lessons/observer");
+    const step = (n: number) => page.getByRole("button", { name: `Go to step ${n}`, exact: true });
+    expect((await step(1).boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    await step(4).tap();
+    await expect(counter(page)).toHaveText(/^step 4\//);
+    await step(4).hover();
+    await page.mouse.down();
+    await step(7).hover();
+    await page.mouse.up();
+    await expect(counter(page)).toHaveText(/^step 7\//);
   });
 });

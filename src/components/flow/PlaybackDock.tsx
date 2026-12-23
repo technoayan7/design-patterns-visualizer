@@ -43,20 +43,28 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
       initial={{ y: 40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={SPRING}
-      className="glass pointer-events-auto flex max-w-full flex-col gap-2 rounded-2xl px-3 pb-2.5 pt-2 max-sm:gap-0.5 max-sm:pb-1 max-sm:pt-1"
+      className="glass pointer-events-auto flex max-w-full flex-col gap-2 rounded-2xl px-3 pb-2.5 pt-2 max-sm:gap-0.5 max-sm:pb-1 max-sm:pt-1 sideways:gap-0 sideways:pb-1 sideways:pt-1"
     >
-      {/* scrubber */}
-      <div className="flex items-center gap-[3px] px-1">
+      {/* Step bar: tap a step, or drag along the bar. Taller on touch screens, where a finger has to hit it. */}
+      <div
+        className="flex touch-none items-center px-1 pointer-coarse:-my-0.5"
+        onPointerMove={(event) => {
+          if (event.buttons !== 1) return;
+          const bar = event.currentTarget.getBoundingClientRect();
+          const to = Math.min(total - 1, Math.max(0, Math.floor(((event.clientX - bar.left) / bar.width) * total)));
+          if (to !== index) playback.seek(to);
+        }}
+      >
         {Array.from({ length: total }, (_, i) => (
           <button
             key={i}
             type="button"
             onClick={() => playback.seek(i)}
             aria-label={`Go to step ${i + 1}`}
-            className="group relative h-3 flex-1 min-w-[6px]"
+            className="group relative h-3 min-w-[6px] flex-1 pointer-coarse:h-7"
           >
             <span
-              className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors group-hover:h-[5px]"
+              className="absolute inset-x-[1.5px] top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors group-hover:h-[5px] pointer-coarse:h-[5px]"
               style={{ background: i <= index ? accent : "var(--color-zinc-700)", opacity: i <= index ? 1 : 0.8 }}
             />
             {/* Fills while the step is being read, so a long step doesn't look stuck. */}
@@ -66,7 +74,7 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: stepMs / 1000, ease: "linear" }}
-                className="absolute inset-x-0 top-1/2 -mt-[1.5px] h-[3px] origin-left rounded-full"
+                className="absolute inset-x-[1.5px] top-1/2 h-[3px] -translate-y-1/2 origin-left rounded-full pointer-coarse:h-[5px]"
                 style={{ background: accent, opacity: 0.6 }}
                 aria-hidden
               />
@@ -75,7 +83,7 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
               <motion.span
                 layoutId="dockScrubHead"
                 transition={SPRING}
-                className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-1 ring-black/10"
+                className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white pointer-coarse:size-3.5 ring-1 ring-black/10"
                 style={{ boxShadow: `0 0 10px ${accent}` }}
               />
             )}
