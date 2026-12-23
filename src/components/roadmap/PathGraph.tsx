@@ -1,12 +1,15 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Check, Flag } from "lucide-react";
+import { NIGHT_PLATE } from "../../lib/night";
 import type { Chapter, LearningPath } from "../../lib/paths";
 import { setDone } from "../../lib/progress";
 import { lessonUrl } from "../../lib/site";
 import { CATEGORY_META, SOFT_SPRING, ink, withAlpha } from "../../lib/theme";
 import { lessonInfo } from "../../patterns/catalog";
 import type { PatternId } from "../../patterns/types";
+import { Comet } from "../night/Comet";
+import { Night } from "../night/Night";
 import { MiniPreview } from "../layout/MiniPreview";
 import { chapterColor } from "./content";
 import { buildTrail, type MeasuredChapter } from "./trail";
@@ -71,8 +74,12 @@ function TopicCard({ id, number, color, isDone, isNext }: { id: PatternId; numbe
       transition={{ ...SOFT_SPRING, delay: 0.15 }}
       onPointerEnter={() => setActive(true)}
       onPointerLeave={() => setActive(false)}
-      className="relative flex h-full items-center gap-3 rounded-2xl border bg-zinc-900 py-3 pl-3 pr-3.5 transition-[border-color,box-shadow] duration-200"
-      style={{ borderColor: active || isNext ? color : "var(--color-zinc-700)", boxShadow: isNext ? `0 0 0 3px ${withAlpha(color, 0.22)}` : undefined }}
+      className="relative flex h-full items-center gap-3 rounded-2xl border py-3 pl-3 pr-3.5 transition-[border-color,box-shadow] duration-200"
+      style={{
+        borderColor: active || isNext ? color : withAlpha(color, 0.35),
+        background: `linear-gradient(180deg, ${withAlpha(color, active || isNext ? 0.22 : 0.1)}, ${withAlpha(color, 0.02)}), ${NIGHT_PLATE}`,
+        boxShadow: active || isNext ? `0 0 0 4px ${withAlpha(color, 0.12)}, 0 0 34px ${withAlpha(color, 0.35)}` : undefined,
+      }}
     >
       <button
         type="button"
@@ -146,8 +153,9 @@ export function PathGraph({ path, done, next, finish }: Props) {
   const numbers = new Map(path.chapters.flatMap((c) => c.lessons).map((id, i) => [id, i + 1]));
 
   return (
-    <>
-      <nav aria-label="Chapters" className="scroll-thin sticky top-0 z-20 -mx-5 overflow-x-auto border-b border-zinc-800 bg-[var(--canvas)] px-5 py-2.5 sm:-mx-8 sm:px-8">
+    // Clipped, not hidden: a hidden overflow would stop the bar from sticking.
+    <Night stars className="overflow-clip rounded-3xl px-4 pb-12 sm:px-8">
+      <nav aria-label="Chapters" className="scroll-thin sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-zinc-800 bg-[var(--canvas)] px-4 py-2.5 sm:-mx-8 sm:px-8">
         <ol className="mx-auto flex w-max items-center">
           {path.chapters.map((c, i) => (
             <li key={c.title} className="flex items-center">
@@ -179,7 +187,7 @@ export function PathGraph({ path, done, next, finish }: Props) {
               ])}
             </linearGradient>
           </defs>
-          <path d={trail.trunk} fill="none" strokeWidth={4} style={{ stroke: "var(--color-zinc-800)" }} />
+          <path d={trail.trunk} fill="none" strokeWidth={3} style={{ stroke: "var(--color-zinc-700)" }} />
           {trail.branches.map(({ d, end, chapter }, i) => (
             <g key={i}>
               <motion.path
@@ -192,17 +200,15 @@ export function PathGraph({ path, done, next, finish }: Props) {
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, ease: "easeOut" }}
               />
-              <circle cx={end.x} cy={end.y} r={4} fill={colors[chapter]} />
+              <circle cx={end.x} cy={end.y} r={4} fill={colors[chapter]} stroke={colors[chapter]} strokeWidth={11} strokeOpacity={0.25} />
             </g>
           ))}
-          <motion.path d={trail.trunk} fill="none" stroke={`url(#${gradient})`} strokeWidth={4} strokeLinecap="round" style={{ pathLength: reduceMotion ? 1 : drawn }} />
+          {[[18, 0.1], [9, 0.22], [3.5, 1]].map(([thick, opacity]) => (
+            <motion.path key={thick} d={trail.trunk} fill="none" stroke={`url(#${gradient})`} strokeWidth={thick} strokeOpacity={opacity} style={{ pathLength: reduceMotion ? 1 : drawn }} />
+          ))}
           {!reduceMotion &&
             trail.trunk &&
-            Array.from({ length: lights }, (_, i) => (
-              <circle key={i} r={5} strokeWidth={7} strokeOpacity={0.25} style={{ fill: "var(--color-zinc-50)", stroke: "var(--color-zinc-50)" }}>
-                <animateMotion dur={`${lightTime}s`} begin={`${(-lightTime * i) / lights}s`} repeatCount="indefinite" path={trail.trunk} />
-              </circle>
-            ))}
+            Array.from({ length: lights }, (_, i) => <Comet key={i} d={trail.trunk} color="#ffb648" seconds={lightTime} delay={(-lightTime * i) / lights} tail={130 / height} />)}
         </svg>
 
         {path.chapters.map((c, i) => (
@@ -243,6 +249,6 @@ export function PathGraph({ path, done, next, finish }: Props) {
           <div className="min-w-0 max-w-[52ch]">{finish}</div>
         </div>
       </div>
-    </>
+    </Night>
   );
 }

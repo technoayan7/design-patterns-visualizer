@@ -21,7 +21,7 @@ test("auto-play waits long enough to read a step", async ({ page }) => {
   await page.clock.runFor(4000);
   expect(step(page)).toBe("2");
   await page.clock.runFor(16000);
-  expect(Number(step(page))).toBeGreaterThan(2);
+  await expect.poll(() => Number(step(page))).toBeGreaterThan(2);
 });
 
 test("arrow keys scroll the notes and don't leave the lesson", async ({ page }) => {
@@ -200,4 +200,28 @@ test("accent text is readable in the light theme, in every category", async ({ p
     });
     expect(contrast, id).toBeGreaterThan(4.5);
   }
+});
+
+test("a box changes when the light reaches it, not before", async ({ page }) => {
+  await openLesson(page, "/lessons/load-balancer?step=3");
+  const served = page.locator('.react-flow__node:has-text("server-1")').getByText(/^\d+$/).first();
+  await expect(served).toHaveText("0");
+  await page.getByRole("button", { name: "0.5x" }).click(); // more time to look
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(500);
+  await expect(served).toHaveText("0", { timeout: 1 });
+  await expect(page.locator('.react-flow__node:has-text("server-1")').getByText("1", { exact: true })).toBeVisible();
+});
+
+test("with reduced motion, lights stand still and boxes change at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openLesson(page, "/lessons/load-balancer?step=3");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator('.react-flow__node:has-text("server-1")').getByText("1", { exact: true })).toBeVisible({ timeout: 700 });
+  const label = page.locator(".react-flow__edge text", { hasText: "req-1" });
+  await expect(label).toBeVisible();
+  await page.waitForTimeout(400);
+  const before = await label.boundingBox();
+  await page.waitForTimeout(400);
+  expect(await label.boundingBox()).toEqual(before);
 });

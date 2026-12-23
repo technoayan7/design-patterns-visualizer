@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { drawUrl, mockUrl, practiceUrl } from "../../lib/site";
 import { LEVEL_META, TONE_COLOR, ink, withAlpha } from "../../lib/theme";
+import { Comet } from "../night/Comet";
+import { Night } from "../night/Night";
 
 const LEVEL = LEVEL_META.beginner;
 
@@ -26,8 +28,8 @@ const Clock = () => (
     <p className="mt-2 text-[14px] text-zinc-400">left to go deeper</p>
     <div className="mt-4 flex gap-1.5">
       {PARTS.map(([minutes, color], i) => (
-        <span key={i} className="h-2 overflow-hidden rounded-full bg-zinc-700" style={{ flex: minutes }}>
-          <span className="block h-full rounded-full" style={{ background: color, width: i < 3 ? "100%" : i === 3 ? "38%" : 0 }} />
+        <span key={i} className="h-2 rounded-full bg-zinc-700" style={{ flex: minutes }}>
+          <span className="block h-full rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}`, width: i < 3 ? "100%" : i === 3 ? "38%" : 0 }} />
         </span>
       ))}
     </div>
@@ -41,11 +43,13 @@ const BOXES = [
 ];
 const Drawing = () => (
   <svg viewBox="0 36 280 88" className="w-full max-w-[290px]">
+    <path d="M80 68H100" strokeWidth={9} strokeOpacity={0.2} stroke={TONE_COLOR.success} />
     <path d="M80 68H100" strokeWidth={2} stroke={TONE_COLOR.success} />
+    <Comet d="M80 68H100" color={TONE_COLOR.success} seconds={1.8} size={0.7} tail={0.6} />
     <path d="M176 68H196" strokeWidth={2} strokeDasharray="4 4" stroke={TONE_COLOR.danger} />
     {BOXES.map((b) => (
       <g key={b.name}>
-        <rect x={b.x} y={b.y} width={76} height={40} rx={10} strokeWidth={2} stroke={b.color} strokeDasharray={b.missing ? "5 4" : undefined} style={{ fill: b.missing ? withAlpha(b.color, 0.08) : "var(--color-zinc-900)" }} />
+        <rect x={b.x} y={b.y} width={76} height={40} rx={10} strokeWidth={2} stroke={b.color} strokeDasharray={b.missing ? "5 4" : undefined} style={{ fill: withAlpha(b.color, b.missing ? 0.08 : 0.16) }} />
         <text x={b.x + 38} y={b.y + 25} textAnchor="middle" fontSize={13} fontWeight={600} style={{ fill: "var(--color-zinc-100)" }}>
           {b.name}
         </text>
@@ -70,9 +74,9 @@ export function PracticeWays() {
       {WAYS.map((way) => (
         <li key={way.title}>
           <a href={way.href} className="group block h-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition-colors hover:border-zinc-600">
-            <div aria-hidden className="grid h-[176px] place-items-center border-b border-zinc-800 bg-zinc-800/30 px-5">
+            <Night stars aria-hidden className="grid h-[176px] place-items-center px-5">
               {way.picture}
-            </div>
+            </Night>
             <div className="px-5 py-4">
               <span className="flex items-center justify-between gap-3 text-[16px] font-semibold text-zinc-100">
                 {way.title}

@@ -3,7 +3,8 @@
 @import "@xyflow/react/dist/style.css";
 @import "tailwindcss";
 
-@custom-variant light (&:where(.light, .light *));
+/* Not inside a window into the night: that stays dark in the light theme. */
+@custom-variant light (&:where(.light, .light *):not(:where(.night, .night *)));
 /* A phone held sideways. The same query is in useMediaQuery.ts. */
 @custom-variant sideways (@media (orientation: landscape) and (max-width: 1023px) and (max-height: 500px));
 
@@ -120,6 +121,40 @@
   --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.85);
   --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.9);
   --packet-label-bg: rgb(9 9 11 / 0.92);
+}
+
+/* Inside every diagram, whatever the theme of the page. Not in the theme picker. */
+[data-theme="night"] {
+  --color-zinc-50: #ffffff;
+  --color-zinc-100: #f1f6ff;
+  --color-zinc-200: #dde7fb;
+  --color-zinc-300: #c3d0ea;
+  --color-zinc-400: #a3b5d6;
+  --color-zinc-500: #8699bf;
+  --color-zinc-600: #56699a;
+  --color-zinc-700: #33446b;
+  --color-zinc-800: #1f2d4d;
+  --color-zinc-900: #0f1a30;
+  --color-zinc-950: #0a1222;
+  --canvas: #070b16;
+  --node-border: rgb(110 145 210 / 0.35);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.8);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.8);
+  --packet-label-bg: rgb(7 11 22 / 0.94);
+  --ink-min: 0.76;
+}
+
+.night {
+  background-color: var(--canvas);
+}
+
+/* Star dust for windows without a camera. Two sizes, repeated with different steps, so no pattern shows. */
+.night-stars {
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, rgb(190 212 255 / 0.6), transparent), radial-gradient(1px 1px at 141px 97px, rgb(190 212 255 / 0.4), transparent),
+    radial-gradient(1.4px 1.4px at 87px 163px, rgb(190 212 255 / 0.5), transparent), radial-gradient(1.6px 1.6px at 201px 31px, rgb(190 212 255 / 0.35), transparent),
+    radial-gradient(1px 1px at 61px 219px, rgb(190 212 255 / 0.5), transparent);
+  background-size: 173px 191px, 229px 211px, 263px 283px, 311px 257px, 197px 331px;
 }
 
 [data-theme="light"] {
@@ -251,17 +286,224 @@ body,
 
 .edge-chaos path,
 path.edge-chaos {
-  animation: chaos-dash 0.9s linear infinite;
+  animation: dash-loop 0.9s linear infinite;
 }
 
 .edge-live path,
 path.edge-live {
-  animation: chaos-dash 0.6s linear infinite;
+  animation: dash-loop 0.6s linear infinite;
 }
 
-@keyframes chaos-dash {
+.edge-lights {
+  animation: dash-loop 0.7s linear infinite;
+}
+
+.edge-lights-slow {
+  animation: dash-loop 2.6s linear infinite;
+}
+
+@keyframes dash-loop {
   to {
     stroke-dashoffset: var(--dash-loop);
+  }
+}
+
+/* ── A part of a system that is at work ──────────────────────────────── */
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* When a light arrives, it runs once round the edge of the box. */
+.sweep {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2.5px;
+  pointer-events: none;
+  background: conic-gradient(from calc(var(--sweep) - 90deg), transparent 55%, var(--c) 85%, #fff 98%, transparent);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: sweep 1.05s var(--wake, 0ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes sweep {
+  from {
+    --sweep: 0deg;
+    opacity: 0;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    --sweep: 400deg;
+    opacity: 0;
+  }
+}
+
+/* The core of a part: a small round machine. Its ring turns and its icon moves while it works. */
+.machine {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 7%, transparent));
+}
+.machine[data-on]::before,
+.machine[data-on]::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+}
+.machine[data-on]::before {
+  inset: -4px;
+  background: conic-gradient(transparent 20%, var(--c) 88%, #fff 97%, transparent);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation:
+    appear 0.3s var(--wake) forwards,
+    turn 1.8s linear infinite;
+}
+.machine[data-on]::after {
+  z-index: -1;
+  inset: -16px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 60%, transparent), transparent);
+  animation: breathe 2.2s var(--wake) ease-in-out infinite;
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.machine[data-on] svg {
+  overflow: visible;
+}
+/* Its parts light up one after the other. */
+.machine[data-on][data-motion="blink"] svg > * {
+  animation: part-blink 1.2s calc(var(--wake) + var(--i, 0) * 0.16s) ease-in-out infinite;
+}
+.machine svg > :nth-child(2) {
+  --i: 1;
+}
+.machine svg > :nth-child(3) {
+  --i: 2;
+}
+.machine svg > :nth-child(4) {
+  --i: 3;
+}
+.machine svg > :nth-child(5) {
+  --i: 4;
+}
+.machine svg > :nth-child(n + 6) {
+  --i: 5;
+}
+@keyframes part-blink {
+  0%,
+  60%,
+  100% {
+    stroke: var(--c);
+  }
+  25% {
+    stroke: #fff;
+  }
+}
+.machine[data-on][data-motion="flow"] svg > * {
+  stroke-dasharray: 5 3;
+  animation: part-flow 0.7s var(--wake) linear infinite;
+}
+@keyframes part-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.machine[data-on][data-motion="spin"] svg {
+  animation: turn 4s var(--wake) linear infinite;
+}
+.machine[data-on][data-motion="tick"] svg > :nth-child(2) {
+  transform-origin: 12px 14px;
+  animation: turn 1.6s var(--wake) linear infinite;
+}
+.machine[data-on][data-motion="swing"] svg {
+  animation: part-swing 1.6s var(--wake) ease-in-out infinite;
+}
+@keyframes part-swing {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  8%,
+  24% {
+    transform: rotate(-11deg);
+  }
+  16%,
+  32% {
+    transform: rotate(11deg);
+  }
+}
+.machine[data-on][data-motion="fly"] svg {
+  animation: part-fly 1.5s var(--wake) ease-in-out infinite;
+}
+@keyframes part-fly {
+  50% {
+    transform: translate(1.5px, -2.5px);
+  }
+}
+.machine[data-on][data-motion="drive"] svg {
+  animation: part-drive 1.4s var(--wake) ease-in-out infinite;
+}
+@keyframes part-drive {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2.5px);
+  }
+}
+.machine[data-on][data-motion="beat"] svg {
+  animation: part-beat 1.3s var(--wake) ease-in-out infinite;
+}
+@keyframes part-beat {
+  35% {
+    transform: scale(1.18);
+  }
+}
+
+/* The dot of a part that is up. */
+.alive {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+/* A load bar with work running through it. */
+.load-flow {
+  background-image: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
+  background-size: 60px 100%;
+  animation: load-flow 0.9s linear infinite;
+}
+@keyframes load-flow {
+  to {
+    background-position-x: 60px;
   }
 }
 
@@ -269,19 +511,125 @@ kbd {
   font-family: var(--font-mono);
 }
 
-/* Test drive of a drawing: a light runs along a line, and a box in trouble shakes. */
-@keyframes line-light {
+/* A light with a tail on an SVG line, see Comet.tsx. */
+.comet {
+  animation: comet-show var(--seconds) var(--delay) linear var(--times) both;
+}
+.comet path {
+  animation: comet-run var(--seconds) var(--delay) ease-in-out var(--times) both;
+}
+@keyframes comet-run {
   from {
-    offset-distance: 0%;
+    stroke-dashoffset: var(--from);
   }
   to {
-    offset-distance: 100%;
+    stroke-dashoffset: var(--to);
   }
 }
-.line-light {
-  animation: line-light 0.6s ease-in-out both;
-  filter: drop-shadow(0 0 6px currentColor);
+@keyframes comet-show {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
 }
+/* A circle that opens where a light arrives. */
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 0.8s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.1);
+    stroke-width: 14px;
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1);
+    stroke-width: 0.5px;
+    opacity: 0;
+  }
+}
+
+/* Small pictures of a diagram: a light on every line. */
+.mini-light {
+  animation: mini-light 1.9s ease-in-out infinite both;
+}
+@keyframes mini-light {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* A row of steps: one light goes from step to step, and each one lights up when it comes by. */
+.step-light {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 9999px;
+  background: #fffaf0;
+  box-shadow:
+    0 0 10px 3px var(--c),
+    0 0 26px 8px var(--c);
+  opacity: 0;
+  animation: step-light var(--seconds) var(--delay) linear infinite;
+}
+@keyframes step-light {
+  0% {
+    left: var(--x0);
+    top: var(--y0);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  17%,
+  100% {
+    left: var(--x);
+    top: var(--y);
+    opacity: 0;
+  }
+}
+.step-stop {
+  animation: step-stop var(--seconds) var(--delay) ease-out infinite;
+}
+@keyframes step-stop {
+  0%,
+  28%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  4% {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--c) 20%, transparent),
+      0 0 34px color-mix(in srgb, var(--c) 75%, transparent);
+  }
+}
+
+/* A box in trouble shakes. */
 @keyframes box-hurt {
   20%,
   60% {
@@ -294,7 +642,9 @@ kbd {
 }
 .box-hurt {
   animation: box-hurt 0.45s ease-in-out;
-  box-shadow: 0 0 26px rgb(239 68 68 / 0.45);
+  box-shadow:
+    0 0 0 4px rgb(239 68 68 / 0.16),
+    0 0 34px rgb(239 68 68 / 0.6);
 }
 
 /* The lesson map: the next lesson breathes, a new light flashes once, and the path flows. */
@@ -334,6 +684,7 @@ kbd {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
   }
 }

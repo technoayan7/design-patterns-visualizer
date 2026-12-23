@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Package } from "lucide-react";
 import { SPRING, ink, withAlpha } from "../../lib/theme";
 import { Handles } from "./Handles";
+import { Shell } from "./Shell";
 import { useStage, type PayloadFlowNode } from "./flowTypes";
+import { useWake } from "./wake";
 
 const BAND = 18;
 const CORE_W = 236;
@@ -38,20 +40,11 @@ function PayloadNodeImpl({ data }: NodeProps<PayloadFlowNode>) {
   const n = data.layers.length;
   const width = CORE_W + n * BAND * 2;
   const height = CORE_H + n * BAND * 2;
-  const isActive = data.emphasis === "active";
+  const wake = useWake(data.arrival);
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, scale: 0.7 }}
-        animate={{ opacity: data.emphasis === "dim" ? 0.6 : 1, scale: 1 }}
-        transition={SPRING}
-        className="rounded-2xl border bg-zinc-900/80 p-3 backdrop-blur-md"
-        style={{
-          borderColor: isActive ? withAlpha(accent, 0.7) : "var(--node-border)",
-          boxShadow: isActive ? `0 0 32px -6px ${withAlpha(accent, 0.6)}, var(--shadow-card)` : "var(--shadow-card)",
-        }}
-      >
+      <Shell color={accent} emphasis={data.emphasis} arrival={data.arrival} wake={wake} className="rounded-2xl p-3">
         <div className="mb-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Package size={14} color={ink(accent)} />
@@ -94,7 +87,7 @@ function PayloadNodeImpl({ data }: NodeProps<PayloadFlowNode>) {
             transition={SPRING}
             className="absolute grid place-items-center rounded-lg border border-zinc-700/80 bg-zinc-950/90 px-2"
           >
-            <code className="truncate font-mono text-[11.5px] text-emerald-300/90 light:text-emerald-700">{data.core}</code>
+            <code className="truncate font-mono text-[11.5px] text-emerald-300/90">{data.core}</code>
           </motion.div>
         </motion.div>
 
@@ -106,7 +99,7 @@ function PayloadNodeImpl({ data }: NodeProps<PayloadFlowNode>) {
             fnv1a <span className="text-zinc-100"><Flash value={data.hash} color={accent} /></span>
           </span>
         </div>
-      </motion.div>
+      </Shell>
       <Handles />
     </>
   );

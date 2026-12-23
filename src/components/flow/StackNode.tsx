@@ -1,12 +1,15 @@
 import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { partColor } from "../../lib/night";
 import { SPRING, TONE_COLOR, ink, toneColor, withAlpha } from "../../lib/theme";
 import { STACK, stackGap } from "../../patterns/layout";
 import type { LayerState } from "../../patterns/types";
-import { ICONS } from "./icons";
+import { Machine } from "../night/Machine";
 import { Handles } from "./Handles";
+import { Shell } from "./Shell";
 import { useStage, type StackFlowNode } from "./flowTypes";
+import { useWake } from "./wake";
 
 /** Plane footprint before the isometric tilt; the tilt makes it ~1.1× wider and half as tall. */
 const PLANE_W = 150;
@@ -27,27 +30,18 @@ const STATE_STYLE: Record<LayerState, { label: string; color?: string }> = {
  * Labels stay flat on the right so they remain readable.
  */
 function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
-  const { accent } = useStage();
-  const color = data.tone ? toneColor(data.tone, accent) : accent;
-  const Icon = ICONS[data.icon];
+  const { accent, anti } = useStage();
+  const color = data.tone ? toneColor(data.tone, accent) : anti ? accent : partColor(data.icon);
   const n = data.layers.length;
   const gap = stackGap(data.spread);
   const stackH = STACK.plane + Math.max(0, n - 1) * gap;
-  const isDim = data.emphasis === "dim";
+  const wake = useWake(data.arrival);
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, scale: 0.7, y: 18 }}
-        animate={{ opacity: isDim ? 0.6 : 1, scale: 1, y: 0 }}
-        transition={SPRING}
-        className="relative rounded-2xl border bg-zinc-900/60 backdrop-blur-md"
-        style={{ width: STACK.w, borderColor: data.emphasis === "active" ? withAlpha(color, 0.6) : "var(--node-border)", boxShadow: "var(--shadow-card)" }}
-      >
+      <Shell color={color} emphasis={data.emphasis} arrival={data.arrival} wake={wake} width={STACK.w}>
         <div className="flex items-center gap-2.5 px-3" style={{ height: STACK.head }}>
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: withAlpha(color, 0.14), border: `1px solid ${withAlpha(color, 0.35)}` }}>
-            <Icon size={15} color={ink(color)} />
-          </div>
+          <Machine icon={data.icon} color={color} on={data.emphasis === "active"} wake={wake} size={32} />
           <div className="min-w-0">
             <div className="truncate text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: ink(color) }}>
               {data.caption}
@@ -79,9 +73,9 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
                     className="h-full w-full rounded-xl"
                     initial={false}
                     animate={{
-                      background: `linear-gradient(135deg, ${withAlpha(tint, focused ? 0.55 : 0.28)}, ${withAlpha(tint, focused ? 0.25 : 0.08)})`,
-                      borderColor: withAlpha(tint, focused ? 0.95 : 0.5),
-                      boxShadow: focused ? `0 0 28px ${withAlpha(tint, 0.6)}` : `0 6px 14px rgba(0,0,0,0.25)`,
+                      background: `linear-gradient(135deg, ${withAlpha(tint, focused ? 0.75 : 0.34)}, ${withAlpha(tint, focused ? 0.35 : 0.1)})`,
+                      borderColor: withAlpha(tint, focused ? 1 : 0.7),
+                      boxShadow: focused ? `0 0 50px ${withAlpha(tint, 0.75)}` : `0 0 22px ${withAlpha(tint, 0.16)}`,
                     }}
                     transition={{ duration: 0.4 }}
                     style={{ borderWidth: 1.5, borderStyle: removed ? "dashed" : "solid" }}
@@ -117,7 +111,7 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
             );
           })}
         </motion.div>
-      </motion.div>
+      </Shell>
       <Handles />
     </>
   );

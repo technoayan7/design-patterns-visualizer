@@ -55,6 +55,20 @@ export function frameView(whole: Box, area: Box, focus?: Box): View {
   return { x: area.x + area.width / 2 - cx * zoom, y: area.y + area.height / 2 - cy * zoom, zoom };
 }
 
+/** How far the camera leans towards the focus, when it can. */
+const LEAN = 0.22;
+
+/** The view of a whole diagram, moved a little towards the focus. It only uses free space, so nothing leaves the screen. */
+export function leanView(whole: Box, area: Box, focus: Box): View {
+  const view = frameView(whole, area);
+  const shift = (areaSize: number, wholeStart: number, wholeSize: number, start: number, size: number) => {
+    const free = Math.max(0, (areaSize - wholeSize * view.zoom) / 2);
+    const wanted = (wholeStart + wholeSize / 2 - start - size / 2) * view.zoom * LEAN;
+    return Math.min(free, Math.max(-free, wanted));
+  };
+  return { ...view, x: view.x + shift(area.width, whole.x, whole.width, focus.x, focus.width), y: view.y + shift(area.height, whole.y, whole.height, focus.y, focus.height) };
+}
+
 /** True when all of `box` is on screen, at any size. */
 export function shows(view: View, area: Box, box: Box): boolean {
   const left = box.x * view.zoom + view.x;

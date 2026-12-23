@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { designOf, pairOf } from "../src/lib/draw";
-import { PALETTE } from "../src/lib/themeMode";
 import { CHALLENGES } from "../src/patterns/challenges";
 import { LESSONS } from "../src/patterns/catalog";
 import { urlShortener } from "../src/patterns/urlShortener";
@@ -113,14 +112,15 @@ test("map: on a phone, tapping a star flies to it", async ({ page }) => {
   await expect(star(page, "saga")).toBeInViewport();
 });
 
-test("map: the lines change with the theme you pick", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/map");
-  const line = page.getByLabel("Map of all lessons").locator("svg path[stroke]").first();
-  await expect(line).toHaveAttribute("stroke", PALETTE.charcoal.idleEdge);
-  await page.getByRole("button", { name: "Choose a theme" }).click();
-  await page.getByRole("button", { name: "Light", exact: true }).click();
-  await expect(line).toHaveAttribute("stroke", PALETTE.light.idleEdge);
+test("diagrams are at night in every theme, and the page around them is not", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const back = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  for (const path of ["/map", "/zoom", "/lessons/observer", "/draw?lesson=urlShortener"]) {
+    await page.goto(path);
+    await expect(page.locator(".night .react-flow")).toHaveCount(1);
+    expect(await back(".night")).toBe("rgb(7, 11, 22)");
+    expect(await back("html")).toBe("rgb(244, 244, 245)");
+  }
 });
 
 /** Draws the given boxes and lines on the board. */

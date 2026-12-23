@@ -92,13 +92,15 @@ function useHover() {
 
 const DoneMark = () => <Check size={16} className="shrink-0 text-emerald-400 light:text-emerald-600" aria-label="Done" />;
 
+const nightGlow = (color: string) => `radial-gradient(circle at 50% 50%, ${withAlpha(color, 0.28)}, transparent 75%)`;
+
 /** A large card with the diagram on top. */
 function BigLessonLink({ lesson, isDone }: { lesson: LessonInfo; isDone: boolean }) {
   const { active, handlers } = useHover();
   const { color, label } = CATEGORY_META[lesson.category];
   return (
     <a href={lessonUrl(lesson.id)} {...handlers} className="flex h-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition-colors hover:border-zinc-600 sm:flex-col">
-      <span className="grid shrink-0 place-items-center px-2.5 py-5" style={{ background: withAlpha(color, 0.1) }}>
+      <span data-theme="night" className="night grid shrink-0 place-items-center px-2.5 py-5" style={{ backgroundImage: nightGlow(color) }}>
         <MiniPreview preview={lesson.preview} color={color} active={active} tinted className="h-[56px] w-[92px] sm:h-[104px] sm:w-[174px]" />
       </span>
       <span className="min-w-0 self-center px-4 py-3.5 sm:self-auto sm:px-5 sm:py-4">
@@ -128,7 +130,7 @@ function LessonLink({ lesson, isDone }: { lesson: LessonInfo; isDone: boolean })
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-zinc-400">{lesson.tagline}</span>
       </span>
-      <span className="grid shrink-0 place-items-center px-3" style={{ background: withAlpha(color, 0.1) }}>
+      <span data-theme="night" className="night grid shrink-0 place-items-center px-3" style={{ backgroundImage: nightGlow(color) }}>
         <MiniPreview preview={lesson.preview} color={color} active={active} tinted />
       </span>
     </a>

@@ -37,8 +37,9 @@ function dressUp({ title, text, color, label, site }) {
   style.textContent = `
     header, aside, .react-flow__panel, main > :not(:has(.react-flow)) { display: none !important }
     #root > div { padding: ${tall ? "0 0 0 500px" : "236px 0 0"}; box-sizing: border-box; width: 1200px; height: 630px }
-    .react-flow__node [style*="opacity: 0.6"] { opacity: 1 !important }
-    main .absolute.inset-0:has(+ .react-flow, + .absolute) { display: none }
+    .react-flow__node [style*="opacity: 0.7"] { opacity: 1 !important }
+    html, body, #root > div { background: #070b16 !important }
+    .react-flow canvas { opacity: 0.8 }
     #card { position: fixed; inset: 0 0 auto; padding: 44px 56px 0; z-index: 99; font-family: Inter, sans-serif; color: #fafafa; border-top: 8px solid ${color} }
     #card p { margin: 0 } #card .row { display: flex; justify-content: space-between; font-size: 24px; font-weight: 500; color: #a1a1aa }
     #card h1 { margin: 20px 0 8px; font-size: 60px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap }

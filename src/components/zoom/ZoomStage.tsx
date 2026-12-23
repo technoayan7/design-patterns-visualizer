@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, ViewportPortal, getViewportForBounds, useNodesInitialized, useNodesState, useReactFlow, type Viewport } from "@xyflow/react";
+import { ReactFlow, ReactFlowProvider, ViewportPortal, getViewportForBounds, useNodesInitialized, useNodesState, useReactFlow, type Viewport } from "@xyflow/react";
 import { motion, useIsPresent, usePresenceData, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { withAlpha } from "../../lib/theme";
-import { PALETTE, modeOf, useTheme } from "../../lib/themeMode";
 import type { SimStep } from "../../patterns/types";
+import { Stars } from "../night/Stars";
 import { StageContext, toFlow, type FlowNode } from "../flow/flowTypes";
 import { edgeTypes, nodeTypes } from "../flow/nodeTypes";
 
@@ -25,6 +25,8 @@ interface Props {
   /** Changes with every step, so its messages are sent again. */
   stepKey: string;
   accent: string;
+  /** Lines that lights have used before. */
+  travelled: ReadonlySet<string>;
   /** The flight that brings you here. */
   arrival: Flight;
   /** Boxes you can go into. */
@@ -33,10 +35,8 @@ interface Props {
   label: string;
 }
 
-function Stage({ step, stepKey, accent, arrival, doors, onEnter, label }: Props) {
-  const { theme } = useTheme();
-  const palette = PALETTE[theme];
-  const flow = useMemo(() => toFlow(step, stepKey, accent, palette.idleEdge), [step, stepKey, accent, palette.idleEdge]);
+function Stage({ step, stepKey, accent, travelled, arrival, doors, onEnter, label }: Props) {
+  const flow = useMemo(() => toFlow(step, stepKey, accent, travelled), [step, stepKey, accent, travelled]);
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(flow.nodes);
   const { getNodes, getNodesBounds, setViewport } = useReactFlow();
   const initialized = useNodesInitialized();
@@ -121,12 +121,12 @@ function Stage({ step, stepKey, accent, arrival, doors, onEnter, label }: Props)
       zoomOnDoubleClick={false}
       preventScrolling={false}
       disableKeyboardA11y
-      forceColorMode={modeOf(theme)}
+      forceColorMode="dark"
       attributionPosition="bottom-left"
       className="!bg-transparent"
       aria-label={label}
     >
-      <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color={palette.dots} />
+      <Stars lit={step.active} color={accent} />
       <ViewportPortal>
         {present &&
           doors.map(({ box: id, label: name }) => {

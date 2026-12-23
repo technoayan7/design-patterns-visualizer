@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { useEffect, useId, useState, type CSSProperties } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, useVelocity, type MotionValue } from "framer-motion";
 import { ArrowRight, Check, Pause, Play } from "lucide-react";
+import { NIGHT_PLATE } from "../../lib/night";
 import { useProgress } from "../../lib/progress";
 import { lessonUrl } from "../../lib/site";
-import { SPRING, ink, withAlpha } from "../../lib/theme";
+import { SPRING, ink } from "../../lib/theme";
 import { lessonInfo } from "../../patterns/catalog";
+import { Night } from "../night/Night";
 import { CYCLE } from "./content";
 
 const N = CYCLE.length;
@@ -26,6 +28,17 @@ function arc(from: number, to: number) {
     const { x, y } = onRing(from + ((to - from) * i) / POINTS);
     return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ");
+}
+
+const TAIL = 14;
+
+/** One piece of the tail: where the light was a moment ago. It hides behind the light when that stands still. */
+function TailDot({ place, speed, back, color }: { place: MotionValue<number>; speed: MotionValue<number>; back: number; color: string }) {
+  const was = useTransform([place, speed], ([p, v]: number[]) => p - v * back * 0.013);
+  const cx = useTransform(was, (p) => onRing(p).x);
+  const cy = useTransform(was, (p) => onRing(p).y);
+  const share = 1 - back / (TAIL + 1);
+  return <motion.circle cx={cx} cy={cy} r={2 + 6 * share} fill={color} opacity={0.55 * share} />;
 }
 
 /** The software cycle as a loop: a dot travels round it and explains each stage it reaches. */
@@ -52,6 +65,8 @@ export function CycleGraph() {
   }, [current, place, reduceMotion]);
   const x = useTransform(place, (p) => onRing(p).x);
   const y = useTransform(place, (p) => onRing(p).y);
+  const speed = useVelocity(place);
+  const glow = useId();
 
   const pick = (i: number) => {
     setPlaying(false);
@@ -59,25 +74,28 @@ export function CycleGraph() {
   };
 
   return (
-    <div className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <Night stars className="grid items-center gap-x-12 gap-y-8 rounded-3xl px-5 pb-6 pt-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="relative mx-auto w-full max-w-[640px]" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
         <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
-          <ellipse cx={RING.cx} cy={RING.cy} rx={RING.rx} ry={RING.ry} fill="none" strokeWidth={3} style={{ stroke: "var(--color-zinc-800)" }} />
+          <defs>
+            <radialGradient id={glow}>
+              <stop offset="0" stopColor={stage.color} stopOpacity={0.9} />
+              <stop offset="0.3" stopColor={stage.color} stopOpacity={0.35} />
+              <stop offset="1" stopColor={stage.color} stopOpacity={0} />
+            </radialGradient>
+          </defs>
           {CYCLE.map((s, i) => (
-            <motion.path
-              key={s.title}
-              d={arc(i, i + 1)}
-              fill="none"
-              stroke={s.color}
-              strokeWidth={3}
-              strokeLinecap="round"
-              initial={{ pathLength: 0, opacity: 0 }}
-              whileInView={{ pathLength: 1, opacity: i === current ? 1 : 0.45 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.12 * i, opacity: { duration: 0.3 } }}
-            />
+            <motion.g key={s.title} initial={{ opacity: 0 }} whileInView={{ opacity: i === current ? 1 : 0.55 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i === current ? 0 : 0.08 * i }}>
+              {[16, 8].map((width, k) => (
+                <path key={width} d={arc(i, i + 1)} fill="none" stroke={s.color} strokeWidth={width} strokeOpacity={[0.07, 0.16][k]} />
+              ))}
+              <path d={arc(i, i + 1)} fill="none" stroke={s.color} strokeWidth={2.5} />
+              {!reduceMotion && <path d={arc(i, i + 1)} fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" strokeDasharray="0 32" className="star-thread" strokeOpacity={0.8} />}
+            </motion.g>
           ))}
-          <motion.circle cx={x} cy={y} r={46} fill={withAlpha(stage.color, 0.18)} />
+          {!reduceMotion && Array.from({ length: TAIL }, (_, i) => <TailDot key={i} place={place} speed={speed} back={TAIL - i} color={stage.color} />)}
+          <motion.circle cx={x} cy={y} r={88} fill={`url(#${glow})`} />
+          <motion.circle cx={x} cy={y} r={7} fill="#fffaf0" />
         </svg>
 
         {CYCLE.map((s, i) => {
@@ -99,8 +117,10 @@ export function CycleGraph() {
               style={{ left: `${(at.x / VIEW.w) * 100}%`, top: `${(at.y / VIEW.h) * 100}%` }}
             >
               <span
-                className="grid size-11 place-items-center rounded-2xl border-2 transition-colors duration-300 sm:size-14"
-                style={{ borderColor: s.color, background: active ? s.color : "var(--color-zinc-900)", color: active ? "#0b0b0d" : ink(s.color) }}
+                className="machine size-11 transition-transform duration-300 sm:size-14"
+                data-on={active || undefined}
+                data-motion="beat"
+                style={{ "--c": s.color, "--wake": "600ms", color: ink(s.color), backgroundColor: NIGHT_PLATE } as CSSProperties}
               >
                 <Icon size={22} aria-hidden />
               </span>
@@ -150,6 +170,6 @@ export function CycleGraph() {
           </motion.div>
         </AnimatePresence>
       </div>
-    </div>
+    </Night>
   );
 }

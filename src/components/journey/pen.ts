@@ -1,4 +1,5 @@
 import { clamp } from "../../journey/foodOrder";
+import { NIGHT, NIGHT_PLATE } from "../../lib/night";
 import { withAlpha } from "../../lib/theme";
 
 /** Small drawing tools for the night canvas. Glows are ready-made pictures and wide soft lines, because real blur is slow. */
@@ -8,8 +9,8 @@ export interface Point {
   y: number;
 }
 
-export const NIGHT = "#070b16";
-export const PLATE = "#0d1628";
+export { NIGHT };
+export const PLATE = NIGHT_PLATE;
 export const WHITE = "#f1f6ff";
 export const SOFT = "#9fb2d4";
 export const DIM = "#2a3a5c";
@@ -42,6 +43,26 @@ export function glow(g: Pen, x: number, y: number, r: number, color: string, alp
   g.globalAlpha *= clamp(alpha);
   g.drawImage(glowOf(color), x - r, y - r, r * 2, r * 2);
   g.restore();
+}
+
+const rest = (n: number, by: number) => ((n % by) + by) % by;
+
+/** Dust in three depths. Near dust moves more than far dust, and stretches when the camera flies: `before` is where it was a moment ago. */
+export function dust(g: Pen, width: number, height: number, camera: Point, before: Point, t = 0) {
+  g.lineCap = "round";
+  for (let i = 0; i < 130; i++) {
+    const depth = 0.12 + ((i * 7) % 10) / 14;
+    const [a, b] = [Math.sin(i * 127.1) * 43758.5, Math.sin(i * 311.7) * 24634.6];
+    const x = rest(rest(a, 1) * (width + 80) - camera.x * depth, width + 80) - 40;
+    const y = rest(rest(b, 1) * (height + 80) - camera.y * depth, height + 80) - 40;
+    const [dx, dy] = [(camera.x - before.x) * depth * 1.6, (camera.y - before.y) * depth * 1.6];
+    g.strokeStyle = `rgb(190 212 255 / ${(0.16 + 0.5 * depth) * (0.7 + 0.3 * Math.sin(t * 1.3 + i))})`;
+    g.lineWidth = 0.7 + depth * 1.5;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + dx + 0.01, y + dy);
+    g.stroke();
+  }
 }
 
 export function disc(g: Pen, x: number, y: number, r: number, fill: string) {

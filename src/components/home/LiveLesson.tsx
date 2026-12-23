@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow } from "@xyflow/react";
+import { ReactFlow, ReactFlowProvider, useNodesState, useReactFlow } from "@xyflow/react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Pause, Play, RotateCcw, Zap } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { lessonUrl } from "../../lib/site";
 import { ANTI_COLOR, CATEGORY_META, ink, toneColor, withAlpha } from "../../lib/theme";
-import { PALETTE, modeOf, useTheme } from "../../lib/themeMode";
 import { buildSteps } from "../../patterns";
 import type { PatternDefinition, SimStep } from "../../patterns/types";
+import { Stars } from "../night/Stars";
 import { StageContext, toFlow, type FlowNode } from "../flow/flowTypes";
 import { edgeTypes, nodeTypes } from "../flow/nodeTypes";
 import { rich } from "../inspector/rich";
@@ -19,10 +19,8 @@ const BEATS = 2;
 const FIT = { padding: { x: "20px", y: "26px" }, maxZoom: 1.1 } as const;
 
 /** Only a picture: it never catches the wheel or a finger, so the page scrolls as usual. */
-function Diagram({ step, beat, accent }: { step: SimStep; beat: number; accent: string }) {
-  const { theme } = useTheme();
-  const palette = PALETTE[theme];
-  const flow = useMemo(() => toFlow(step, `${step.title}:${beat}`, accent, palette.idleEdge), [step, beat, accent, palette.idleEdge]);
+function Diagram({ step, beat, accent, alarm }: { step: SimStep; beat: number; accent: string; alarm: boolean }) {
+  const flow = useMemo(() => toFlow(step, `${step.title}:${beat}`, accent), [step, beat, accent]);
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(flow.nodes);
   const { fitView } = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
@@ -60,12 +58,12 @@ function Diagram({ step, beat, accent }: { step: SimStep; beat: number; accent: 
       zoomOnDoubleClick={false}
       preventScrolling={false}
       disableKeyboardA11y
-      forceColorMode={modeOf(theme)}
+      forceColorMode="dark"
       attributionPosition="bottom-left"
       className="pointer-events-none !bg-transparent [&_.react-flow__attribution]:pointer-events-auto"
       aria-label="Load Balancer diagram"
     >
-      <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color={palette.dots} />
+      <Stars lit={step.active} color={alarm ? ANTI_COLOR : accent} />
     </ReactFlow>
   );
 }
@@ -102,7 +100,7 @@ export function LiveLesson({ lesson }: { lesson: PatternDefinition }) {
   const alarm = broken && turn < 2;
 
   return (
-    <figure ref={frame} aria-label="A lesson you can try: Load Balancer" className="m-0 flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-700 bg-zinc-900/50 transition-colors duration-300" style={alarm ? { borderColor: ANTI_COLOR } : undefined}>
+    <figure ref={frame} data-theme="night" aria-label="A lesson you can try: Load Balancer" className="night m-0 flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-700 text-zinc-200 transition-colors duration-300" style={alarm ? { borderColor: ANTI_COLOR } : undefined}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-zinc-800 px-4 py-3 text-[14px] sm:px-5">
         <p className="mr-auto font-semibold text-zinc-100 max-sm:sr-only">{lesson.name}</p>
         {step.metrics?.slice(0, 2).map((m) => (
@@ -115,10 +113,10 @@ export function LiveLesson({ lesson }: { lesson: PatternDefinition }) {
         ))}
       </div>
 
-      <div className="relative min-h-0 flex-1" style={{ background: `radial-gradient(600px 320px at 50% 0%, ${withAlpha(alarm ? ANTI_COLOR : accent, alarm ? 0.16 : 0.09)}, transparent 75%)` }}>
+      <div className="relative min-h-0 flex-1">
         <StageContext.Provider value={{ accent, speed: 1, anti: false }}>
           <ReactFlowProvider key={String(phone)}>
-            <Diagram step={step} beat={beat} accent={accent} />
+            <Diagram step={step} beat={beat} accent={accent} alarm={alarm} />
           </ReactFlowProvider>
         </StageContext.Provider>
       </div>
