@@ -143,7 +143,7 @@ export function PlaybackDock({ playback, total, accent, compact, follow, onFollo
             className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12.5px] font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50"
           >
             {follow ? <Maximize size={15} /> : <Focus size={15} />}
-            {!compact && viewLabel}
+            {!compact && <span className="hidden @min-[660px]:inline">{viewLabel}</span>}
           </button>
         )}
 

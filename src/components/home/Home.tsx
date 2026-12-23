@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArrowRight, Moon, Sun, Workflow } from "lucide-react";
+import { ArrowRight, Workflow } from "lucide-react";
 import { REPO_URL, SITE_NAME, lessonUrl } from "../../lib/site";
 import { CATEGORY_META, TRACK_META } from "../../lib/theme";
-import { useThemeMode } from "../../lib/themeMode";
+import { useTheme } from "../../lib/themeMode";
 import { CATEGORIES, PATTERNS, getPattern } from "../../patterns";
 import { TRACKS, type PatternDefinition, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "../layout/MiniPreview";
+import { ThemePicker } from "../layout/ThemePicker";
 import { GrowingSystem } from "./GrowingSystem";
 
 const STARTING_POINTS: Array<{ goal: string; id: PatternId }> = [
@@ -50,8 +51,7 @@ function LessonLink({ pattern }: { pattern: PatternDefinition }) {
 }
 
 export function Home() {
-  const [theme, setTheme] = useThemeMode();
-  const nextTheme = theme === "dark" ? "light" : "dark";
+  const { theme, pick } = useTheme();
 
   return (
     <div className="min-h-full bg-[var(--canvas)] text-zinc-300">
@@ -61,14 +61,7 @@ export function Home() {
         <a href={REPO_URL} className="ml-auto rounded-lg px-3 py-2 text-[14px] text-zinc-300 hover:text-zinc-50">
           GitHub
         </a>
-        <button
-          type="button"
-          onClick={() => setTheme(nextTheme)}
-          aria-label={`Switch to ${nextTheme} mode`}
-          className="grid size-10 place-items-center rounded-xl text-zinc-400 hover:text-zinc-50"
-        >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
+        <ThemePicker theme={theme} onPick={pick} />
       </header>
 
       <main className="mx-auto max-w-[1240px] px-5 pb-20 sm:px-8">

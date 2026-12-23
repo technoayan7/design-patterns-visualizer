@@ -72,11 +72,11 @@ export function withAlpha(hex: string, alpha: number): string {
 }
 
 /**
- * A colour for text. Accents are picked to glow on black, so the light theme caps how bright
- * they may be (`--ink` in index.css). Keep the plain colour for borders, glows and bars.
+ * A colour for text. Accents are picked to glow, so each theme limits how dark or bright they
+ * may be as text (`--ink-min`, `--ink-max` in index.css). Keep the plain colour for borders, glows and bars.
  */
 export function ink(color: string): string {
-  return `oklch(from ${color} min(l, var(--ink)) c h)`;
+  return `oklch(from ${color} clamp(var(--ink-min), l, var(--ink-max)) c h)`;
 }
 
 export const SPRING = { type: "spring", stiffness: 350, damping: 30 } as const;
