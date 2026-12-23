@@ -1,4 +1,4 @@
-import type { Category, Tone, Track } from "../patterns/types";
+import type { Category, Level, Tone, Track } from "../patterns/types";
 
 export const CATEGORY_META: Record<Category, { label: string; color: string; track: Track }> = {
   principles: { label: "Principles", color: "#ec4899", track: "lld" },
@@ -50,6 +50,12 @@ export const TRACK_META: Record<
     compareHint: "the simple setup",
     state: "The system right now",
   },
+};
+
+export const LEVEL_META: Record<Level, { label: string; hint: string; color: string }> = {
+  beginner: { label: "Beginner", hint: "what it is and why", color: "#10b981" },
+  experienced: { label: "Experienced", hint: "using it in real code", color: "#0ea5e9" },
+  senior: { label: "Senior / Staff", hint: "scale, failures and judgement", color: "#a855f7" },
 };
 
 export const ANTI_COLOR = "#f43f5e";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { SPRING } from "../../lib/theme";
-import type { CodeSource, InterviewCard, Lang, PatternGuide, PatternId, SimStep, Track } from "../../patterns/types";
+import type { CodeSource, InterviewCard, Lang, LessonInfo, PatternGuide, PatternId, SimStep, Track } from "../../patterns/types";
 import { CodePanel } from "./CodePanel";
 import { NarrativeCard } from "./NarrativeCard";
 
@@ -24,12 +24,14 @@ interface Props {
   interview?: InterviewCard;
   track: Track;
   onSelectPattern?: (id: PatternId) => void;
+  /** What to do next, shown at the end of a lesson. */
+  next?: { lesson: LessonInfo; path: string };
 }
 
 type Tab = "narrative" | "code";
 
 export function Inspector(props: Props) {
-  const { source, step, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, interview, track, onSelectPattern } = props;
+  const { source, step, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, interview, track, onSelectPattern, next } = props;
   const [tab, setTab] = useState<Tab>("narrative");
   const code = (
     <CodePanel
@@ -55,6 +57,7 @@ export function Inspector(props: Props) {
       interview={interview}
       track={track}
       onSelectPattern={onSelectPattern}
+      next={next}
     />
   );
 

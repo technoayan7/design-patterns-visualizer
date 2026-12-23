@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
+import { Check, ChevronsLeft, ChevronsRight, Keyboard } from "lucide-react";
+import { useProgress } from "../../lib/progress";
+import { roadmapUrl } from "../../lib/site";
 import { CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "../../lib/theme";
 import { CATEGORIES, LESSONS, lessonInfo } from "../../patterns/catalog";
 import { TRACKS, type PatternId, type Track } from "../../patterns/types";
 import { MiniPreview } from "./MiniPreview";
+import { SearchButton } from "./SearchButton";
 
 interface Props {
   open: boolean;
@@ -16,6 +19,7 @@ interface Props {
 }
 
 const SHORTCUTS: Array<[string, string]> = [
+  ["/", "search"],
   ["↑ ↓", "switch lesson"],
   ["Space", "play / pause"],
   ["← →", "step"],
@@ -66,6 +70,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
   // Which track the list shows. Follows the current lesson when it changes track (↑/↓, links).
   const [picked, setPicked] = useState<{ track: Track; for: PatternId }>({ track: currentTrack, for: current });
   const track = picked.for === current ? picked.track : currentTrack;
+  const { done } = useProgress();
   const pick = (t: Track) => setPicked({ track: t, for: current });
   return (
     <motion.aside
@@ -78,15 +83,14 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
       <div className={`flex items-center pb-2 pt-3 ${open ? "justify-between px-3" : "justify-center"}`}>
         <AnimatePresence initial={false}>
           {open && (
-            <motion.a
-              href="/"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="pl-1 text-[13px] text-zinc-400 hover:text-zinc-200"
-            >
-              ← All lessons
-            </motion.a>
+            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex gap-4 whitespace-nowrap pl-1 text-[13px] text-zinc-400">
+              <a href="/" className="hover:text-zinc-200">
+                ← All lessons
+              </a>
+              <a href={roadmapUrl()} className="hover:text-zinc-200">
+                Roadmap
+              </a>
+            </motion.span>
           )}
         </AnimatePresence>
         <button
@@ -98,6 +102,10 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
           {open ? <ChevronsLeft size={16} /> : <ChevronsRight size={16} />}
           {!open && <span className="text-[10.5px] font-medium">Lessons</span>}
         </button>
+      </div>
+
+      <div className={open ? "px-3 pb-3" : "flex justify-center pb-2"}>
+        <SearchButton look={open ? "field" : "icon"} onSelect={onSelect} className={open ? "w-full" : ""} />
       </div>
 
       {open && (
@@ -161,7 +169,10 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
                       {open ? (
                         <>
                           <span className="relative min-w-0 flex-1">
-                            <span className={`block text-[13px] font-medium ${active ? "text-zinc-50" : "text-zinc-300"}`}>{p.name}</span>
+                            <span className={`block text-[13px] font-medium ${active ? "text-zinc-50" : "text-zinc-300"}`}>
+                              {p.name}
+                              {done.has(p.id) && <Check size={13} className="ml-1.5 inline text-emerald-400 light:text-emerald-600" aria-label="Done" />}
+                            </span>
                             <span className="block truncate text-[11px] text-zinc-500">{p.tagline}</span>
                           </span>
                           <span className="relative rounded-lg border border-zinc-800/80 bg-zinc-950/80">
@@ -174,6 +185,7 @@ function DrawerBody({ open, onToggle, current, onSelect }: Props) {
                           style={{ color: active ? ink(meta.color) : "var(--color-zinc-400)" }}
                         >
                           {p.name.slice(0, 2)}
+                          {done.has(p.id) && <span className="absolute right-0 top-0 size-1.5 rounded-full bg-emerald-400" />}
                         </span>
                       )}
                     </button>

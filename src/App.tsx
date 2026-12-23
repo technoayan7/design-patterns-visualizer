@@ -6,6 +6,7 @@ import { Inspector } from "./components/inspector/Inspector";
 import { PatternDrawer } from "./components/layout/PatternDrawer";
 import { TopBar } from "./components/layout/TopBar";
 import { useAudioPulse } from "./hooks/useAudioPulse";
+import { useLessonProgress } from "./hooks/useLessonProgress";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { usePlayback, type Playback } from "./hooks/usePlayback";
@@ -13,10 +14,12 @@ import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
+import { getPath, nextLesson } from "./lib/paths";
+import { useProgress } from "./lib/progress";
 import { SITE_NAME, lessonUrl } from "./lib/site";
 import { useTheme } from "./lib/themeMode";
 import { buildSteps, loadLesson } from "./patterns";
-import { LESSONS } from "./patterns/catalog";
+import { LESSONS, lessonInfo } from "./patterns/catalog";
 import { couplingStats, packetReceiver, type CouplingStats } from "./patterns/metrics";
 import { buildRefactor } from "./patterns/refactor";
 import type { Lang, PatternConfig, PatternDefinition, PatternId, SimStep } from "./patterns/types";
@@ -96,6 +99,12 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   const splitView = split && !compact && !refactorOn;
   const refactorPattern = useMemo(() => ({ ...pattern, controls: [] }), [pattern]);
   const snippets = useSnippets(pattern);
+
+  useLessonProgress(patternId, mainPlayback.index, mainSteps.length);
+  const { done, path: savedPath } = useProgress();
+  const learningPath = getPath(savedPath ?? "all");
+  const nextId = nextLesson(learningPath, done, patternId);
+  const finished = !anti && !refactorOn && mainPlayback.atEnd;
 
   // The "focused" run drives the inspector, keyboard, audio and URL. In split view the
   // anti toggle picks which half that is.
@@ -476,6 +485,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
           interview={pattern.interview}
           track={track}
           onSelectPattern={selectPattern}
+          next={finished && nextId ? { lesson: lessonInfo(nextId), path: learningPath.name } : undefined}
           onSeekTag={seekTag}
           compact={compact}
         />
