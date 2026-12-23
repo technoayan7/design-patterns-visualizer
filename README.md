@@ -45,7 +45,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: goals to pick from, and every lesson by track. Lessons open at `/?p=<id>`.
+- **Landing page** at `/`: goals to pick from, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -53,10 +53,10 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
-- **Roadmap** (`/?view=roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
-- **Interview practice** (`/?view=practice`): random questions for your level. Answer out loud and compare. Your answers are saved: missed questions come back the next day, the others after 7, 30 and 90 days.
-- **Mock interview** (`/?view=mock`): one case study in 45 minutes, in six timed parts. Write notes on the way, and compare them with the lesson at the end.
-- **Draw it yourself** (`/?view=draw`): pick the boxes, join them with lines, and see what you missed.
+- **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
+- **Interview practice** (`/practice`): random questions for your level. Answer out loud and compare. Your answers are saved: missed questions come back the next day, the others after 7, 30 and 90 days.
+- **Mock interview** (`/mock-interview`): one case study in 45 minutes, in six timed parts. Write notes on the way, and compare them with the lesson at the end.
+- **Draw it yourself** (`/draw`): pick the boxes, join them with lines, and see what you missed.
 - **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
 - **Saved progress**: finished lessons get a tick and the home page offers to continue. All of this, and your answers and notes, stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
@@ -64,7 +64,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
 - **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`.
-- Honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
+- Honours *reduce motion*, screen-reader narration of each step, a layout for phones, upright and sideways.
 
 ## Run
 
@@ -80,10 +80,15 @@ npm run dev
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
+| `npm run previews -- [id…]` | draws the pictures that shared links show (`public/og/`), from the last step of each lesson; uses your installed Chrome |
 | `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek, interview levels, the glossary and the small-screen layout (uses your installed Chrome locally) |
 | `npm run ci` | lint + typecheck + unit tests + build + e2e (also runs in GitHub Actions) |
 
-The project deploys to Vercel with zero configuration (Vite preset). Link-preview images need the site's full address: Vercel supplies it at build time, and on other hosts set `SITE_URL=https://your.site` when building.
+### Publishing
+
+The project deploys to Vercel with zero configuration (Vite preset). `npm run build` writes one HTML file per page, each with its own title, description and preview picture, so shared links and search engines see the right lesson. It also writes `404.html`, `robots.txt` and `sitemap.xml`.
+
+The sitemap and the preview pictures need the site's full address. Vercel supplies it at build time; on other hosts, build with `SITE_URL=https://your.site`. Without it, there is no sitemap.
 
 ## Keyboard
 

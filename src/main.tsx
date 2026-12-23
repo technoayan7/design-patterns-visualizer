@@ -2,10 +2,11 @@ import { StrictMode, Suspense, lazy, type ComponentType } from "react";
 import { MotionConfig } from "framer-motion";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { ErrorBoundary } from "./components/ErrorPage";
+import { ErrorBoundary, NotFoundPage } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
+import { movedTo, pageAt, type View } from "./lib/pages";
 import { loadLesson } from "./patterns";
-import { isPatternId, type PatternId } from "./patterns/catalog";
+import type { PatternId } from "./patterns/catalog";
 
 /** The lesson player (React Flow, code panel) and the lesson itself only load when a lesson is opened. */
 const lessonPage = (id: PatternId) =>
@@ -14,17 +15,18 @@ const lessonPage = (id: PatternId) =>
     return { default: () => <App initialLesson={lesson} /> };
   });
 
-const PAGES: Record<string, ComponentType> = {
+const PAGES: Record<View, ComponentType> = {
+  home: Home,
   roadmap: lazy(() => import("./components/roadmap/Roadmap")),
   practice: lazy(() => import("./components/practice/Practice")),
   draw: lazy(() => import("./components/practice/DrawIt")),
   mock: lazy(() => import("./components/practice/MockInterview")),
 };
 
-const params = new URLSearchParams(window.location.search);
-const id = params.get("p");
-const view = params.get("view") ?? "";
-const Page = isPatternId(id) ? lessonPage(id) : Object.hasOwn(PAGES, view) ? PAGES[view] : Home;
+const moved = movedTo(window.location.search, window.location.hash);
+if (moved) window.history.replaceState(null, "", moved);
+const page = pageAt(window.location.pathname);
+const Page = !page ? NotFoundPage : "lesson" in page ? lessonPage(page.lesson) : PAGES[page.view];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -20,7 +20,7 @@ export function TriggerChips({ controls, config, accent, onChange, patternId }: 
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={SPRING}
-      className="glass pointer-events-auto flex max-w-full items-center gap-1.5 rounded-2xl px-2 py-1.5 max-sm:scroll-thin max-sm:overflow-x-auto sm:flex-wrap sm:justify-center [&>*]:shrink-0 [&_button]:whitespace-nowrap"
+      className="glass pointer-events-auto flex max-w-full items-center gap-1.5 rounded-2xl px-2 py-1.5 max-sm:scroll-thin max-sm:overflow-x-auto sm:flex-wrap sm:justify-center sideways:scroll-thin sideways:flex-nowrap sideways:justify-start sideways:overflow-x-auto sideways:py-1 [&>*]:shrink-0 [&_button]:whitespace-nowrap"
     >
       <span className="flex items-center gap-1 pl-1 pr-1 text-[12.5px] font-medium text-zinc-400">
         <Zap size={13} color={ink(accent)} /> Try it

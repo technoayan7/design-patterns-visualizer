@@ -27,7 +27,8 @@ A lesson is two files. The quickest start is to copy an existing pair:
 3. Write the code listings in `src/patterns/snippets/<id>.ts`.
 4. Add it to `LOADERS` in `src/patterns/index.ts`, so it loads when someone opens it.
 5. Add it to the learning paths it fits in `src/lib/paths.ts`. The path "Everything, in order" needs every lesson.
-6. Add it to the lesson table in `README.md`.
+6. Draw the picture that shared links show: `npm run previews -- <id>`.
+7. Add it to the lesson table in `README.md`.
 
 The README explains [how a pattern is defined](README.md#how-a-pattern-is-defined).
 

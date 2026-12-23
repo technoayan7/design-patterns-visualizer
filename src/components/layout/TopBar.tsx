@@ -83,7 +83,7 @@ export function TopBar(props: Props) {
   };
 
   return (
-    <header className="relative z-20 flex h-14 shrink-0 items-center gap-2 border-b border-zinc-800/80 bg-zinc-950/80 px-3 backdrop-blur-md sm:gap-4 sm:px-4">
+    <header className="relative z-20 flex h-14 sideways:h-12 shrink-0 items-center gap-2 border-b border-zinc-800/80 bg-zinc-950/80 px-3 backdrop-blur-md sm:gap-4 sm:px-4">
       {compact && (
         <button
           type="button"
@@ -147,7 +147,7 @@ export function TopBar(props: Props) {
         >
           <span className="hidden flex-col items-start leading-tight md:flex">
             <span className="whitespace-nowrap text-[12.5px] font-medium text-zinc-200">{trackMeta.compare}</span>
-            <span className="text-[11px] text-zinc-400">{trackMeta.compareHint}</span>
+            <span className="text-[11px] text-zinc-400 sideways:hidden">{trackMeta.compareHint}</span>
           </span>
           <span className="relative h-5 w-9 rounded-full transition-colors" style={{ background: anti ? ANTI_COLOR : "var(--color-zinc-700)" }}>
             <motion.span

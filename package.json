@@ -13,7 +13,8 @@
     "check:pattern": "node scripts/check-pattern.mjs",
     "ci": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e",
     "e2e": "playwright test",
-    "snippets": "node scripts/run-snippets.mjs"
+    "snippets": "node scripts/run-snippets.mjs",
+    "previews": "node scripts/preview-images.mjs"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",

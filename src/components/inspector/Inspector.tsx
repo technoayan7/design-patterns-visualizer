@@ -65,8 +65,8 @@ export function Inspector(props: Props) {
 
   if (compact) {
     return (
-      <aside className="flex h-[44%] min-h-[240px] max-sm:h-[37%] shrink-0 flex-col border-t border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
-        <div className="flex gap-1 border-b border-zinc-800/80 px-3 py-1.5 max-sm:py-1" role="tablist" aria-label="Inspector">
+      <aside className="flex h-[44%] min-h-[240px] shrink-0 flex-col border-t border-zinc-800/80 max-sm:h-[37%] sideways:h-full sideways:min-h-0 sideways:w-[40%] sideways:min-w-[286px] sideways:border-l sideways:border-t-0 bg-zinc-950/80 backdrop-blur-md">
+        <div className="flex gap-1 border-b border-zinc-800/80 px-3 py-1.5 max-sm:py-1 sideways:py-1" role="tablist" aria-label="Inspector">
           {(["narrative", "code"] as const).map((t) => (
             <button
               key={t}

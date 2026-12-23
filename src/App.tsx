@@ -14,9 +14,10 @@ import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
+import { lessonTitle } from "./lib/pages";
 import { getPath, nextLesson } from "./lib/paths";
 import { useProgress } from "./lib/progress";
-import { SITE_NAME, lessonUrl } from "./lib/site";
+import { lessonUrl } from "./lib/site";
 import { useTheme } from "./lib/themeMode";
 import { buildSteps, loadLesson } from "./patterns";
 import { LESSONS, lessonInfo } from "./patterns/catalog";
@@ -116,8 +117,8 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   const track = CATEGORY_META[pattern.category].track;
 
   useEffect(() => {
-    document.title = `${pattern.name} · ${SITE_NAME}`;
-  }, [pattern.name]);
+    document.title = lessonTitle(lessonInfo(patternId));
+  }, [patternId]);
 
   const { reset: resetMain, pause: pauseMain } = mainPlayback;
   const { reset: resetAnti, pause: pauseAnti } = antiPlayback;
@@ -419,7 +420,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {`Step ${playback.index + 1} of ${steps.length}${anti ? `, ${TRACK_META[track].compareHint}` : ""}: ${step.title}. ${step.narrative.replace(/[`*]/g, "")}`}
       </div>
-      <main className={`flex min-h-0 flex-1 ${compact ? "flex-col" : ""}`}>
+      <main className={`flex min-h-0 flex-1 ${compact ? "flex-col sideways:flex-row" : ""}`}>
         <PatternDrawer
           open={compact ? sheetOpen : drawerOpen}
           onToggle={() => (compact ? setSheetOpen((o) => !o) : setDrawerOpen((o) => !o))}

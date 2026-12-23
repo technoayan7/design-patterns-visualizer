@@ -244,7 +244,7 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
   ] as const;
   return (
     <section aria-label="Lesson notes" data-arrow-scroll className={`scroll-thin flex flex-col overflow-y-auto border-t border-zinc-800/80 ${fill ? "min-h-0 flex-1" : "max-h-[52%] min-h-[260px]"}`}>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/85 px-4 py-2.5 backdrop-blur-md">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/85 px-4 py-2.5 backdrop-blur-md sideways:px-2.5 sideways:py-1">
         <div className="flex items-center gap-0.5 text-[12px] font-medium" role="tablist" aria-label="Notes tabs">
           {tabs.map(([id, label, icon]) => (
             <button
@@ -258,7 +258,7 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
               style={{ color: tab === id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
             >
               {tab === id && <motion.span layoutId="narrativeTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />}
-              <span style={{ color: tab === id ? ink(accent) : undefined }}>{icon}</span>
+              <span className="sideways:hidden" style={{ color: tab === id ? ink(accent) : undefined }}>{icon}</span>
               {label}
             </button>
           ))}

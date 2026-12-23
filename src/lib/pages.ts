@@ -1,0 +1,71 @@
+import { LESSONS, isPatternId, lessonInfo } from "../patterns/catalog.ts";
+import type { LessonInfo, PatternId } from "../patterns/types.ts";
+import { SITE_DESCRIPTION, SITE_NAME, drawUrl, idOf, lessonUrl, mockUrl, practiceUrl, roadmapUrl, slugOf } from "./site.ts";
+import { CATEGORY_META } from "./theme.ts";
+
+/** What search engines and link previews show for a page. */
+export interface PageInfo {
+  path: string;
+  title: string;
+  description: string;
+  /** Preview picture, in `public/`. */
+  image: string;
+}
+
+export const VIEWS = ["home", "roadmap", "practice", "mock", "draw"] as const;
+export type View = (typeof VIEWS)[number];
+
+const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
+
+export const VIEW_INFO: Record<View, PageInfo> = {
+  home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
+  roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, mid-level, senior and staff interviews, and for Docker and Kubernetes. Each one lists what to learn, in order."),
+  practice: info(practiceUrl(), "Interview practice", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
+  mock: info(mockUrl(), "Mock interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
+  draw: info(drawUrl(), "Draw it yourself", "Draw a design from memory: pick the boxes and join them with lines. Then see what you missed."),
+};
+
+const PATTERN_GROUPS = ["creational", "structural", "behavioral"];
+/** "Observer" alone could be anything, so say that it's a design pattern. */
+const fullName = ({ name, category }: LessonInfo) => (PATTERN_GROUPS.includes(category) ? `${name} design pattern` : name);
+
+const KIND = {
+  lld: "An animated software design lesson, with runnable code in five languages and interview questions.",
+  hld: "An animated system design lesson, with failures you can cause, runnable code and interview questions.",
+  infra: "An animated Docker and Kubernetes lesson, with real config files and interview questions.",
+} as const;
+
+export const lessonTitle = (lesson: LessonInfo) => `${fullName(lesson)} · ${SITE_NAME}`;
+
+export function lessonPage(id: PatternId): PageInfo {
+  const lesson = lessonInfo(id);
+  return {
+    path: lessonUrl(id),
+    title: lessonTitle(lesson),
+    description: `${lesson.tagline}. ${KIND[CATEGORY_META[lesson.category].track]}`,
+    image: `/og/${slugOf(id)}.jpg`,
+  };
+}
+
+export const ALL_PAGES: PageInfo[] = [...VIEWS.map((v) => VIEW_INFO[v]), ...LESSONS.map((l) => lessonPage(l.id))];
+
+/** Which page an address belongs to, or `null` when there is no such page. */
+export function pageAt(pathname: string): { lesson: PatternId } | { view: View } | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const view = VIEWS.find((v) => VIEW_INFO[v].path === path);
+  if (view) return { view };
+  const id = idOf(path.replace(/^\/lessons\//, ""));
+  return path.startsWith("/lessons/") && isPatternId(id) ? { lesson: id } : null;
+}
+
+/** Links used to look like `/?p=<id>` and `/?view=<name>`. Gives their new address, or `null` for any other link. */
+export function movedTo(search: string, hash = ""): string | null {
+  const params = new URLSearchParams(search);
+  const id = params.get("p");
+  const view = VIEWS.find((v) => v === params.get("view"));
+  const path = isPatternId(id) ? lessonUrl(id) : view && VIEW_INFO[view].path;
+  if (!path) return null;
+  params.delete("p");
+  params.delete("view");
+  return `${path}${params.size > 0 ? `?${params}` : ""}${hash}`;
+}

@@ -3,9 +3,13 @@ export const SITE_DESCRIPTION =
   "Watch design patterns, system design and Kubernetes work, one step at a time. Animated lessons with runnable code. Free and open source.";
 export const REPO_URL = "https://github.com/technoayan7/software-design-visualizer";
 
-/** Lessons live at `/?p=<id>`, other pages at `/?view=<name>`; the bare address is the landing page. */
-export const lessonUrl = (id: string, step?: number) => (step && step > 1 ? `/?p=${id}&step=${step}` : `/?p=${id}`);
-export const roadmapUrl = (path?: string) => (path ? `/?view=roadmap&path=${path}#path` : "/?view=roadmap");
-export const practiceUrl = (path?: string) => (path ? `/?view=practice&path=${path}` : "/?view=practice");
-export const mockUrl = (lesson?: string) => (lesson ? `/?view=mock&lesson=${lesson}` : "/?view=mock");
-export const drawUrl = (lesson?: string) => (lesson ? `/?view=draw&lesson=${lesson}` : "/?view=draw");
+/** "urlShortener" is "url-shortener" in an address. */
+export const slugOf = (id: string) => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+export const idOf = (slug: string) => slug.replace(/-(.)/g, (_, c: string) => c.toUpperCase());
+
+/** Where each page lives. `pages.ts` reads these addresses back. */
+export const lessonUrl = (id: string, step?: number) => `/lessons/${slugOf(id)}${step && step > 1 ? `?step=${step}` : ""}`;
+export const roadmapUrl = (path?: string) => (path ? `/roadmap?path=${path}#path` : "/roadmap");
+export const practiceUrl = (path?: string) => (path ? `/practice?path=${path}` : "/practice");
+export const mockUrl = (lesson?: string) => (lesson ? `/mock-interview?lesson=${lesson}` : "/mock-interview");
+export const drawUrl = (lesson?: string) => (lesson ? `/draw?lesson=${lesson}` : "/draw");

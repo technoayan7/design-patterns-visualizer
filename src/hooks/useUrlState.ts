@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isPatternId } from "../patterns/catalog";
+import { lessonUrl } from "../lib/site";
 import type { PatternConfig, PatternId } from "../patterns/types";
 import { SPEEDS, type Speed } from "./usePlayback";
 import { LANGS, type Lang } from "../patterns/types";
@@ -35,12 +35,10 @@ function decodeConfig(raw: string): PatternConfig | null {
   }
 }
 
-export function readUrlState(): Partial<UrlState> {
+export function readUrlState(): Omit<Partial<UrlState>, "pattern"> {
   if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
   const out: Partial<UrlState> = {};
-  const p = params.get("p");
-  if (isPatternId(p)) out.pattern = p;
   const step = Number(params.get("step"));
   if (Number.isInteger(step) && step > 0) out.step = step - 1;
   if (params.get("anti") === "1") out.anti = true;
@@ -56,14 +54,13 @@ export function readUrlState(): Partial<UrlState> {
 
 export function buildShareUrl(state: UrlState): string {
   const params = new URLSearchParams();
-  params.set("p", state.pattern);
   params.set("step", String(state.step + 1));
   if (state.refactor) params.set("mode", "refactor");
   else if (state.anti) params.set("anti", "1");
   if (state.speed !== 1) params.set("speed", String(state.speed));
   if (state.lang !== "java") params.set("lang", state.lang);
   if (state.config) params.set("cfg", encodeConfig(state.config));
-  return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  return `${window.location.origin}${lessonUrl(state.pattern)}?${params.toString()}`;
 }
 
 /** Keeps the address bar in sync (without history spam) so a refresh restores state. */
