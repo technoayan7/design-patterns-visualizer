@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { read, save } from "./storage";
 
 export type DarkTheme = "charcoal" | "graphite" | "midnight" | "nebula" | "black";
 export type Theme = "light" | DarkTheme;
@@ -30,23 +31,6 @@ export const PALETTE: Record<Theme, { idleEdge: string; dots: string; canvas: st
 };
 
 export const modeOf = (theme: Theme): "light" | "dark" => (theme === "light" ? "light" : "dark");
-
-/** Storage can be blocked; the site must still open. */
-function read(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function save(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    /* storage is blocked: the choice lasts until the page closes */
-  }
-}
 
 const isDarkTheme = (id: string | null): id is DarkTheme => id !== null && id !== "light" && id in PALETTE;
 

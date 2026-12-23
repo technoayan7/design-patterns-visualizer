@@ -252,6 +252,8 @@ export interface LessonInfo {
   name: string;
   category: Category;
   tagline: string;
+  /** Other words people search for. */
+  keywords: string;
   preview: PatternPreview;
 }
 

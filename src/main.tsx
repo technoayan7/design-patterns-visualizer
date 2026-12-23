@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, lazy, type ComponentType } from "react";
 import { MotionConfig } from "framer-motion";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -14,8 +14,15 @@ const lessonPage = (id: PatternId) =>
     return { default: () => <App initialLesson={lesson} /> };
   });
 
-const id = new URLSearchParams(window.location.search).get("p");
-const Page = isPatternId(id) ? lessonPage(id) : Home;
+const PAGES: Record<string, ComponentType> = {
+  roadmap: lazy(() => import("./components/roadmap/Roadmap")),
+  practice: lazy(() => import("./components/practice/Practice")),
+};
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("p");
+const view = params.get("view") ?? "";
+const Page = isPatternId(id) ? lessonPage(id) : Object.hasOwn(PAGES, view) ? PAGES[view] : Home;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

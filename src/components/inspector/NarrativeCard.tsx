@@ -1,12 +1,12 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb, MessageSquareQuote, Ruler, Scale, ScrollText } from "lucide-react";
-import { CATEGORY_META, TRACK_META, ink, toneColor } from "../../lib/theme";
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb, MessageSquareQuote, Ruler, Scale, ScrollText } from "lucide-react";
+import { CATEGORY_META, LEVEL_META, TRACK_META, ink, toneColor } from "../../lib/theme";
 import { lessonInfo } from "../../patterns/catalog";
 import { SPRING, withAlpha } from "../../lib/theme";
 import { splitTerms } from "../../lib/glossary";
-import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
-import { Term } from "./Term";
+import { LEVELS, type FollowUp, type HeapKind, type InterviewCard, type LessonInfo, type Level, type Metric, type PatternGuide, type PatternId, type SimStep, type Track } from "../../patterns/types";
+import { explained, rich } from "./rich";
 
 const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
   new: { label: "new", color: "#10b981" },
@@ -15,56 +15,6 @@ const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
   null: { label: "empty", color: "#f59e0b" },
   error: { label: "wrong", color: "#f43f5e" },
 };
-
-const LEVEL_META: Record<Level, { label: string; hint: string; color: string }> = {
-  beginner: { label: "Beginner", hint: "what it is and why", color: "#10b981" },
-  experienced: { label: "Experienced", hint: "using it in real code", color: "#0ea5e9" },
-  senior: { label: "Senior / Staff", hint: "scale, failures and judgement", color: "#a855f7" },
-};
-
-/** Renders `inline code`, **bold** and *emphasis* inside narrative strings. */
-function rich(text: string, accent: string, plain: (text: string) => ReactNode = (t) => t): ReactNode {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={i}
-          className="rounded px-1 py-px font-mono text-[12.5px]"
-          style={{ background: withAlpha(accent, 0.12), color: "var(--color-zinc-200)" }}
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="font-semibold text-zinc-100">
-          {plain(part.slice(2, -2))}
-        </strong>
-      );
-    }
-    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) {
-      return (
-        <em key={i} className="italic text-zinc-200">
-          {plain(part.slice(1, -1))}
-        </em>
-      );
-    }
-    return <Fragment key={i}>{plain(part)}</Fragment>;
-  });
-}
-
-/** Like `rich`, and hard words show their meaning. Only the first use in a text is marked. */
-function explained(text: string, accent: string): ReactNode {
-  const seen = new Set<string>();
-  return rich(text, accent, (plain) =>
-    splitTerms(plain).map(({ text: word, entry }, i) => {
-      if (!entry || seen.has(entry.term)) return <Fragment key={i}>{word}</Fragment>;
-      seen.add(entry.term);
-      return <Term key={i} entry={entry} text={word} accent={accent} />;
-    }),
-  );
-}
 
 interface Props {
   step: SimStep;
@@ -80,6 +30,7 @@ interface Props {
   interview?: InterviewCard;
   track: Track;
   onSelectPattern?: (id: PatternId) => void;
+  next?: { lesson: LessonInfo; path: string };
 }
 
 function MetricTiles({ metrics, accent }: { metrics: Metric[]; accent: string }) {
@@ -262,7 +213,7 @@ function GuideView({ guide, accent, onSelectPattern }: { guide: PatternGuide; ac
   );
 }
 
-export function NarrativeCard({ step, index, total, accent, anti, fill, insightLabel, guide, interview, track, onSelectPattern }: Props) {
+export function NarrativeCard({ step, index, total, accent, anti, fill, insightLabel, guide, interview, track, onSelectPattern, next }: Props) {
   const [tab, setTab] = useState<"narrative" | "guide" | "interview">("narrative");
   const meta = TRACK_META[track];
   const showGuide = tab === "guide" && !!guide;
@@ -333,6 +284,21 @@ export function NarrativeCard({ step, index, total, accent, anti, fill, insightL
             </div>
           </motion.div>
         </AnimatePresence>
+
+        {next && (
+          <button
+            type="button"
+            onClick={() => onSelectPattern?.(next.lesson.id)}
+            className="group flex w-full items-center gap-3 rounded-xl border border-emerald-500/60 bg-emerald-500/10 px-3 py-2.5 text-left transition-colors hover:border-emerald-400"
+          >
+            <CircleCheck size={18} className="shrink-0 text-emerald-400 light:text-emerald-600" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold text-zinc-100">Lesson done. Next: {next.lesson.name}</span>
+              <span className="block text-[13px] text-zinc-400">From your path: {next.path}</span>
+            </span>
+            <ArrowRight size={16} className="shrink-0 text-zinc-400 transition-transform group-hover:translate-x-1" aria-hidden />
+          </button>
+        )}
 
         {step.metrics && step.metrics.length > 0 && <MetricTiles metrics={step.metrics} accent={accent} />}
 

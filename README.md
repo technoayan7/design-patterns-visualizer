@@ -44,7 +44,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: where to start, and every lesson by track. Lessons open at `/?p=<id>`.
+- **Landing page** at `/`: goals to pick from, and every lesson by track. Lessons open at `/?p=<id>`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -52,6 +52,10 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **Roadmap** (`/?view=roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
+- **Interview practice** (`/?view=practice`): random questions for your level. Answer out loud, compare, and get the ones you missed again.
+- **Search** (`/` or `Ctrl`/`⌘` `K`): find a lesson by its name or by words such as "lock" or "JWT".
+- **Saved progress**: finished lessons get a tick and the home page offers to continue. It stays in your browser (`localStorage`); there is no account.
 - **Quiz** (`Q`): before each call, pick the box you think receives it, with the mouse or with `Tab` and `Enter`. Score is tracked per run.
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
@@ -80,7 +84,7 @@ The project deploys to Vercel with zero configuration (Vite preset). Link-previe
 
 ## Keyboard
 
-`↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark
+`/` search · `↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark
 
 After you click in the notes or the code, `↑` / `↓` scroll that text instead. Auto-play stays on each step long enough to read it.
 
@@ -93,6 +97,8 @@ src/
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
+  components/roadmap/  software cycle, study steps and the learning-path graph
+  components/practice/ interview practice
   components/layout/   top bar, pattern drawer, mini previews
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs
