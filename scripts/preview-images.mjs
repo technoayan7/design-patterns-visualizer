@@ -11,8 +11,10 @@ const { LESSONS } = await server.ssrLoadModule("/src/patterns/catalog.ts");
 const { CATEGORY_META } = await server.ssrLoadModule("/src/lib/theme.ts");
 const { SITE_NAME, lessonUrl, slugOf } = await server.ssrLoadModule("/src/lib/site.ts");
 
+/** The 3D story isn't a lesson, so it has its own pictures. */
+const STORY = "charged-twice";
 const wanted = process.argv.slice(2);
-const unknown = wanted.filter((id) => !LESSONS.some((l) => l.id === id));
+const unknown = wanted.filter((id) => id !== STORY && !LESSONS.some((l) => l.id === id));
 if (unknown.length > 0) throw new Error(`No such lesson: ${unknown.join(", ")}`);
 
 const TRACKS = { lld: "Software design", hld: "System design", infra: "Docker and Kubernetes" };
@@ -24,6 +26,7 @@ const cards = LESSONS.filter((l) => wanted.length === 0 || wanted.includes(l.id)
   color: CATEGORY_META[l.category].color,
   label: `${TRACKS[CATEGORY_META[l.category].track]} · ${CATEGORY_META[l.category].label}`,
 }));
+const wantsStory = wanted.length === 0 || wanted.includes(STORY);
 // The picture of the site itself, for every page that isn't a lesson.
 if (wanted.length === 0) cards.push({ file: "public/og.jpg", lesson: "urlShortener", title: "Watch software design work", text: "Animated lessons on design patterns, system design and Kubernetes", color: "#22d3ee", label: "Free and open source" });
 
@@ -80,6 +83,24 @@ async function work() {
     console.log(`✓ ${card.file}`);
   }
 }
-await Promise.all(Array.from({ length: WORKERS }, work));
+
+/** The moment the bank has taken the money twice: once plain for the home page, once with its name for links. */
+async function drawStory() {
+  mkdirSync("public/stories", { recursive: true });
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.goto(`http://localhost:5191/stories/${STORY}`);
+  await page.addStyleTag({ content: "header, section, main button { display: none !important }" });
+  await page.locator("[data-city=ready]").waitFor();
+  await page.evaluate(() => document.querySelectorAll("section button")[1].click());
+  await page.locator('[data-label="bank"]', { hasText: "took ₹4,000" }).waitFor();
+  await page.waitForTimeout(2500); // the last coin lands, and the diagram takes the whole page
+  await page.screenshot({ path: `public/stories/${STORY}.jpg`, type: "jpeg", quality: 82 });
+  await page.addStyleTag({ content: "h2 { position: fixed; inset: 0 0 auto; margin: 0; padding: 40px 56px 90px; background: linear-gradient(#0a1020 45%, #0a102000); z-index: 9; font: 700 64px/1.1 Inter, sans-serif; letter-spacing: -.03em; color: #fff } h2 small { display: block; margin-top: 10px; font-size: 27px; font-weight: 500; letter-spacing: 0; color: #c8d8f5 }" });
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", "<h2>Charged twice<small>Find the problem, and fix it</small></h2>"));
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `public/og/${STORY}.jpg`, type: "jpeg", quality: 82 });
+  console.log(`✓ public/og/${STORY}.jpg and public/stories/${STORY}.jpg`);
+}
+await Promise.all([...Array.from({ length: WORKERS }, work), wantsStory && drawStory()]);
 await browser.close();
 await server.close();

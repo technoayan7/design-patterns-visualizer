@@ -17,6 +17,7 @@ const lessonPage = (id: PatternId) =>
 
 const PAGES: Record<View, ComponentType> = {
   home: Home,
+  chargedTwice: lazy(() => import("./components/story/ChargedTwice")),
   zoom: lazy(() => import("./components/zoom/Zoom")),
   map: lazy(() => import("./components/map/LessonMap")),
   roadmap: lazy(() => import("./components/roadmap/Roadmap")),

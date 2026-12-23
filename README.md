@@ -53,6 +53,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Live system view** (HLD): bursts of requests in flight at once, server health and load bars, metric tiles (hit rate, latency, lag), and "Try it" switches that crash things.
 - **When to use / avoid** tab next to the narrative: use cases, honest costs, and links to related patterns.
 - **Side by side** (`S`): pattern and anti-pattern side by side, each with a tangle score (max fan-out + hard-wired dependencies). Click a half to focus it.
+- **Charged twice** (`/stories/charged-twice`): a 3D story in a city at night. Asha pays once, but the bank takes the money twice. You guess, watch, find and fix the problem, explain it as in an interview, and get one question back on a later day. There is a simple view without 3D, which is also used when *reduce motion* is on or the browser can't draw 3D. The words and messages live in `src/story/`, the scene in `src/components/story/city.ts`.
 - **Zoom** (`/zoom`): fly from a whole payment system into one box, see the pattern inside it, then fly on into its code. The camera moves; nothing is 3D. The content lives in `src/zoom/`.
 - **Map** (`/map`): all lessons as one graph on four levels, from whole systems down to machines. A lesson lights up when you finish it and fades over 7, 30, then 90 days; playing it again or knowing one of its interview questions lights it up again. Pick a goal, and its path glows.
 - **Roadmap** (`/roadmap`): how software gets made as an animated loop, how to study a lesson, five learning paths drawn as a graph from the first lesson to the interview, and what to do on interview day.
@@ -82,7 +83,7 @@ npm run dev
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern, and `zoom` for the zoom page) in each language whose toolchain is installed; missing toolchains are skipped |
-| `npm run previews -- [id…]` | draws the pictures that shared links show (`public/og/`), from the last step of each lesson; uses your installed Chrome |
+| `npm run previews -- [id…]` | draws the pictures that shared links show (`public/og/`), from the last step of each lesson, and for the 3D story (`charged-twice`); uses your installed Chrome |
 | `npm run e2e` | Playwright smoke tests: every pattern plays to the end in both modes with no console errors, plus split, quiz, refactor, guide, code seek, interview levels, the glossary and the small-screen layout (uses your installed Chrome locally) |
 | `npm run ci` | lint + typecheck + unit tests + build + e2e (also runs in GitHub Actions) |
 
@@ -107,11 +108,13 @@ src/
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/inspector code panel, tokenizer, narrative & heap card
   components/home/     landing page
+  components/story/    the 3D story: the city (three.js), the simple view and the five steps
   components/zoom/     the zoom page: camera flights between a system, a room and its code
   components/map/      the lesson map and its layout
   components/roadmap/  software cycle, study steps and the learning-path graph
   components/practice/ interview questions, mock interview, draw and defend a design
   components/layout/   top bar, pattern drawer, mini previews
+  story/               what happens in the 3D story, and its questions
   zoom/                what you see when you zoom into the payment system
   hooks/               playback, Web Audio pulse, keyboard, URL state, recorder, media query, snippets
 scripts/check-pattern.mjs

@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { useProgress } from "../../lib/progress";
-import { mapUrl, zoomUrl } from "../../lib/site";
+import { chargedTwiceUrl, mapUrl, zoomUrl } from "../../lib/site";
 import { CATEGORY_META, withAlpha } from "../../lib/theme";
 import { LESSONS } from "../../patterns/catalog";
 import { LINKS, layoutMap } from "../map/layout";
@@ -62,18 +62,25 @@ function MapPicture() {
   );
 }
 
-const CARDS: Array<{ title: string; text: string; href: string; picture: ReactNode }> = [
+const CARDS: Array<{ title: string; text: string; href: string; picture: ReactNode; /** A photo that fills a card of the full width. */ wide?: boolean }> = [
+  {
+    title: "Charged twice: a 3D story",
+    text: "Asha pays once, but the bank takes the money two times. Guess what happens, find the problem, fix it, and explain it like in an interview.",
+    href: chargedTwiceUrl(),
+    picture: <img src="/stories/charged-twice.jpg" alt="" loading="lazy" className="size-full object-cover" />,
+    wide: true,
+  },
   { title: "Fly inside a payment system", text: "Start with the whole system. Go into one box, and then into its code. See where each idea is really used.", href: zoomUrl(), picture: <ZoomPicture /> },
   { title: "Your map of software design", text: "Every lesson is a light on one big map. It goes on when you learn it, and fades when it's time to look again.", href: mapUrl(), picture: <MapPicture /> },
 ];
 
-/** The two pages that show how the lessons belong together. */
+/** The pages that show how the lessons belong together. */
 export const BigPicture = () => (
   <ul className="mt-6 grid gap-4 lg:grid-cols-2">
-    {CARDS.map(({ title, text, href, picture }) => (
-      <li key={href}>
+    {CARDS.map(({ title, text, href, picture, wide }) => (
+      <li key={href} className={wide ? "lg:col-span-2" : ""}>
         <a href={href} className="group block h-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 transition-colors hover:border-zinc-600">
-          <span aria-hidden className="block h-[210px] overflow-hidden border-b border-zinc-800 bg-[var(--canvas)] px-4 py-4 sm:h-[260px]">
+          <span aria-hidden className={`block overflow-hidden border-b border-zinc-800 bg-[var(--canvas)] ${wide ? "h-[230px] sm:h-[400px]" : "h-[210px] px-4 py-4 sm:h-[260px]"}`}>
             <span className="block h-full transition-transform duration-500 group-hover:scale-[1.06]">{picture}</span>
           </span>
           <span className="flex items-center justify-between gap-3 px-5 pt-4 text-[18px] font-semibold text-zinc-100">
