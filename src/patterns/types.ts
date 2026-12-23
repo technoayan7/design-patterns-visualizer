@@ -221,6 +221,18 @@ export interface SimEdge {
   variant: EdgeVariant;
   sh: Side;
   th: Side;
+  /** Points the line passes through to get around other boxes. Set by the layout. */
+  via?: Waypoint[];
+  /** Where the label sits on the line, 0 to 1. Set by the layout. */
+  labelAt?: number;
+}
+
+/** A point on a line, with the direction the line passes through it. */
+export interface Waypoint {
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
 }
 
 export interface Packet {

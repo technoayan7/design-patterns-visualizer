@@ -65,7 +65,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run build` | type-check (`tsc -b`) and bundle to `dist/` |
-| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level |
+| `npm test` | vitest: every lesson × every trigger variant × both modes is checked for missing code tags in every language it ships, dangling edges, unknown nodes, group members and traffic edges; every lesson must have an interview card with a question for each level. `layout.test.ts` also lays out every lesson with its option combinations, for wide screens and phones, and fails if boxes overlap, a line runs through a box, or a label hides a box or another label |
 | `npm run lint` | oxlint |
 | `npm run check:pattern -- <id…>` | the same consistency check for one pattern, with readable output |
 | `npm run snippets -- [id…] [--lang=java,go]` | compiles **and runs** every code listing (pattern + anti-pattern) in each language whose toolchain is installed; missing toolchains are skipped |
@@ -100,7 +100,7 @@ Want to add a lesson? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Each pattern exports a `PatternDefinition`. Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
 
-Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows.
+Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows. Lines pick their sides, go around other boxes and find a free spot for their label on their own (`patterns/route.ts`), so a lesson never sets these by hand.
 
 System-design lessons use `s.infra()` boxes (status `up` / `busy` / `down`, a `load` bar and key/value readouts) and `s.group()` boxes drawn around their members (a Kafka topic around its partitions). Groups can contain groups, so a Kubernetes cluster wraps its nodes and each node wraps its pods. A step can send a `traffic` burst (several packets, each with a `delay`) next to its main `packet`, and `s.metric()` sets the tiles shown above the system state. `s.stack()` draws a 2.5D layer stack (layers listed bottom first, each `cached` / `rebuilt` / `new` / `removed`); `spread` (0–1) pulls the planes apart and `focus` lifts one, and `s.layer()` / `s.patchStack()` change them between steps. The track comes from the category (`CATEGORY_META` in `src/lib/theme.ts`).
 

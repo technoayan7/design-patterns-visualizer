@@ -69,7 +69,7 @@ function UmlNodeImpl({ data }: NodeProps<UmlFlowNode>) {
               <span className="truncate text-[12px]" style={{ color: ink(color) }}>
                 <span className="inline-block first-letter:uppercase">{STEREOTYPE_LABEL[data.stereotype]}</span>
               </span>
-              <AnimatePresence>
+              <AnimatePresence mode="popLayout">
                 {data.role && (
                   <motion.span
                     key={data.role}

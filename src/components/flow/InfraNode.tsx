@@ -72,27 +72,30 @@ function InfraNodeImpl({ data }: NodeProps<InfraFlowNode>) {
             </AnimatePresence>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="line-clamp-2 text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: ink(color) }}>
-              {data.caption}
+            {/* The status shares the caption's row, so the title gets the full width. */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="line-clamp-2 min-w-0 text-[12px] leading-[1.2] first-letter:uppercase" style={{ color: ink(color) }}>
+                {data.caption}
+              </div>
+              {data.status && (
+                <span
+                  className="flex shrink-0 items-center gap-1 rounded-full font-mono text-[11px] font-semibold uppercase leading-[14px]"
+                  style={{ color: ink(STATUS_COLOR[data.status]) }}
+                  title={STATUS_LABEL[data.status]}
+                >
+                  <motion.span
+                    className="size-2 rounded-full"
+                    style={{ background: STATUS_COLOR[data.status], boxShadow: `0 0 8px ${STATUS_COLOR[data.status]}` }}
+                    animate={data.status === "down" ? { opacity: 1 } : { opacity: [1, 0.35, 1] }}
+                    transition={{ duration: 1.6, repeat: data.status === "down" ? 0 : Infinity }}
+                  />
+                  {/* "healthy" is the normal case: a green dot says it; spell out only the exceptions. */}
+                  {data.status === "up" ? <span className="sr-only">{STATUS_LABEL.up}</span> : STATUS_LABEL[data.status]}
+                </span>
+              )}
             </div>
             <div className="truncate text-[15px] font-semibold leading-tight text-zinc-100">{data.title}</div>
           </div>
-          {data.status && (
-            <span
-              className="flex shrink-0 items-center gap-1 rounded-full font-mono text-[11px] font-semibold uppercase"
-              style={{ color: ink(STATUS_COLOR[data.status]) }}
-              title={STATUS_LABEL[data.status]}
-            >
-              <motion.span
-                className="size-2 rounded-full"
-                style={{ background: STATUS_COLOR[data.status], boxShadow: `0 0 8px ${STATUS_COLOR[data.status]}` }}
-                animate={data.status === "down" ? { opacity: 1 } : { opacity: [1, 0.35, 1] }}
-                transition={{ duration: 1.6, repeat: data.status === "down" ? 0 : Infinity }}
-              />
-              {/* "healthy" is the normal case: a green dot says it; spell out only the exceptions. */}
-              {data.status === "up" ? <span className="sr-only">{STATUS_LABEL.up}</span> : STATUS_LABEL[data.status]}
-            </span>
-          )}
         </div>
 
         {data.props.length > 0 && (

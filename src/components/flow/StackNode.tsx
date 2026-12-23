@@ -84,7 +84,7 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
                       boxShadow: focused ? `0 0 28px ${withAlpha(tint, 0.6)}` : `0 6px 14px rgba(0,0,0,0.25)`,
                     }}
                     transition={{ duration: 0.4 }}
-                    style={{ border: `1.5px ${removed ? "dashed" : "solid"}` }}
+                    style={{ borderWidth: 1.5, borderStyle: removed ? "dashed" : "solid" }}
                   />
                 </div>
                 {/* Flat label on the right, pointing at the plane's centre */}
@@ -96,7 +96,7 @@ function StackNodeImpl({ data }: NodeProps<StackFlowNode>) {
                     </span>
                     <span className="flex items-center gap-1 truncate font-mono text-[11px] text-zinc-500">
                       {layer.detail}
-                      <AnimatePresence>
+                      <AnimatePresence mode="popLayout">
                         {state.label && (
                           <motion.span
                             key={state.label}

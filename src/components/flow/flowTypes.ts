@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { MarkerType, type Edge, type Node } from "@xyflow/react";
 import { ANTI_COLOR, toneColor } from "../../lib/theme";
-import type { EdgeVariant, GroupNodeData, InfraNodeData, Packet, PayloadNodeData, SimStep, StackNodeData, UmlNodeData } from "../../patterns/types";
+import type { EdgeVariant, GroupNodeData, InfraNodeData, Packet, PayloadNodeData, SimStep, StackNodeData, UmlNodeData, Waypoint } from "../../patterns/types";
 
 export type Emphasis = "active" | "idle" | "dim";
 export type Role = "caller" | "callee";
@@ -38,6 +38,9 @@ export type PacketEdgeData = {
   active: boolean;
   dim: boolean;
   label?: string;
+  /** Path chosen by the layout, see SimEdge. */
+  via?: Waypoint[];
+  labelAt?: number;
   /** Every packet riding this edge on this step (the main one plus any traffic). */
   packets: PacketData[];
 };
@@ -135,6 +138,8 @@ export function toFlow(step: SimStep, stepKey: string, accent: string, idleEdge:
         color,
         active: carrying,
         dim: active.size > 0 && !touchesActive && !carrying,
+        via: e.via,
+        labelAt: e.labelAt,
         label: e.label ?? (e.variant === "inherit" ? "extends" : undefined),
         packets: carried.map(({ p, i }) => ({
           key: `${stepKey}:${e.id}:${i}`,
