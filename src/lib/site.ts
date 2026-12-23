@@ -14,4 +14,5 @@ export const practiceUrl = (path?: string) => (path ? `/practice?path=${path}` :
 export const mockUrl = (lesson?: string) => (lesson ? `/mock-interview?lesson=${lesson}` : "/mock-interview");
 export const drawUrl = (lesson?: string) => (lesson ? `/draw?lesson=${lesson}` : "/draw");
 export const zoomUrl = (box?: string, code = false) => `/zoom${box ? `?in=${box}${code ? "&code=1" : ""}` : ""}`;
+export const foodOrderUrl = () => "/journeys/food-order";
 export const mapUrl = (lesson?: string) => (lesson ? `/map?at=${slugOf(lesson)}` : "/map");
