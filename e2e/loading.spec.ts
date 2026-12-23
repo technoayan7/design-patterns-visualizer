@@ -20,12 +20,12 @@ function trackLessons(page: Page): Set<string> {
 test("a lesson downloads only when it is opened", async ({ page }) => {
   const seen = trackLessons(page);
   await page.goto("/", { waitUntil: "networkidle" });
-  expect([...seen]).toEqual(["urlShortener"]); // the animation at the top of the page
+  expect([...seen]).toEqual(["loadBalancer"]); // the animation at the top of the page
   await page.goto("/lessons/observer", { waitUntil: "networkidle" });
-  expect([...seen]).toEqual(["urlShortener", "observer"]);
+  expect([...seen]).toEqual(["loadBalancer", "observer"]);
   await page.keyboard.press("ArrowDown");
   await expect(heading(page)).toHaveText("Strategy");
-  expect([...seen]).toEqual(["urlShortener", "observer", "strategy"]);
+  expect([...seen]).toEqual(["loadBalancer", "observer", "strategy"]);
 });
 
 test("the last lesson picked wins, even if an earlier one arrives later", async ({ page }) => {

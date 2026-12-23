@@ -45,8 +45,10 @@ test("landing page: lists every lesson, opens one and comes back", async ({ page
   const listed = await page.locator("main section[id] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   expect(listed.toSorted()).toEqual(LESSONS.map((l) => lessonUrl(l.id)).toSorted());
 
-  await page.getByRole("button", { name: /^Stage 5/ }).click();
-  await expect(page.getByText("Count in batches", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start your first lesson" })).toHaveAttribute("href", lessonUrl("solid"));
+  for (const [name, href] of [["Answer real questions", "/practice"], ["Take a mock interview", "/mock-interview"], ["Draw it yourself", "/draw"]]) {
+    await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
+  }
 
   await page.getByRole("link", { name: /^Load Balancer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
@@ -56,6 +58,43 @@ test("landing page: lists every lesson, opens one and comes back", async ({ page
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Load Balancer", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("landing page: the lesson plays by itself, and survives a crash", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/");
+  const demo = page.getByRole("figure", { name: /^A lesson you can try/ });
+  await expect(demo.getByText("Six requests arrive at once")).toBeVisible();
+  await expect(demo.locator(".react-flow__edge")).toHaveCount(4);
+  await expect(demo.getByText("Round robin: 1 → 2 → 3")).toBeVisible({ timeout: 10_000 });
+
+  await demo.getByRole("button", { name: /^Break it/ }).click();
+  await expect(demo.getByText("server-2 crashes")).toBeVisible();
+  await expect(demo.getByText("healthy servers 2 / 3")).toBeVisible({ timeout: 10_000 });
+  await expect(demo.getByText("Traffic flows around the hole")).toBeVisible({ timeout: 10_000 });
+  await demo.getByRole("button", { name: "Restart the server" }).click();
+  await expect(demo.getByText("healthy servers 3 / 3")).toBeVisible();
+
+  // The diagram is only a picture: the wheel scrolls the page, not the diagram.
+  await demo.locator(".react-flow").hover({ force: true });
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("*")].some((el) => el.scrollTop > 100))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("landing page: with reduced motion, the lesson waits until you play it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Play the animation" })).toBeVisible();
+  await page.getByRole("button", { name: "Play the animation" }).click();
+  await expect(page.getByRole("button", { name: "Pause the animation" })).toBeVisible();
+});
+
+test("landing page: still works when the playing lesson can't be loaded", async ({ page }) => {
+  await page.route(/\/LiveLesson\.tsx/, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByText("The animation didn't load.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start your first lesson" })).toBeVisible();
 });
 
 test("pages open even when the web fonts never arrive", async ({ page }) => {

@@ -45,7 +45,7 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
-- **Landing page** at `/`: goals to pick from, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
+- **Landing page** at `/`: a real lesson that plays by itself and that you can break, goals to pick from, three ways to practise, and every lesson by track. Lessons open at `/lessons/<name>`, such as `/lessons/url-shortener`.
 - **See it without the pattern** (`A`): the tightly coupled anti-pattern, or for system design the naive setup (one server, no cache, one worker).
 - **Fix it step by step** (`F`): starts from the anti-pattern and applies the refactoring one move at a time (cut a dependency, extract an interface, rewire), with the tangle score dropping as you go. On the HLD and Infra tracks the same mode is **Build it up**: the naive setup grows one piece at a time, each added for a reason.
 - **Interview tab**: a 60-second answer, follow-up questions grouped by level (Beginner, Experienced, Senior / Staff) with short answers, trade-offs to name and, for many lessons, numbers worth remembering.
@@ -116,7 +116,7 @@ Want to add a lesson? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### How a pattern is defined
 
-Each pattern exports a `PatternDefinition`. Its name, category, summary and preview come from `src/patterns/catalog.ts`, the only lesson data the home page loads. Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
+Each pattern exports a `PatternDefinition`. Its name, category, summary and preview come from `src/patterns/catalog.ts`, the only lesson data the home page needs to list them (the one lesson that plays there loads just after the page). Its `build(config)` drives a `Scene` builder: mutate nodes, edges and heap, then call `step()` to freeze an immutable `SimStep` snapshot. Because every step is self-contained, stepping back, scrubbing and restoring from a shared URL are trivial.
 
 Set `layout: "auto"` to ignore hand-placed coordinates and let dagre lay out the union of all steps left → right, so nodes never jump between steps. Long pipelines are folded into serpentine rows. Lines pick their sides, go around other boxes and find a free spot for their label on their own (`patterns/route.ts`), so a lesson never sets these by hand.
 
