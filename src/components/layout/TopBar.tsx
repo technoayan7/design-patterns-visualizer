@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Circle, Columns2, GraduationCap, Hammer, Link2, Menu, Moon, Square, Sun, Volume2, VolumeX, Workflow } from "lucide-react";
+import { Check, Circle, Columns2, GraduationCap, Hammer, Link2, Menu, Square, Volume2, VolumeX, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 import type { RecorderState } from "../../hooks/useRecorder";
 import { ANTI_COLOR, CATEGORY_META, TRACK_META, SPRING, ink, withAlpha } from "../../lib/theme";
 import type { PatternDefinition } from "../../patterns/types";
-import type { ThemeMode } from "../../lib/themeMode";
+import type { Theme } from "../../lib/themeMode";
 import { MoreMenu } from "./MoreMenu";
+import { ThemeGrid, ThemePicker } from "./ThemePicker";
 
 interface Props {
   pattern: PatternDefinition;
@@ -15,8 +16,8 @@ interface Props {
   audio: boolean;
   onAudioChange: (audio: boolean) => void;
   onShare: () => Promise<boolean>;
-  theme: ThemeMode;
-  onThemeChange: (theme: ThemeMode) => void;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
   split: boolean;
   onSplitChange: (split: boolean) => void;
   quiz: boolean;
@@ -196,40 +197,17 @@ export function TopBar(props: Props) {
           {audio ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </motion.button>
 
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.9 }}
-          transition={SPRING}
-          onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
-          aria-label={theme === "dark" ? "Switch to light mode (T)" : "Switch to dark mode (T)"}
-          title={theme === "dark" ? "Light mode (T)" : "Dark mode (T)"}
-          className="grid size-9 place-items-center overflow-hidden max-sm:hidden rounded-xl border border-zinc-800 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={theme}
-              initial={{ y: 14, rotate: -60, opacity: 0 }}
-              animate={{ y: 0, rotate: 0, opacity: 1 }}
-              exit={{ y: -14, rotate: 60, opacity: 0 }}
-              transition={SPRING}
-            >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
+        <ThemePicker theme={theme} onPick={onThemeChange} className="max-sm:hidden" />
 
         <MoreMenu
           items={[
             ...(canRefactor ? [{ label: refactor ? `Leave "${buildLabel}"` : buildLabel, icon: <Hammer size={16} />, onSelect: () => onRefactorChange(!refactor) }] : []),
             { label: quiz ? "Stop the quiz" : "Quiz", icon: <GraduationCap size={16} />, onSelect: () => onQuizChange(!quiz) },
             { label: audio ? "Turn sound off" : "Turn sound on", icon: audio ? <Volume2 size={16} /> : <VolumeX size={16} />, onSelect: () => onAudioChange(!audio) },
-            {
-              label: theme === "dark" ? "Light mode" : "Dark mode",
-              icon: theme === "dark" ? <Sun size={16} /> : <Moon size={16} />,
-              onSelect: () => onThemeChange(theme === "dark" ? "light" : "dark"),
-            },
           ]}
-        />
+        >
+          <ThemeGrid theme={theme} onPick={onThemeChange} />
+        </MoreMenu>
 
         <motion.button
           type="button"

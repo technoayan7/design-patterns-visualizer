@@ -20,7 +20,7 @@ import type { Playback } from "../../hooks/usePlayback";
 import { alreadyInView, fitsReadably, frameView, pickFocus, shows } from "../../lib/camera";
 import { ANTI_COLOR, PACKET_BASE_MS, SPRING, withAlpha } from "../../lib/theme";
 import type { PatternConfig, PatternDefinition, SimStep } from "../../patterns/types";
-import { PALETTE, type ThemeMode } from "../../lib/themeMode";
+import { PALETTE, modeOf, type Theme } from "../../lib/themeMode";
 import { PacketEdge } from "./PacketEdge";
 import { GroupNode } from "./GroupNode";
 import { InfraNode } from "./InfraNode";
@@ -44,7 +44,7 @@ interface Props {
   anti: boolean;
   config: PatternConfig;
   onConfigChange: (config: PatternConfig) => void;
-  theme: ThemeMode;
+  theme: Theme;
   /** Quiz mode: clicking a node answers the pending question. */
   onNodeClick?: (nodeId: string) => void;
   /** Overlay shown top-right (quiz prompt / score). */
@@ -224,7 +224,7 @@ function Stage(props: Props) {
         onKeyDown={onNodeClick ? (event) => answerByKey(event, onNodeClick) : undefined}
         minZoom={0.1}
         maxZoom={2}
-        forceColorMode={theme}
+        forceColorMode={modeOf(theme)}
         attributionPosition="bottom-left"
         nodesConnectable={false}
         elementsSelectable={false}
@@ -285,7 +285,7 @@ function Stage(props: Props) {
 
 export function FlowStage(props: Props) {
   return (
-    <div className="relative h-full w-full">
+    <div className="@container relative h-full w-full">
       <AnimatePresence>
         {props.anti && (
           <motion.div

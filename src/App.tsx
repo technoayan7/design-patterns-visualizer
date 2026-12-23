@@ -14,7 +14,7 @@ import { useSnippets } from "./hooks/useSnippets";
 import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
 import { SITE_NAME } from "./lib/site";
-import { useThemeMode } from "./lib/themeMode";
+import { useTheme } from "./lib/themeMode";
 import { PATTERNS, buildSteps, getPattern } from "./patterns";
 import { couplingStats, packetReceiver, type CouplingStats } from "./patterns/metrics";
 import { buildRefactor } from "./patterns/refactor";
@@ -71,7 +71,7 @@ export default function App() {
   const [anti, setAnti] = useState(initial.anti ?? false);
   const [lang, setLang] = useState<Lang>(initial.lang ?? "java");
   const [audio, setAudio] = useState(false);
-  const [theme, setTheme] = useThemeMode();
+  const { theme, pick: pickTheme, toggle: toggleTheme } = useTheme();
   const compact = useMediaQuery("(max-width: 1023px)");
   const phone = useMediaQuery("(max-width: 639px)");
   const direction = phone ? "TB" : "LR";
@@ -247,7 +247,7 @@ export default function App() {
     onStepForward: focused.next,
     onReset: resetAll,
     onToggleAnti: () => setAntiMode(!anti),
-    onToggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
+    onToggleTheme: toggleTheme,
     onToggleSplit: () => !compact && setSplit((s) => !s),
     onToggleQuiz: toggleQuiz,
     onToggleRefactor: () => canRefactor && toggleRefactor(),
@@ -375,7 +375,7 @@ export default function App() {
         onAudioChange={toggleAudio}
         onShare={share}
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={pickTheme}
         split={splitView}
         onSplitChange={setSplit}
         quiz={quiz}

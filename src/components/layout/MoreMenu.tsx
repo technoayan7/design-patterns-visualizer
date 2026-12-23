@@ -7,8 +7,8 @@ export interface MenuItem {
   onSelect: () => void;
 }
 
-/** Phones: the actions that don't fit in the top bar, each with its name. */
-export function MoreMenu({ items }: { items: MenuItem[] }) {
+/** Phones: the actions that don't fit in the top bar, each with its name; `children` go below them. */
+export function MoreMenu({ items, children }: { items: MenuItem[]; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,7 +36,7 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
         <Ellipsis size={17} />
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-60 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl">
+        <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl">
           {items.map((item) => (
             <button
               key={item.label}
@@ -51,6 +51,7 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
               {item.label}
             </button>
           ))}
+          {children && <div className="mt-1.5 border-t border-zinc-700 p-1.5 pt-3">{children}</div>}
         </div>
       )}
     </div>

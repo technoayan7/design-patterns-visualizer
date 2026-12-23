@@ -1,51 +1,88 @@
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 
-export type ThemeMode = "dark" | "light";
+export type DarkTheme = "charcoal" | "graphite" | "midnight" | "nebula" | "black";
+export type Theme = "light" | DarkTheme;
 
-const STORAGE_KEY = "dpv-theme";
+/** In the order the picker shows them. Colours live in index.css, one block per theme. */
+export const THEMES: ReadonlyArray<{ id: Theme; name: string; hint: string }> = [
+  { id: "light", name: "Light", hint: "White boxes on soft grey." },
+  { id: "charcoal", name: "Charcoal", hint: "Neutral grey, like a code editor." },
+  { id: "graphite", name: "Graphite", hint: "Lighter and cooler, like brushed metal." },
+  { id: "midnight", name: "Midnight", hint: "Deep blue." },
+  { id: "nebula", name: "Nebula", hint: "Deep violet." },
+  { id: "black", name: "Black", hint: "Pure black, best on OLED screens." },
+];
+const DEFAULT_DARK: DarkTheme = "charcoal";
+
+/** index.html reads both keys too, so the first paint already has the right colours. */
+const MODE_KEY = "dpv-theme";
+const DARK_KEY = "dpv-dark-theme";
 
 /** Values that end up in SVG attributes / React Flow markers, where CSS variables don't resolve. */
-export const PALETTE: Record<ThemeMode, { idleEdge: string; dots: string; canvas: string }> = {
-  dark: { idleEdge: "#3f3f46", dots: "#27272a", canvas: "#09090b" },
+export const PALETTE: Record<Theme, { idleEdge: string; dots: string; canvas: string }> = {
   light: { idleEdge: "#a1a1aa", dots: "#d4d4d8", canvas: "#f4f4f5" },
+  charcoal: { idleEdge: "#707070", dots: "#3a3a3a", canvas: "#1a1a1a" },
+  graphite: { idleEdge: "#7b7b87", dots: "#474750", canvas: "#25252a" },
+  midnight: { idleEdge: "#5f6f8c", dots: "#2b3950", canvas: "#0e1522" },
+  nebula: { idleEdge: "#6f6296", dots: "#372d56", canvas: "#151126" },
+  black: { idleEdge: "#4a4a52", dots: "#27272a", canvas: "#050506" },
 };
 
-/** The theme picked on an earlier visit, if any. Storage can be blocked; the site must still open. */
-function readChoice(): ThemeMode | null {
+export const modeOf = (theme: Theme): "light" | "dark" => (theme === "light" ? "light" : "dark");
+
+/** Storage can be blocked; the site must still open. */
+function read(key: string): string | null {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "dark" || stored === "light" ? stored : null;
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function saveChoice(mode: ThemeMode) {
+function save(key: string, value: string) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, mode);
+    window.localStorage.setItem(key, value);
   } catch {
     /* storage is blocked: the choice lasts until the page closes */
   }
 }
 
-/** Owns the theme: follows the OS until the user picks one, and mirrors it onto <html> so the CSS palette swaps. */
-export function useThemeMode() {
-  const [choice, setChoice] = useState(readChoice);
+const isDarkTheme = (id: string | null): id is DarkTheme => id !== null && id !== "light" && id in PALETTE;
+
+function readDarkTheme(): DarkTheme {
+  const stored = read(DARK_KEY);
+  return isDarkTheme(stored) ? stored : DEFAULT_DARK;
+}
+
+function readMode(): "light" | "dark" | null {
+  const stored = read(MODE_KEY);
+  return stored === "dark" || stored === "light" ? stored : null;
+}
+
+/** Owns the theme: light or dark follows the OS until the user picks one, and <html> carries the result for the CSS. */
+export function useTheme() {
+  const [mode, setMode] = useState(readMode);
+  const [darkTheme, setDarkTheme] = useState(readDarkTheme);
   const osLight = useMediaQuery("(prefers-color-scheme: light)");
-  const mode: ThemeMode = choice ?? (osLight ? "light" : "dark");
+  const theme: Theme = (mode ?? (osLight ? "light" : "dark")) === "light" ? "light" : darkTheme;
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("light", mode === "light");
-    root.classList.toggle("dark", mode === "dark");
-    root.style.colorScheme = mode;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTE[mode].canvas);
-  }, [mode]);
+    root.classList.toggle("light", theme === "light");
+    root.classList.toggle("dark", theme !== "light");
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTE[theme].canvas);
+  }, [theme]);
 
-  const pick = (next: ThemeMode) => {
-    setChoice(next);
-    saveChoice(next);
+  const pick = (next: Theme) => {
+    setMode(modeOf(next));
+    save(MODE_KEY, modeOf(next));
+    if (next === "light") return;
+    setDarkTheme(next);
+    save(DARK_KEY, next);
   };
-  return [mode, pick] as const;
+  /** Light, or the dark theme used last. */
+  const toggle = () => pick(theme === "light" ? darkTheme : "light");
+  return { theme, pick, toggle };
 }

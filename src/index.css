@@ -10,40 +10,123 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Zinc scale + surfaces. Light mode re-maps the scale so every zinc utility flips. */
-:root {
+/* How dark and how bright accent-coloured text may be, see ink() in theme.ts. */
+:root,
+[data-theme] {
+  --ink-min: 0.72;
+  --ink-max: 1;
+  color-scheme: dark;
+}
+
+/*
+ * Themes. Each one re-maps the zinc scale (50 = strongest text, 950 = panels) and the surfaces, so every
+ * zinc utility follows. They work on any element: the theme picker previews each one in its own colours.
+ * Keep PALETTE in lib/themeMode.ts in step.
+ */
+:root,
+[data-theme="charcoal"] {
+  --color-zinc-50: #ffffff;
+  --color-zinc-100: #f2f2f2;
+  --color-zinc-200: #e3e3e3;
+  --color-zinc-300: #cfcfcf;
+  --color-zinc-400: #b3b3b3;
+  --color-zinc-500: #9b9b9b;
+  --color-zinc-600: #707070;
+  --color-zinc-700: #4d4d4d;
+  --color-zinc-800: #3a3a3a;
+  --color-zinc-900: #2a2a2a;
+  --color-zinc-950: #202020;
+  --canvas: #1a1a1a;
+  --node-border: rgb(92 92 92 / 0.38);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.65);
+  --packet-label-bg: rgb(26 26 26 / 0.92);
+}
+
+[data-theme="graphite"] {
+  --color-zinc-50: #ffffff;
+  --color-zinc-100: #f4f4f7;
+  --color-zinc-200: #e6e6eb;
+  --color-zinc-300: #d3d3da;
+  --color-zinc-400: #bcbcc6;
+  --color-zinc-500: #a6a6b1;
+  --color-zinc-600: #7b7b87;
+  --color-zinc-700: #5a5a65;
+  --color-zinc-800: #474750;
+  --color-zinc-900: #383840;
+  --color-zinc-950: #2c2c32;
+  --canvas: #25252a;
+  --node-border: rgb(150 150 165 / 0.38);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  --packet-label-bg: rgb(37 37 42 / 0.92);
+  --ink-min: 0.8;
+}
+
+[data-theme="midnight"] {
+  --color-zinc-50: #f8fafc;
+  --color-zinc-100: #eef2f9;
+  --color-zinc-200: #dfe6f1;
+  --color-zinc-300: #c8d2e3;
+  --color-zinc-400: #a8b5cb;
+  --color-zinc-500: #8b9ab4;
+  --color-zinc-600: #5f6f8c;
+  --color-zinc-700: #3d4d69;
+  --color-zinc-800: #2b3950;
+  --color-zinc-900: #1c273a;
+  --color-zinc-950: #131c2b;
+  --canvas: #0e1522;
+  --node-border: rgb(104 130 172 / 0.4);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.75);
+  --packet-label-bg: rgb(14 21 34 / 0.92);
+}
+
+[data-theme="nebula"] {
+  --color-zinc-50: #fbfaff;
+  --color-zinc-100: #f3f0fb;
+  --color-zinc-200: #e7e2f5;
+  --color-zinc-300: #d3cbea;
+  --color-zinc-400: #b8add6;
+  --color-zinc-500: #9d91c0;
+  --color-zinc-600: #6f6296;
+  --color-zinc-700: #4b3f70;
+  --color-zinc-800: #372d56;
+  --color-zinc-900: #261f3f;
+  --color-zinc-950: #1b162f;
+  --canvas: #151126;
+  --node-border: rgb(138 116 196 / 0.4);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.75);
+  --packet-label-bg: rgb(21 17 38 / 0.92);
+}
+
+[data-theme="black"] {
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
   --color-zinc-300: #d4d4d8;
   --color-zinc-400: #a1a1aa;
-  --color-zinc-500: #71717a;
+  --color-zinc-500: #85858f;
   --color-zinc-600: #52525b;
   --color-zinc-700: #3f3f46;
   --color-zinc-800: #27272a;
   --color-zinc-900: #18181b;
   --color-zinc-950: #09090b;
-  --canvas: #09090b;
-  --node-border: rgb(63 63 70 / 0.9);
-  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.8);
-  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.85);
+  --canvas: #050506;
+  --node-border: rgb(72 72 80 / 0.9);
+  --shadow-card: 0 12px 32px -16px rgb(0 0 0 / 0.85);
+  --shadow-glass: 0 24px 48px -20px rgb(0 0 0 / 0.9);
   --packet-label-bg: rgb(9 9 11 / 0.92);
-  /* How bright accent-coloured text may be, see ink() in theme.ts. */
-  --ink: 1;
-  color-scheme: dark;
-  background: var(--canvas);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv11", "ss01";
 }
 
-html.light {
+[data-theme="light"] {
   --color-zinc-50: #09090b;
   --color-zinc-100: #18181b;
   --color-zinc-200: #27272a;
   --color-zinc-300: #3f3f46;
   --color-zinc-400: #52525b;
-  --color-zinc-500: #71717a;
+  --color-zinc-500: #6c6c75;
   --color-zinc-600: #a1a1aa;
   --color-zinc-700: #d4d4d8;
   --color-zinc-800: #e4e4e7;
@@ -54,8 +137,16 @@ html.light {
   --shadow-card: 0 10px 28px -14px rgb(24 24 27 / 0.22);
   --shadow-glass: 0 18px 40px -20px rgb(24 24 27 / 0.28);
   --packet-label-bg: rgb(255 255 255 / 0.95);
-  --ink: 0.48;
+  --ink-min: 0;
+  --ink-max: 0.48;
   color-scheme: light;
+}
+
+:root {
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
 }
 
 html,

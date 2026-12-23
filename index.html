@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="charcoal">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#1a1a1a" />
     <script>
-      var t;
+      var t, dark;
       try {
         t = localStorage.getItem("dpv-theme");
+        dark = localStorage.getItem("dpv-dark-theme");
       } catch (e) {} // storage is blocked: use the OS theme
       if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.className = t;
-      document.documentElement.style.colorScheme = t;
+      document.documentElement.dataset.theme = t === "light" ? t : dark || "charcoal";
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

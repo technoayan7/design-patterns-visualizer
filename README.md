@@ -53,7 +53,8 @@ Each pattern tells an everyday story — coffee add-ons for Decorator, a travel 
 - **Code in Java, C++, Go, Python and Rust** for every pattern; HLD and Infra lessons ship runnable programs (Go and Python, often Java) plus the real thing (`nginx.conf`, a `redis-cli` session, Kafka CLI, SQL, a `Dockerfile`, Kubernetes YAML, shell sessions). Loaded lazily per lesson. Click any highlighted-able line to jump to the step that runs it; copy button in the header.
 - **Record a run** (● button, Chromium/Firefox desktop): share this tab in the browser prompt, the run plays from the start and a `.webm` downloads when it ends.
 - **Share**: pattern, step, mode, speed, language and trigger config in the address bar.
-- Light and dark themes (`T`, follows the OS by default), honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
+- **Six themes**: Light, Charcoal, Graphite, Midnight, Nebula and Black, picked from the palette button (on phones, in the **…** menu). `T` switches between light and the dark theme used last; light or dark follows the OS until one is picked. Each theme is one block in `src/index.css`.
+- Honours *reduce motion*, screen-reader narration of each step, responsive layout below 1024 px.
 
 ## Run
 

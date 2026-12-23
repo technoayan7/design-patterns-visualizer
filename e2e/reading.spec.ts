@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PATTERNS } from "../src/patterns";
-import { CATEGORY_META } from "../src/lib/theme";
+import { ANTI_COLOR, CATEGORY_META, TONE_COLOR, ink } from "../src/lib/theme";
+import { THEMES } from "../src/lib/themeMode";
 
 async function openLesson(page: Page, url: string) {
   await page.goto(url);
@@ -50,7 +51,7 @@ test("Space presses the button the keyboard is on, and still plays after a mouse
   await expect(pauseButton(page)).toBeVisible();
   await page.keyboard.press("Space");
   await expect(playButton(page)).toBeVisible();
-  await page.getByRole("button", { name: /^Switch to/ }).click(); // its icon changes on click
+  await page.getByRole("button", { name: "Turn sound on" }).click(); // its icon changes on click
   await page.keyboard.press("Space");
   await expect(pauseButton(page)).toBeVisible();
 });
@@ -87,7 +88,8 @@ test("the site opens when the browser blocks storage", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await expect(page.locator("h1")).toBeVisible();
-  await page.getByRole("button", { name: /light mode/i }).click();
+  await page.getByRole("button", { name: "Choose a theme" }).click();
+  await page.getByRole("button", { name: "Light" }).click();
   await expect(page.locator("html")).toHaveClass("light");
 });
 
@@ -98,9 +100,60 @@ test("the theme follows the computer until one is picked", async ({ page }) => {
   await expect(html).toHaveClass("dark");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(html).toHaveClass("light");
-  await page.getByRole("button", { name: /dark mode/i }).click();
+  await page.getByRole("button", { name: "Choose a theme" }).click();
+  await page.getByRole("button", { name: "Midnight" }).click();
   await page.reload();
   await expect(html).toHaveClass("dark");
+  await expect(html).toHaveAttribute("data-theme", "midnight");
+});
+
+test("T switches between light and the dark theme used last", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openLesson(page, "/?p=observer");
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Choose a theme" }).click();
+  await page.getByRole("button", { name: "Nebula" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Midnight" })).toHaveCount(0);
+  await page.keyboard.press("t");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.keyboard.press("t");
+  await expect(html).toHaveAttribute("data-theme", "nebula");
+});
+
+test("quiet and accent text is readable in every theme", async ({ page }) => {
+  await page.goto("/");
+  const accents = [...Object.values(CATEGORY_META).map((c) => c.color), ...Object.values(TONE_COLOR), ANTI_COLOR];
+  const colors = ["var(--color-zinc-400)", "var(--color-zinc-500)", ...accents.map(ink)];
+  const faint = await page.evaluate(
+    ({ themes, texts }) => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const luminance = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const probe = document.body.appendChild(document.createElement("span"));
+      const found: string[] = [];
+      for (const theme of themes) {
+        probe.dataset.theme = theme;
+        for (const back of ["--canvas", "--color-zinc-950", "--color-zinc-900"]) {
+          probe.style.background = `var(${back})`;
+          for (const text of texts) {
+            probe.style.color = text;
+            const style = getComputedStyle(probe);
+            const [a, b] = [luminance(style.color), luminance(style.backgroundColor)];
+            const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            if (contrast < 4.5) found.push(`${theme}: ${text} on ${back} is ${contrast.toFixed(2)}`);
+          }
+        }
+      }
+      return found;
+    },
+    { themes: THEMES.map((t) => t.id), texts: colors },
+  );
+  expect(faint).toEqual([]);
 });
 
 test("bars keep a gap from the edge of the diagram", async ({ page }) => {
