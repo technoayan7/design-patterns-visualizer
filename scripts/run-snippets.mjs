@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compiles and runs every code listing (pattern + anti-pattern) in each language.
-// Usage: node scripts/run-snippets.mjs [patternId ...] [--lang=java,cpp,go,python,rust]
+// Usage: node scripts/run-snippets.mjs [patternId ... | zoom] [--lang=java,cpp,go,python,rust]
 // Languages whose toolchain is missing are reported as skipped, not failed.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -70,7 +70,7 @@ try {
   const { PATTERNS } = await server.ssrLoadModule("/src/patterns/all.ts");
   const { parseCode } = await server.ssrLoadModule("/src/patterns/code.ts");
   const targets = [];
-  for (const id of ids.length ? ids : PATTERNS.map((p) => p.id)) {
+  for (const id of ids.length ? ids.filter((name) => name !== "zoom") : PATTERNS.map((p) => p.id)) {
     let def = PATTERNS.find((p) => p.id === id);
     if (!def) {
       const mod = await server.ssrLoadModule(`/src/patterns/${id}.ts`);
@@ -79,24 +79,29 @@ try {
     if (!def) throw new Error(`unknown pattern ${id}`);
     targets.push(def);
   }
+  const listings = [];
   for (const def of targets) {
-    const snippets = (await def.snippets()).default;
-    for (const [kind, set] of [["code", snippets.code], ["anti", snippets.anti]]) {
-      for (const lang of LANGS) {
-        // System-design lessons only ship some languages (plus config/CLI tabs, which aren't run).
-        if (set[lang] === undefined) continue;
-        if (!TOOLS[lang]) {
-          skipped.add(lang);
-          continue;
-        }
-        const source = parseCode(set[lang] ?? "").lines.join("\n") + "\n";
-        const r = check(lang, source);
-        const tag = `${def.id} ${kind}.${lang}`;
-        if (r.ok) console.log(`✓ ${tag}${r.out ? `  → ${r.out.split("\n")[0].slice(0, 70)}` : ""}`);
-        else {
-          failed++;
-          console.log(`✗ ${tag}\n${r.out.split("\n").slice(0, 12).map((l) => `     ${l}`).join("\n")}`);
-        }
+    const { code, anti } = (await def.snippets()).default;
+    listings.push([`${def.id} code`, code], [`${def.id} anti`, anti]);
+  }
+  // The programs you find when you zoom into a system.
+  const { paymentWorld } = await server.ssrLoadModule("/src/zoom/payment.ts");
+  if (!ids.length || ids.includes("zoom")) for (const room of paymentWorld.rooms) listings.push([`zoom ${room.box}`, room.code]);
+  for (const [name, set] of listings) {
+    for (const lang of LANGS) {
+      // System-design lessons only ship some languages (plus config/CLI tabs, which aren't run).
+      if (set[lang] === undefined) continue;
+      if (!TOOLS[lang]) {
+        skipped.add(lang);
+        continue;
+      }
+      const source = parseCode(set[lang] ?? "").lines.join("\n") + "\n";
+      const r = check(lang, source);
+      const tag = `${name}.${lang}`;
+      if (r.ok) console.log(`✓ ${tag}${r.out ? `  → ${r.out.split("\n")[0].slice(0, 70)}` : ""}`);
+      else {
+        failed++;
+        console.log(`✗ ${tag}\n${r.out.split("\n").slice(0, 12).map((l) => `     ${l}`).join("\n")}`);
       }
     }
   }

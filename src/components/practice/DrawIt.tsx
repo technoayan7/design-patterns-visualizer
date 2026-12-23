@@ -1,177 +1,18 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Background,
-  BackgroundVariant,
-  BaseEdge,
-  EdgeLabelRenderer,
-  Handle,
-  Position,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-  type Edge,
-  type EdgeProps,
-  type Node,
-  type NodeProps,
-  type OnNodesChange,
-} from "@xyflow/react";
-import { ArrowRight, Check, Eraser, Plus, Shuffle, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Check, Eraser, Play, Plus, Shuffle, Trash2 } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { BOX, DRAWABLE, arrange, bendAround, canDraw, compare, curveOf, designOf, extraBoxes, freeSpot, pairOf, type Box, type Design, type Placed, type Result } from "../../lib/draw";
+import { DRAWABLE, arrange, canDraw, compare, designOf, extraBoxes, freeSpot, pairOf, type Box, type Design, type Placed, type Result } from "../../lib/draw";
 import { drawUrl, lessonUrl } from "../../lib/site";
-import { CATEGORY_META, TONE_COLOR } from "../../lib/theme";
-import { modeOf, useTheme } from "../../lib/themeMode";
+import { CATEGORY_META } from "../../lib/theme";
 import { loadLesson } from "../../patterns";
 import { CATEGORIES, lessonInfo } from "../../patterns/catalog";
 import type { PatternDefinition, PatternId } from "../../patterns/types";
 import { ICONS } from "../flow/icons";
 import { rich } from "../inspector/rich";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
+import { Canvas, LINE_COLOR, boxNode, lineEdge, type LineEdge, type Tone } from "./DrawCanvas";
 import { PracticePage } from "./PracticePage";
-
-type Tone = "plain" | "picked" | "right" | "extra" | "missing";
-type BoxNode = Node<{ box: Box; tone: Tone; onPick?: (id: string) => void }, "box">;
-type LineEdge = Edge<{ tone: Tone; arrow: boolean; bend: number }, "line">;
-
-const LINE_COLOR: Record<Tone, string> = {
-  plain: "var(--color-zinc-400)",
-  picked: "var(--color-zinc-100)",
-  right: TONE_COLOR.success,
-  extra: TONE_COLOR.warning,
-  missing: TONE_COLOR.danger,
-};
-const TONE_NOTE: Partial<Record<Tone, string>> = { right: "right", extra: "not in the lesson", missing: "missing in your drawing" };
-
-const BoxCard = memo(function BoxCard({ id, data: { box, tone, onPick } }: NodeProps<BoxNode>) {
-  const Icon = ICONS[box.icon];
-  const color = tone === "plain" ? "var(--color-zinc-600)" : LINE_COLOR[tone];
-  const inside = (
-    <>
-      <Icon size={18} className="shrink-0 text-zinc-300" aria-hidden />
-      <span className="min-w-0">
-        <span className="block truncate text-[14px] font-semibold text-zinc-50">{box.title}</span>
-        <span className="block truncate text-[12.5px] text-zinc-400">{box.caption}</span>
-      </span>
-      {TONE_NOTE[tone] && <span className="sr-only">, {TONE_NOTE[tone]}</span>}
-    </>
-  );
-  const look = "flex items-center gap-2.5 rounded-xl border-2 bg-zinc-900 px-3 text-left";
-  const style = { width: BOX.w, height: BOX.h, borderColor: color, borderStyle: tone === "missing" ? "dashed" : "solid" };
-  return (
-    <>
-      {onPick ? (
-        <button type="button" aria-pressed={tone === "picked"} onClick={() => onPick(id)} className={look} style={style}>
-          {inside}
-        </button>
-      ) : (
-        <div className={look} style={style}>
-          {inside}
-        </div>
-      )}
-      {/* Lines run between the middles of two boxes, behind them. */}
-      {(["source", "target"] as const).map((type) => (
-        <Handle key={type} type={type} position={Position.Top} isConnectable={false} style={{ top: "50%", left: "50%", opacity: 0, pointerEvents: "none" }} />
-      ))}
-    </>
-  );
-});
-
-/** Where a line from the middle of a box towards (x, y) leaves the box. */
-function border(cx: number, cy: number, x: number, y: number) {
-  const dx = x - cx;
-  const dy = y - cy;
-  const scale = Math.min(1, (BOX.w / 2 + 4) / Math.max(Math.abs(dx), 0.01), (BOX.h / 2 + 4) / Math.max(Math.abs(dy), 0.01));
-  return { x: cx + dx * scale, y: cy + dy * scale };
-}
-
-const BoxLine = memo(function BoxLine({ id, sourceX, sourceY, targetX, targetY, label, data }: EdgeProps<LineEdge>) {
-  const { mid, control } = curveOf({ x: sourceX, y: sourceY }, { x: targetX, y: targetY }, data?.bend ?? 0);
-  const from = border(sourceX, sourceY, control.x, control.y);
-  const to = border(targetX, targetY, control.x, control.y);
-  const color = LINE_COLOR[data?.tone ?? "plain"];
-  const angle = (Math.atan2(to.y - control.y, to.x - control.x) * 180) / Math.PI;
-  return (
-    <>
-      <BaseEdge
-        id={id}
-        path={`M${from.x},${from.y}Q${control.x},${control.y} ${to.x},${to.y}`}
-        style={{ stroke: color, strokeWidth: 2, strokeDasharray: data?.tone === "missing" ? "6 5" : undefined }}
-      />
-      {data?.arrow && <path d="M-9,-5L0,0L-9,5Z" transform={`translate(${to.x},${to.y}) rotate(${angle})`} fill={color} />}
-      {label && (
-        <EdgeLabelRenderer>
-          <span
-            className="pointer-events-none absolute whitespace-nowrap rounded-md border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[12px] text-zinc-300"
-            style={{ transform: `translate(-50%, -50%) translate(${mid.x}px, ${mid.y}px)` }}
-          >
-            {label}
-          </span>
-        </EdgeLabelRenderer>
-      )}
-    </>
-  );
-});
-
-const nodeTypes = { box: BoxCard };
-const edgeTypes = { line: BoxLine };
-
-/** The canvas. It always shows everything, so there is no need to pan or zoom. */
-function Canvas({ nodes, edges, label, empty, onMove }: { nodes: BoxNode[]; edges: LineEdge[]; label: string; empty?: string; onMove?: (id: string, x: number, y: number) => void }) {
-  const { theme } = useTheme();
-  const { fitView } = useReactFlow();
-  const wrap = useRef<HTMLDivElement>(null);
-  const fit = useRef(() => {});
-  useEffect(() => {
-    fit.current = () => void fitView({ padding: "22px", maxZoom: 1, duration: 250 });
-  }, [fitView]);
-
-  // Fit again when boxes come or go. They are measured first; the next frame knows their size.
-  const shown = nodes.map((n) => n.id).join();
-  useEffect(() => {
-    if (!shown) return;
-    const frame = requestAnimationFrame(() => fit.current());
-    return () => cancelAnimationFrame(frame);
-  }, [shown]);
-  useEffect(() => {
-    const observer = new ResizeObserver(() => fit.current());
-    if (wrap.current) observer.observe(wrap.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const onNodesChange: OnNodesChange<BoxNode> = (changes) => {
-    for (const c of changes) if (c.type === "position" && c.position) onMove?.(c.id, c.position.x, c.position.y);
-  };
-  return (
-    <div ref={wrap} className="relative h-[460px] overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 sm:h-[560px]">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onNodeDragStop={() => fit.current()}
-        nodesDraggable={!!onMove}
-        nodeDragThreshold={5}
-        nodesFocusable={false}
-        edgesFocusable={false}
-        nodesConnectable={false}
-        elementsSelectable={false}
-        panOnDrag={false}
-        zoomOnScroll={false}
-        zoomOnPinch={false}
-        zoomOnDoubleClick={false}
-        preventScrolling={false}
-        minZoom={0.2}
-        forceColorMode={modeOf(theme)}
-        className="!bg-transparent"
-        aria-label={label}
-      >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color="var(--color-zinc-700)" />
-      </ReactFlow>
-      {empty && nodes.length === 0 && <p className="pointer-events-none absolute inset-0 grid place-items-center px-8 text-center text-[16px] text-zinc-400">{empty}</p>}
-    </div>
-  );
-}
+import { TestDrive } from "./TestDrive";
 
 function Report({ design, result, names }: { design: Design; result: Result; names: Map<string, string> }) {
   const name = (id: string) => names.get(id) ?? id;
@@ -216,6 +57,7 @@ function Board({ lesson, design, extras }: { lesson: PatternDefinition; design: 
   const [result, setResult] = useState<Result | null>(null);
   /** After checking: show the lesson's design or the reader's own. */
   const [showLesson, setShowLesson] = useState(true);
+  const [testing, setTesting] = useState(false);
   const report = useRef<HTMLHeadingElement>(null);
 
   const all = useMemo(() => new Map([...design.boxes, ...extras].map((b) => [b.id, b])), [design, extras]);
@@ -242,29 +84,33 @@ function Board({ lesson, design, extras }: { lesson: PatternDefinition; design: 
     setPicked(picked ? null : id);
   };
   const check = () => {
+    setTesting(false);
     setPicked(null);
     setShowLesson(true);
     setResult(compare(design, placed.map((b) => b.id), pairs));
-    report.current?.focus();
   };
+
+  useEffect(() => {
+    if (result) report.current?.focus();
+  }, [result]);
 
   const lessonView = !!result && showLesson;
   const spots = lessonView ? answer : placed;
-  const nodes: BoxNode[] = spots.map(({ id, x, y }) => {
-    let tone: Tone = picked === id ? "picked" : "plain";
-    if (result) tone = lessonView ? (result.rightBoxes.some((b) => b.id === id) ? "right" : "missing") : result.extraBoxes.includes(id) ? "extra" : "right";
-    return { id, type: "box", position: { x, y }, width: BOX.w, height: BOX.h, measured: { width: BOX.w, height: BOX.h }, data: { box: all.get(id)!, tone, onPick: result ? undefined : pick } };
+  const nodes = spots.map((spot) => {
+    let tone: Tone = picked === spot.id ? "picked" : "plain";
+    if (result) tone = lessonView ? (result.rightBoxes.some((b) => b.id === spot.id) ? "right" : "missing") : result.extraBoxes.includes(spot.id) ? "extra" : "right";
+    return boxNode(spot, all.get(spot.id)!, tone, result ? undefined : pick);
   });
-  const bend = (from: string, to: string) => {
-    const [a, b] = [from, to].map((id) => spots.find((p) => p.id === id));
-    return a && b ? bendAround(a, b, spots) : 0;
-  };
   const edges: LineEdge[] = lessonView
-    ? design.lines.map((l) => ({ id: pairOf(l.from, l.to), type: "line", source: l.from, target: l.to, label: l.label, data: { arrow: true, bend: bend(l.from, l.to), tone: result.rightLines.includes(l) ? "right" : "missing" } }))
+    ? design.lines.map((l) => lineEdge(pairOf(l.from, l.to), l.from, l.to, spots, { arrow: true, tone: result.rightLines.includes(l) ? "right" : "missing" }, l.label))
     : pairs.map((p) => {
         const [source, target] = p.split(" ~ ");
-        return { id: p, type: "line", source, target, data: { arrow: false, bend: bend(source, target), tone: !result ? "plain" : result.extraLines.includes(p) ? "extra" : "right" } };
+        return lineEdge(p, source, target, spots, { tone: !result ? "plain" : result.extraLines.includes(p) ? "extra" : "right" });
       });
+
+  if (testing) {
+    return <TestDrive lesson={lesson} design={design} placed={placed} pairs={pairs} boxes={all} onFix={() => setTesting(false)} onCompare={check} />;
+  }
 
   let hint = "Tap a box, then tap the box it talks to. The same two again remove the line. Drag a box to move it.";
   if (placed.length === 0) hint = "Not all of these boxes belong in this design. Pick the ones you need.";
@@ -319,16 +165,14 @@ function Board({ lesson, design, extras }: { lesson: PatternDefinition; design: 
               ))}
             </fieldset>
           )}
-          <ReactFlowProvider>
-            <Canvas
-              key={String(lessonView)}
-              nodes={nodes}
-              edges={edges}
-              label={lessonView ? "The lesson's design" : "Your drawing"}
-              empty="Tap a box to put it here."
-              onMove={result ? undefined : (id, x, y) => setPlaced((p) => p.map((b) => (b.id === id ? { id, x, y } : b)))}
-            />
-          </ReactFlowProvider>
+          <Canvas
+            key={String(lessonView)}
+            nodes={nodes}
+            edges={edges}
+            label={lessonView ? "The lesson's design" : "Your drawing"}
+            empty="Tap a box to put it here."
+            onMove={result ? undefined : (id, x, y) => setPlaced((p) => p.map((b) => (b.id === id ? { id, x, y } : b)))}
+          />
           {!result && (
             <>
               <p className="mt-3 min-h-[24px] text-[15px] text-zinc-400" aria-live="polite">
@@ -340,7 +184,18 @@ function Board({ lesson, design, extras }: { lesson: PatternDefinition; design: 
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" onClick={check} disabled={placed.length < 2} className={PRIMARY}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPicked(null);
+                    setTesting(true);
+                  }}
+                  disabled={placed.length < 2}
+                  className={PRIMARY}
+                >
+                  <Play size={16} aria-hidden /> Run my design
+                </button>
+                <button type="button" onClick={check} disabled={placed.length < 2} className={SECONDARY}>
                   <Check size={16} aria-hidden /> Compare with the lesson
                 </button>
                 {picked ? (
@@ -399,7 +254,8 @@ async function loadBoard(id: PatternId) {
   return { lesson, design, extras: extraBoxes(design, others, 3) };
 }
 
-const GROUPS = CATEGORIES.map((c) => ({ label: CATEGORY_META[c].label, lessons: DRAWABLE.filter((l) => l.category === c) })).filter((g) => g.lessons.length > 0);
+/** Whole systems come first: those can be broken too. */
+const GROUPS = CATEGORIES.toSorted((a, b) => Number(b === "caseStudies") - Number(a === "caseStudies")).map((c) => ({ label: c === "caseStudies" ? "Whole systems (we break these)" : CATEGORY_META[c].label, lessons: DRAWABLE.filter((l) => l.category === c) })).filter((g) => g.lessons.length > 0);
 const FIRST: PatternId = "urlShortener";
 
 export default function DrawIt() {
@@ -429,7 +285,7 @@ export default function DrawIt() {
   };
 
   return (
-    <PracticePage way="draw" title="Draw it yourself" intro="Choose the boxes, join them with lines, then compare your drawing with the lesson." wide>
+    <PracticePage way="draw" title="Draw it, then defend it" intro="Choose the boxes and join them with lines. Then we run your design, break it, and ask you: what happens now?" wide>
       <div className="mt-7 flex flex-wrap items-end gap-3">
         <label className="min-w-0 max-sm:w-full">
           <span className="mb-1.5 block text-[14px] font-medium text-zinc-400">Lesson</span>

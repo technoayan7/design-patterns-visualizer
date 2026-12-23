@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Eye, RotateCcw, ThumbsUp } from "lucide-react";
-import { forgetAnswers, getAnswers, keyOf, saveAnswer, today, useAnswers } from "../../lib/answers";
+import { forgetAnswers, getAnswers, keyOf, saveAnswer, useAnswers } from "../../lib/answers";
+import { today } from "../../lib/day";
 import { PATHS, getPath, isPathId, lessonsOf, type PathId } from "../../lib/paths";
 import { answerCard, answersFor, drawCard, newDeck, type Card } from "../../lib/practice";
 import { useProgress } from "../../lib/progress";

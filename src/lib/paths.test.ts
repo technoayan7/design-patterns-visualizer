@@ -26,9 +26,9 @@ describe("learning paths", () => {
 
 describe("saved progress", () => {
   it("survives empty, broken and outdated data", () => {
-    const empty = { done: [], last: null, path: null };
+    const empty = { memory: {}, last: null, path: null };
     for (const raw of [null, "", "{", "null", "[]", "7", '{"done":"solid","last":3,"path":"nope"}']) expect(parseProgress(raw)).toEqual(empty);
-    expect(parseProgress('{"done":["solid","gone","solid",4],"last":{"id":"gone","step":1,"total":2},"path":"staff"}')).toEqual({ done: ["solid"], last: null, path: "staff" });
+    expect(parseProgress('{"done":["solid","gone","solid",4],"last":{"id":"gone","step":1,"total":2},"path":"staff"}', 5)).toEqual({ memory: { solid: { day: 5, times: 1 } }, last: null, path: "staff" });
   });
 });
 

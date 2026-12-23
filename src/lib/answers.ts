@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { isPatternId } from "../patterns/catalog";
 import { LEVELS, type Level, type PatternId } from "../patterns/types";
+import { today } from "./day";
+import { reviewLesson } from "./progress";
 import { savedStore } from "./storage";
 
 /** How well a question went, and when to ask it again. */
@@ -19,9 +21,6 @@ export const WAIT_DAYS = [1, 7, 30, 90] as const;
 
 export const keyOf = (lesson: PatternId, question: string) => `${lesson}: ${question}`;
 export const lessonOf = (key: string) => key.slice(0, key.indexOf(": "));
-
-/** Today as a number that goes up by one at midnight, local time. */
-export const today = (now = new Date()) => Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
 
 /** The new entry after an answer. Knowing a question before its day doesn't move it: that proves little. */
 export function grade(before: Answer | undefined, level: Level, knewIt: boolean, day: number): Answer {
@@ -52,4 +51,5 @@ export function saveAnswer(lesson: PatternId, level: Level, question: string, kn
   const answers = store.get();
   const key = keyOf(lesson, question);
   store.set({ ...answers, [key]: grade(answers[key], level, knewIt, today()) });
+  if (knewIt) reviewLesson(lesson);
 }

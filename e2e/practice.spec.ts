@@ -63,11 +63,11 @@ test("mock interview: the clock runs, stops on reload, and the notes are compare
   await expect(page.getByRole("button", { name: "Start the 45 minutes" })).toBeVisible();
 });
 
-test("draw it yourself: from a lesson, add boxes, join them, and see what's missing", async ({ page }) => {
+test("draw it: from a lesson, add boxes, join them, and see what's missing", async ({ page }) => {
   await page.goto("/lessons/cache-aside");
   await page.getByRole("tab", { name: "Interview" }).click();
-  await page.getByRole("link", { name: "Draw it yourself" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Draw it yourself");
+  await page.getByRole("link", { name: "Draw it, then defend it" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Draw it, then defend it");
   const tray = page.getByRole("region", { name: "Boxes to choose from" });
   const box = (name: string) => page.locator(".react-flow__node button", { hasText: name });
   for (const name of ["Users", "App", "Redis"]) await tray.getByRole("button", { name: new RegExp(`^${name}`) }).click();
