@@ -23,7 +23,7 @@ const HOW_IT_WORKS: Array<[string, string]> = [
 ];
 
 const TRACK_INTRO: Record<Track, string> = {
-  lld: "The classic design patterns plus a few for distributed systems, each told with an everyday example. Code in Java, C++, Go, Python and Rust. Each lesson has an interview card.",
+  lld: "The SOLID principles, the classic design patterns and a few for distributed systems, each told with an everyday example. Code in Java, C++, Go, Python and Rust. Each lesson has an interview card.",
   hld: "Load balancers, caches, queues and databases under live traffic, then case studies that combine them. Each lesson has an interview card.",
   infra: "What Docker and Kubernetes do with your containers, drawn as layers, nodes and pods. Each lesson has an interview card.",
 };

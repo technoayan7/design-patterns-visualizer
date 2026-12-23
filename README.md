@@ -2,8 +2,8 @@
 
 An animated, step-through playground for software design, built with React 19, TypeScript, Tailwind CSS v4, React Flow (`@xyflow/react`), framer-motion and Lucide. It has three tracks:
 
-- **LLD (low-level design):** 28 patterns, the 23 Gang-of-Four patterns plus 5 distributed-systems patterns.
-- **HLD (system design):** 12 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 4 case studies that combine them into whole systems.
+- **LLD (low-level design):** 29 lessons: the SOLID principles, the 23 Gang-of-Four patterns and 5 distributed-systems patterns.
+- **HLD (system design):** 17 building blocks shown as live infrastructure, with traffic, failures and metrics, plus 6 case studies that combine them into whole systems.
 - **Infra (Docker & Kubernetes):** 6 lessons, with image and machine layers drawn as tilted 2.5D stacks and clusters drawn as nested boxes (cluster → node → pod).
 
 Every lesson has an interview card with questions for beginners, experienced engineers and senior or staff engineers.
@@ -12,6 +12,7 @@ Every lesson has an interview card with questions for beginners, experienced eng
 
 | Category | Patterns |
 | --- | --- |
+| Principles | SOLID Principles |
 | Creational | Factory Method, Abstract Factory, Builder, Prototype, Singleton |
 | Structural | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy |
 | Behavioral | Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
@@ -24,10 +25,12 @@ Every lesson has an interview card with questions for beginners, experienced eng
 | Scaling | Load Balancer (round robin vs least connections, health checks, crash a server) |
 | Traffic control | API Gateway (one front door: auth, rate limits, routing, request ids), Rate Limiter (token bucket vs fixed window, 429s) |
 | Caching | Cache-Aside with Redis (hit / miss, TTL, invalidation, Redis down), CDN (edge hits vs origin trips, new deploys, personal pages that must not be cached) |
-| Databases | Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
+| Databases | SQL vs NoSQL (one order as tables or as a document, joins, transactions), Database Indexes (a B-tree step by step, ranges, covering indexes, the cost of writes), Database Replication (read replicas, lag, failover), Sharding & Consistent Hashing (`hash % N` vs a ring, hot keys), CAP Theorem (CP vs AP during a network split) |
 | Messaging | Kafka Consumer Groups (partitions, keys and ordering, rebalancing, idle consumers), Queue vs Pub/Sub (one worker vs every subscriber, offline catch-up) |
 | Architecture | Idempotency Keys (safe retries, no double charges), Monolith vs Microservices (failure isolation, scaling one service) |
-| Case studies | Design a URL Shortener (id blocks, base62, 301 vs 302, click counts), Design a News Feed (fan-out on write, celebrities), Design a Chat App (WebSockets, ticks, offline catch-up), Design a Ride-Sharing App (map cells, driver locks, throwaway positions) |
+| Security | Login & Tokens (password hashes, sessions vs JWTs, refresh, a stolen token) |
+| Reliability | Distributed Locks (end times, a crashed or frozen holder, fencing tokens), Monitoring (metrics, logs and traces, alerts people trust) |
+| Case studies | Design a URL Shortener (id blocks, base62, 301 vs 302, click counts), Design a News Feed (fan-out on write, celebrities), Design a Chat App (WebSockets, ticks, offline catch-up), Design a Ride-Sharing App (map cells, driver locks, throwaway positions), Design a Payment System (no double charges, unknown answers, a ledger, nightly checks), Design a Notification System (user settings, a queue per channel, quiet hours, a second SMS company) |
 
 ### Infra track
 

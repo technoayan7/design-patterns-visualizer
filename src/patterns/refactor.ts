@@ -97,7 +97,7 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
     title: `Start: ${def.anti.title}`,
     narrative: hld
       ? "This is the simple setup. Each move below adds one piece and names the problem it fixes."
-      : `This is the code without the pattern. It has **${startStats.hardWired} hard-coded** links, and **${startStats.hub}** talks to ${startStats.maxFanOut} classes directly. Each move below removes one link while the program keeps working.`,
+      : `This is the code without the pattern. It has **${startStats.hardWired} hard-coded** links, and **${startStats.hub}** talks to ${startStats.maxFanOut} ${startStats.maxFanOut === 1 ? "class" : "classes"} directly. Each move below removes one link while the program keeps working.`,
     insight: hld
       ? "Grow a design one bottleneck at a time. That is exactly how interviewers expect you to scale a system."
       : "Change the code in small moves. After each one it still builds and does the same job.",

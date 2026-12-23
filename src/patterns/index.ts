@@ -1,20 +1,28 @@
 import { apiGateway } from "./apiGateway";
+import { authTokens } from "./authTokens";
 import { capTheorem } from "./capTheorem";
 import { cdn } from "./cdn";
 import { containerVsVm } from "./containerVsVm";
+import { dbIndexes } from "./dbIndexes";
 import { dbReplication } from "./dbReplication";
 import { chatSystem } from "./chatSystem";
+import { distributedLock } from "./distributedLock";
 import { hpa } from "./hpa";
 import { idempotency } from "./idempotency";
 import { k8sBasics } from "./k8sBasics";
 import { microservices } from "./microservices";
+import { monitoring } from "./monitoring";
 import { newsFeed } from "./newsFeed";
+import { notificationSystem } from "./notificationSystem";
+import { paymentSystem } from "./paymentSystem";
 import { pubSub } from "./pubSub";
 import { rateLimiter } from "./rateLimiter";
 import { rideSharing } from "./rideSharing";
 import { rollingUpdate } from "./rollingUpdate";
 import { selfHealing } from "./selfHealing";
 import { sharding } from "./sharding";
+import { solid } from "./solid";
+import { sqlVsNoSql } from "./sqlVsNoSql";
 import { urlShortener } from "./urlShortener";
 import { abstractFactory } from "./abstractFactory";
 import { adapter } from "./adapter";
@@ -53,6 +61,7 @@ import type { Category, PatternConfig, PatternDefinition, PatternId, PatternSnip
 
 /** Drawer order: grouped by category, which is also the ↑/↓ navigation order. */
 export const PATTERNS: PatternDefinition[] = [
+  solid,
   factory,
   abstractFactory,
   builder,
@@ -87,6 +96,8 @@ export const PATTERNS: PatternDefinition[] = [
   rateLimiter,
   cacheAside,
   cdn,
+  sqlVsNoSql,
+  dbIndexes,
   dbReplication,
   sharding,
   capTheorem,
@@ -94,10 +105,15 @@ export const PATTERNS: PatternDefinition[] = [
   pubSub,
   idempotency,
   microservices,
+  authTokens,
+  distributedLock,
+  monitoring,
   urlShortener,
   newsFeed,
   chatSystem,
   rideSharing,
+  paymentSystem,
+  notificationSystem,
   // Infra
   dockerLayers,
   containerVsVm,
@@ -112,6 +128,7 @@ export const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map((p) => [p.id, p])) 
 >;
 
 export const CATEGORIES: Category[] = [
+  "principles",
   "creational",
   "structural",
   "behavioral",
@@ -122,6 +139,8 @@ export const CATEGORIES: Category[] = [
   "databases",
   "messaging",
   "architecture",
+  "security",
+  "reliability",
   "caseStudies",
   "containers",
   "orchestration",
