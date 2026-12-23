@@ -1,22 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Eye, RotateCcw, ThumbsUp } from "lucide-react";
+import { forgetAnswers, getAnswers, keyOf, saveAnswer, today, useAnswers } from "../../lib/answers";
 import { PATHS, getPath, isPathId, lessonsOf, type PathId } from "../../lib/paths";
-import { answerCard, drawCard, newDeck, type Card } from "../../lib/practice";
+import { answerCard, answersFor, drawCard, newDeck, type Card } from "../../lib/practice";
 import { useProgress } from "../../lib/progress";
-import { SITE_NAME, lessonUrl, practiceUrl } from "../../lib/site";
+import { lessonUrl, practiceUrl } from "../../lib/site";
 import { CATEGORY_META, LEVEL_META, ink } from "../../lib/theme";
 import { loadLesson } from "../../patterns";
 import { LEVELS, type Level, type PatternId } from "../../patterns/types";
 import { explained, rich } from "../inspector/rich";
-import { SiteHeader } from "../layout/SiteHeader";
+import { PRIMARY, SECONDARY } from "../layout/buttons";
+import { PracticePage } from "./PracticePage";
 
-const PRIMARY = "inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-50";
-const SECONDARY = "inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-[15px] font-medium text-zinc-100 transition-colors hover:border-zinc-500";
 
-/** One round of questions. Remounted (new `key`) for another level or path. */
-function Round({ lessons, level, onRestart }: { lessons: PatternId[]; level: Level; onRestart: () => void }) {
-  const [deck] = useState(() => newDeck(lessons, level));
+const inDays = (days: number) => (days <= 1 ? "tomorrow" : `in ${days} days`);
+
+/** What to say when the round is over. Most often, the rest is saved for a later day. */
+function Finished({ lessons, level }: { lessons: PatternId[]; level: Level }) {
+  const later = answersFor(useAnswers(), lessons, level).map(([, a]) => a.due - today());
+  const next = Math.min(...later.filter((days) => days > 0));
+  if (!Number.isFinite(next)) return <>Try the next level, or go through these once more.</>;
+  const count = later.filter((days) => days === next).length;
+  return (
+    <>
+      {count === 1 ? "One question comes" : `${count} questions come`} back {inDays(next)}. Try the next level, or go through all of them now.
+    </>
+  );
+}
+
+/** One round of questions. Remounted (new `key`) for another level or path. `all` ignores what was answered on other days. */
+function Round({ lessons, level, all, onRestart }: { lessons: PatternId[]; level: Level; all: boolean; onRestart: () => void }) {
+  const [deck] = useState(() => newDeck(lessons, level, all ? {} : getAnswers(), today()));
   /** `undefined` while the next question loads, `null` when there are none left. */
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
@@ -44,6 +59,7 @@ function Round({ lessons, level, onRestart }: { lessons: PatternId[]; level: Lev
   const answer = (knewIt: boolean) => {
     if (!card) return;
     answerCard(deck, card, knewIt);
+    saveAnswer(card.lesson.id, level, card.question.q, knewIt);
     setScore((s) => ({ answered: s.answered + 1, knew: s.knew + (knewIt ? 1 : 0) }));
   };
 
@@ -66,6 +82,7 @@ function Round({ lessons, level, onRestart }: { lessons: PatternId[]; level: Lev
               <p className="flex items-center gap-2 text-[14px] text-zinc-400">
                 <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
                 {card.lesson.name}
+                {deck.due.includes(keyOf(card.lesson.id, card.question.q)) && <span className="rounded-full border border-zinc-700 px-2 py-0.5 text-[12.5px] text-zinc-300">From last time</span>}
               </p>
               <h2 ref={question} tabIndex={-1} className="mt-3 text-balance text-[22px] font-semibold leading-snug tracking-tight text-zinc-50 outline-none sm:text-[27px]">
                 {rich(card.question.q, color)}
@@ -97,11 +114,13 @@ function Round({ lessons, level, onRestart }: { lessons: PatternId[]; level: Lev
           ) : (
             <>
               <h2 ref={question} tabIndex={-1} className="text-[24px] font-semibold tracking-tight text-zinc-50 outline-none">
-                That was every question here
+                Nothing left for today
               </h2>
-              <p className="mb-6 mt-2 text-[16px] text-zinc-400">Try the next level, or go through these once more.</p>
+              <p className="mb-6 mt-2 text-[16px] text-zinc-400">
+                <Finished lessons={lessons} level={level} />
+              </p>
               <button type="button" onClick={onRestart} className={PRIMARY}>
-                <RotateCcw size={16} aria-hidden /> Start again
+                <RotateCcw size={16} aria-hidden /> Practise all of them
               </button>
             </>
           )}
@@ -115,70 +134,85 @@ function Round({ lessons, level, onRestart }: { lessons: PatternId[]; level: Lev
 }
 
 export default function Practice() {
-  const { path: saved } = useProgress();
+  const { path: followed } = useProgress();
   const [start] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get("path");
-    const pathId: PathId = isPathId(wanted) ? wanted : (saved ?? "all");
+    const pathId: PathId = isPathId(wanted) ? wanted : (followed ?? "all");
     return { pathId, level: getPath(pathId).level };
   });
   const [pathId, setPathId] = useState(start.pathId);
   const [level, setLevel] = useState<Level>(start.level);
-  const [round, setRound] = useState(0);
-
-  useEffect(() => {
-    document.title = `Interview practice · ${SITE_NAME}`;
-  }, []);
+  const [round, setRound] = useState({ count: 0, all: false });
+  const newRound = (all: boolean) => setRound((r) => ({ count: r.count + 1, all }));
+  const lessons = lessonsOf(getPath(pathId));
+  const saved = answersFor(useAnswers(), lessons, level);
+  const due = saved.filter(([, a]) => a.due <= today()).length;
+  const known = saved.filter(([, a]) => a.streak > 0).length;
 
   const choosePath = (id: PathId) => {
     setPathId(id);
     setLevel(getPath(id).level);
+    newRound(false);
     window.history.replaceState(null, "", practiceUrl(id));
   };
 
   return (
-    <div className="min-h-full bg-[var(--canvas)] text-zinc-300">
-      <SiteHeader view="practice" />
-      <main className="mx-auto max-w-[860px] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
-        <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight text-zinc-50 sm:text-[46px]">Interview practice</h1>
-        <p className="mt-4 max-w-[58ch] text-[17px] leading-relaxed text-zinc-400">One question at a time. Answer it yourself, then compare.</p>
+    <PracticePage way="questions" title="Interview practice" intro="One question at a time. Answer it yourself, then compare. Missed ones come back tomorrow, the others after a week.">
+      <div className="mb-6 mt-8 flex flex-wrap items-end gap-x-6 gap-y-4">
+        <fieldset>
+          <legend className="mb-1.5 text-[14px] font-medium text-zinc-400">Level</legend>
+          <div className="flex rounded-xl border border-zinc-700 p-1">
+            {LEVELS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={level === l}
+                onClick={() => {
+                  setLevel(l);
+                  newRound(false);
+                }}
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[14px] font-medium transition-colors sm:px-3 ${level === l ? "bg-zinc-800 text-zinc-50" : "text-zinc-400 hover:text-zinc-100"}`}
+              >
+                <span className="size-2 rounded-full max-sm:hidden" style={{ background: LEVEL_META[l].color }} aria-hidden />
+                {LEVEL_META[l].label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="min-w-0 max-sm:w-full">
+          <span className="mb-1.5 block text-[14px] font-medium text-zinc-400">Questions from</span>
+          <select
+            value={pathId}
+            onChange={(e) => choosePath(e.target.value as PathId)}
+            className="h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-[15px] text-zinc-100"
+          >
+            {PATHS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({lessonsOf(p).length} lessons)
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-        <div className="mb-6 mt-8 flex flex-wrap items-end gap-x-6 gap-y-4">
-          <fieldset>
-            <legend className="mb-1.5 text-[14px] font-medium text-zinc-400">Level</legend>
-            <div className="flex rounded-xl border border-zinc-700 p-1">
-              {LEVELS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={level === l}
-                  onClick={() => setLevel(l)}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[14px] font-medium transition-colors sm:px-3 ${level === l ? "bg-zinc-800 text-zinc-50" : "text-zinc-400 hover:text-zinc-100"}`}
-                >
-                  <span className="size-2 rounded-full max-sm:hidden" style={{ background: LEVEL_META[l].color }} aria-hidden />
-                  {LEVEL_META[l].label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className="min-w-0 max-sm:w-full">
-            <span className="mb-1.5 block text-[14px] font-medium text-zinc-400">Questions from</span>
-            <select
-              value={pathId}
-              onChange={(e) => choosePath(e.target.value as PathId)}
-              className="h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-[15px] text-zinc-100"
-            >
-              {PATHS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({lessonsOf(p).length} lessons)
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <Round key={`${pathId}:${level}:${round}`} lessons={lessonsOf(getPath(pathId))} level={level} onRestart={() => setRound((r) => r + 1)} />
-      </main>
-    </div>
+      <Round key={round.count} lessons={lessons} level={level} all={round.all} onRestart={() => newRound(true)} />
+      {saved.length > 0 && (
+        <p className="mt-2 text-[14px] text-zinc-400">
+          Saved for this level and path: {known} known, {due} to repeat today.
+          <button
+            type="button"
+            onClick={() => {
+              if (!window.confirm("Forget your answers for all levels and paths? You can't undo this.")) return;
+              forgetAnswers();
+              newRound(false);
+            }}
+            className="ml-4 underline underline-offset-4 hover:text-zinc-100"
+          >
+            Forget my answers
+          </button>
+        </p>
+      )}
+    </PracticePage>
   );
 }

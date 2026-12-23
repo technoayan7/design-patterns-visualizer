@@ -6,6 +6,7 @@ import { CodePanel } from "./CodePanel";
 import { NarrativeCard } from "./NarrativeCard";
 
 interface Props {
+  lesson: PatternId;
   /** `null` while loading. */
   source: CodeSource | "failed" | null;
   step: SimStep;
@@ -31,7 +32,7 @@ interface Props {
 type Tab = "narrative" | "code";
 
 export function Inspector(props: Props) {
-  const { source, step, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, interview, track, onSelectPattern, next } = props;
+  const { lesson, source, step, index, total, lang, onLangChange, accent, fileName, anti, onSeekTag, compact, insightLabel, guide, interview, track, onSelectPattern, next } = props;
   const [tab, setTab] = useState<Tab>("narrative");
   const code = (
     <CodePanel
@@ -46,6 +47,7 @@ export function Inspector(props: Props) {
   );
   const narrative = (
     <NarrativeCard
+      lesson={lesson}
       step={step}
       index={index}
       total={total}

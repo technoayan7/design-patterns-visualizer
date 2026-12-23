@@ -133,7 +133,7 @@ test("practice: shows the answer when asked, and counts what you knew", async ({
   await expect(page.getByText(/answered/)).toHaveCount(0);
 });
 
-for (const url of ["/", "/?view=roadmap&path=all", "/?view=practice"]) {
+for (const url of ["/", "/?view=roadmap&path=all", "/?view=practice", "/?view=mock", "/?view=draw&lesson=paymentSystem"]) {
   test(`fits on a small phone: ${url}`, async ({ page }) => {
     await page.setViewportSize({ width: 340, height: 700 });
     await page.goto(url);

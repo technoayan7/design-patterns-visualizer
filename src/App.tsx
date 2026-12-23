@@ -471,6 +471,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
           )}
         </div>
         <Inspector
+          lesson={pattern.id}
           source={snippets === null || snippets === "failed" ? snippets : anti && !refactorOn ? snippets.anti : snippets.code}
           step={step}
           index={playback.index}
