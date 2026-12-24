@@ -6,7 +6,9 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   structural: { label: "Structural", color: "#8b5cf6", track: "lld" },
   behavioral: { label: "Behavioral", color: "#0ea5e9", track: "lld" },
   distributed: { label: "Distributed", color: "#f97316", track: "lld" },
+  concurrency: { label: "Threads & concurrency", color: "#2dd4bf", track: "lld" },
   objectDesign: { label: "Object design", color: "#6366f1", track: "lld" },
+  internet: { label: "How the internet works", color: "#38bdf8", track: "hld" },
   scaling: { label: "Scaling", color: "#14b8a6", track: "hld" },
   traffic: { label: "Traffic control", color: "#3b82f6", track: "hld" },
   caching: { label: "Caching", color: "#eab308", track: "hld" },
@@ -16,8 +18,13 @@ export const CATEGORY_META: Record<Category, { label: string; color: string; tra
   security: { label: "Security", color: "#a78bfa", track: "hld" },
   reliability: { label: "Reliability", color: "#fb923c", track: "hld" },
   caseStudies: { label: "Case studies", color: "#22d3ee", track: "hld" },
+  languageModels: { label: "How AI models work", color: "#c084fc", track: "ai" },
+  aiApps: { label: "Building with AI", color: "#f0abfc", track: "ai" },
   containers: { label: "Containers", color: "#2496ed", track: "infra" },
   orchestration: { label: "Kubernetes", color: "#6d8ff0", track: "infra" },
+  cloud: { label: "Cloud", color: "#fbbf24", track: "infra" },
+  delivery: { label: "Releasing software", color: "#34d399", track: "infra" },
+  observability: { label: "Prometheus & Grafana", color: "#fdba74", track: "infra" },
 };
 
 export const TRACK_META: Record<
@@ -32,6 +39,15 @@ export const TRACK_META: Record<
     compare: "See it without the pattern",
     compareHint: "the messy version",
     state: "What's in memory",
+  },
+  ai: {
+    label: "AI systems",
+    short: "AI",
+    insight: "Why it matters",
+    antiInsight: "What goes wrong",
+    compare: "See it without this",
+    compareHint: "the simple setup",
+    state: "The system right now",
   },
   infra: {
     label: "Infrastructure",

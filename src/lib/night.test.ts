@@ -8,7 +8,7 @@ const icons = Object.keys(ICONS) as IconName[];
 describe("night", () => {
   it("gives every kind of part a colour of its own family", () => {
     // Only the fallback may be shared by accident: an icon that is in no family would look like a server.
-    const services: IconName[] = ["server", "workflow", "settings", "box", "boxes", "factory", "activity"];
+    const services: IconName[] = ["server", "workflow", "settings", "box", "boxes", "factory", "activity", "brain", "bot", "tool", "cpu", "helm", "container", "cloud", "branch"];
     expect(icons.filter((i) => partColor(i) === partColor("server")).toSorted()).toEqual(services.toSorted());
   });
 

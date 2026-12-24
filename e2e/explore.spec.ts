@@ -68,7 +68,7 @@ test("map: a lesson lights up, fades, and asks for a review", async ({ page }) =
   await expect(star(page, "saga")).toHaveAttribute("data-state", "due");
   await expect(star(page, "state")).toHaveAttribute("data-state", "lit");
   await expect(star(page, "observer")).toHaveAttribute("data-state", "off");
-  await expect(page.getByText("2 of 66 lights on, 1 to review")).toBeVisible();
+  await expect(page.getByText("2 of 101 lights on, 1 to review")).toBeVisible();
   await expect(page.getByRole("link", { name: "Review Saga" })).toHaveAttribute("href", "/lessons/saga");
 
   await star(page, "observer").click();
@@ -80,7 +80,7 @@ test("map: a lesson lights up, fades, and asks for a review", async ({ page }) =
   await page.getByRole("region", { name: "About the map" }).getByRole("button", { name: /^Mediator/ }).click(); // from its list of links
   await expect(heading(page)).toHaveText("Mediator");
   await page.keyboard.press("Escape");
-  await expect(page.getByText("3 of 66 lights on, 1 to review")).toBeVisible();
+  await expect(page.getByText("3 of 101 lights on, 1 to review")).toBeVisible();
 
   // Playing the lesson to the end is a review, and it now stays longer.
   await page.goto("/lessons/saga?step=2");
@@ -93,11 +93,11 @@ test("map: a lesson lights up, fades, and asks for a review", async ({ page }) =
 
 test("map: a goal numbers its lessons, and is the same goal on the roadmap", async ({ page }) => {
   await page.goto("/map");
-  await page.getByRole("radio", { name: "Docker and Kubernetes" }).check();
+  await page.getByRole("radio", { name: "Docker, Kubernetes and the cloud" }).check();
   await expect(star(page, "containerVsVm")).toHaveAccessibleName("Containers vs Virtual Machines, not learned yet, number 1 on your path");
-  await expect(page.locator("[data-star]", { hasText: /^\d/ })).toHaveCount(8);
+  await expect(page.locator("[data-star]", { hasText: /^\d/ })).toHaveCount(25);
   await page.goto("/roadmap");
-  await expect(page.getByRole("button", { name: /^Docker and Kubernetes/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^Docker, Kubernetes and the cloud/ })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("map: on a phone, tapping a star flies to it", async ({ page }) => {

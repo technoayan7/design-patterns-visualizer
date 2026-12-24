@@ -106,7 +106,7 @@ const LEGEND = [
 
 export default function LessonMap() {
   const phone = useMediaQuery("(max-width: 1023px)");
-  const layout = useMemo(() => layoutMap(phone ? 7 : 8), [phone]);
+  const layout = useMemo(() => layoutMap(phone ? 7 : 11), [phone]);
   const { memory, done, path: saved } = useProgress();
   const [selected, setSelected] = useState(lessonInUrl);
   const [hovered, setHovered] = useState<PatternId | null>(null);

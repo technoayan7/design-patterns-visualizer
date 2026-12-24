@@ -51,7 +51,7 @@ export const CYCLE: Stage[] = [
     color: "#eab308",
     what: "Pack the app into an image, and replace the old version bit by bit.",
     example: "One server gets the new version first. If it fails, go back.",
-    lessons: ["containerVsVm", "dockerLayers", "rollingUpdate"],
+    lessons: ["dockerLayers", "cicd", "rollingUpdate", "canary"],
   },
   {
     title: "Run",
@@ -67,7 +67,7 @@ export const CYCLE: Stage[] = [
     color: "#14b8a6",
     what: "Look at numbers, logs and user feedback. What you learn becomes the next plan.",
     example: "Checkout got slower on Friday. That is next week's first task.",
-    lessons: ["monitoring", "circuitBreaker"],
+    lessons: ["monitoring", "prometheus", "grafana"],
   },
 ];
 

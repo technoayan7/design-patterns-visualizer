@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { LESSONS } from "../../patterns/catalog";
 import { LINKS, NEIGHBOURS, layoutMap } from "./layout";
 
-it.each([7, 8])("gives every lesson its own room with %i columns", (columns) => {
+it.each([7, 11])("gives every lesson its own room with %i columns", (columns) => {
   const { at, width, height } = layoutMap(columns);
   const all = LESSONS.map(({ id }) => ({ id, ...at[id] }));
   for (const a of all) {

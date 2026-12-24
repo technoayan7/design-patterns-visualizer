@@ -22,6 +22,10 @@ describe("splitTerms", () => {
     expect(found("podium, multi-thread, TTLx")).toEqual([]);
   });
 
+  it("doesn't take an everyday word for a plural", () => {
+    expect(found("A trie is a tree of letters. She tries again.")).toEqual(["trie → trie"]);
+  });
+
   it("keeps every character of the text", () => {
     for (const text of lessonTexts) expect(splitTerms(text).map((p) => p.text).join("")).toBe(text);
   });

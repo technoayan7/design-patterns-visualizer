@@ -157,7 +157,9 @@ export function buildRefactor(def: PatternDefinition, config: PatternConfig = de
 
     const now = live();
     // Show what was cut one last time, red and dashed, so the change is visible.
-    const shownNodes = [...now.nodes, ...cutNodes.map(ghostOf)];
+    // A group that was replaced by another one around the same boxes isn't shown: the two titles would lie on top of each other.
+    const replaced = (n: SimNode) => n.data.kind === "group" && n.data.members.some((m) => now.nodes.some((x) => x.data.kind === "group" && x.data.members.includes(m)));
+    const shownNodes = [...now.nodes, ...cutNodes.filter((n) => !replaced(n)).map(ghostOf)];
     const shownIds = new Set(shownNodes.map((n) => n.id));
     const shownEdges = [
       ...now.edges,

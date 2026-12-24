@@ -106,12 +106,15 @@ function Stage(props: Props) {
 
   // Both ends of every call in this step.
   const callEnds = useMemo(() => [step.packet, ...(step.traffic ?? [])].flatMap((p) => endsOf(step, p?.edgeId)), [step]);
-  // What the step is about, widest first: every lit box and call, the main call, then its receiver.
+  // What the step is about, widest first: every lit box and call (with the title of a group that is lit
+  // from end to end), the main call, then its receiver.
   const focusChoices = useMemo(() => {
     const everything = [...step.active, ...callEnds];
+    const litGroups = step.nodes.flatMap(({ id, data }) => (data.kind === "group" && data.members.length > 0 && data.members.every((m) => everything.includes(m)) ? [id] : []));
+    const widest = litGroups.length > 0 ? [[...everything, ...litGroups], everything] : [everything];
     const main = endsOf(step, step.packet?.edgeId);
-    if (main.length === 0) return [everything];
-    return [everything, main, [step.packet?.reverse ? main[0] : main[1]]];
+    if (main.length === 0) return widest;
+    return [...widest, main, [step.packet?.reverse ? main[0] : main[1]]];
   }, [step, callEnds]);
   // Time for the step's messages to arrive, the late ones included.
   const travelMs = (PACKET_BASE_MS * (1 + Math.max(0, ...(step.traffic ?? []).map((p) => p.delay ?? 0)))) / playback.speed;

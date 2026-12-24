@@ -3,6 +3,8 @@ export interface GlossaryEntry {
   term: string;
   /** Other spellings to look for. A plural "s" is found without listing it. */
   forms?: string[];
+  /** Set when the plural is another common word: "tries" is nearly always "he tries". */
+  noPlural?: true;
   /** One or two short sentences, with no other hard words. */
   meaning: string;
 }
@@ -74,7 +76,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "shard", meaning: "One slice of a big table, kept on its own machine." },
   { term: "stateless", meaning: "The server remembers nothing between requests, so any server can answer any request." },
   { term: "sticky session", meaning: "Always sending the same user to the same server." },
-  { term: "trie", meaning: "A tree with one letter per step. All words that start the same way sit on the same branch." },
+  { term: "trie", noPlural: true, meaning: "A tree with one letter per step. All words that start the same way sit on the same branch." },
   { term: "TTL", meaning: "Time to live: how long a saved copy is kept before it's thrown away." },
 
   // Messaging and failures
@@ -116,7 +118,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "hypervisor", meaning: "The software that runs several virtual machines on one real machine." },
   { term: "kernel", meaning: "The core of the operating system. It shares out the CPU, memory and disks." },
   { term: "kubelet", meaning: "The Kubernetes helper that runs on every machine and starts, checks and restarts containers." },
-  { term: "namespace", meaning: "A Linux feature that gives a program its own view of the system, so it can't see other programs." },
+  { term: "namespace", meaning: "A fenced-off part. In Linux, a program inside one can't see other programs. In Kubernetes, it groups things that belong together." },
   { term: "network hop", meaning: "One stop on the way through the network. Each one adds a little time." },
   { term: "OOMKilled", forms: ["OOMKill"], meaning: "Out of memory: the container used more memory than allowed, so it was stopped." },
   { term: "pod", meaning: "The smallest thing Kubernetes runs: one container, or a few that belong together." },
@@ -129,7 +131,69 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "TLS", meaning: "The encryption behind https. It keeps others from reading or changing the traffic." },
   { term: "WebSocket", meaning: "A connection that stays open, so the server can send you things at any time." },
 
+  // AI
+  { term: "context window", meaning: "The most tokens an AI model can read at once: your question, the chat so far and its own answer together." },
+  { term: "continuous batching", meaning: "The AI server answers many people at once, and lets a new one join as soon as another is finished." },
+  { term: "cosine similarity", meaning: "A score for how much two lists of numbers point the same way. Close to 1 means the texts mean nearly the same." },
+  { term: "embedding", meaning: "A list of numbers that stands for the meaning of a text. Texts with a similar meaning get similar numbers." },
+  { term: "few-shot", meaning: "Showing an AI model a few worked examples in the prompt, so it copies the pattern." },
+  { term: "fine-tuning", forms: ["fine-tune", "fine-tuned"], meaning: "Training a ready-made AI model a little more on your own examples, so it learns your style or task." },
+  { term: "hallucination", meaning: "An AI model says something that sounds right but isn't true." },
+  { term: "HNSW", meaning: "A map of near neighbours that finds similar items fast. It jumps far first, then takes smaller and smaller steps." },
+  { term: "JSON-RPC", meaning: "A simple way to call a function on another program by sending its name and inputs as JSON." },
+  { term: "LoRA", meaning: "A cheap way to train an AI model: leave it as it is, and train only a small add-on." },
+  { term: "overfitting", meaning: "The model learned its examples by heart, so it does badly on anything new." },
+  { term: "prompt caching", forms: ["prompt cache"], meaning: "The AI server remembers the start of a prompt it has read before, so it doesn't pay to read it again." },
+  { term: "prompt injection", meaning: "Text from outside tricks an AI model into following the attacker's orders instead of yours." },
+  { term: "RAG", meaning: "Look up the right pages first, then give them to the AI model along with the question." },
+  { term: "reranker", meaning: "A second, slower check that reads each search result with the question and puts the best ones first." },
+  { term: "structured output", meaning: "The AI model must answer in a fixed shape, such as JSON with certain fields, so code can read it." },
+  { term: "system message", forms: ["system prompt"], meaning: "Standing instructions for an AI model, sent before anything the user writes." },
+  { term: "temperature", meaning: "How much chance is used when an AI model picks the next word. Low gives steady answers, high gives varied ones." },
+
+  // The internet
+  { term: "ACME", meaning: "The standard way for a server to get and renew its https certificate without a person." },
+  { term: "certificate authority", forms: ["certificate authorities"], meaning: "A company that browsers trust. It checks who owns a website and signs its certificate." },
+  { term: "CNAME", meaning: "A DNS record that says: this name is another name for that one, look there." },
+  { term: "CORS", meaning: "Rules a server sends to say which other websites may read its answers in a browser." },
+  { term: "forward secrecy", meaning: "Each visit uses its own throwaway key, so a key stolen later can't open old traffic." },
+  { term: "GraphQL", meaning: "A way to ask a server for exactly the fields you want, all in one request." },
+  { term: "name server", meaning: "The server that holds the real DNS records of a website's name." },
+  { term: "N+1 problem", forms: ["N+1"], meaning: "One query gets a list, then one more query runs for every item in it. Many small trips instead of one." },
+  { term: "Protocol Buffers", forms: ["protobuf"], meaning: "A compact way to write data as numbers and bytes, using a shared file that says what each field is." },
+  { term: "reverse proxy", forms: ["reverse proxies"], meaning: "A server that stands in front of your apps, takes every request and passes it to the right one." },
+
+  // Cloud and delivery
+  { term: "base64", meaning: "A way to write any data as plain letters. It hides nothing: anyone can turn it back." },
+  { term: "expand and contract", meaning: "Change a database in small steps: add the new part, move everyone over, then remove the old part." },
+  { term: "GitOps", meaning: "Git holds how the system should look, and a tool keeps the real system the same as Git." },
+  { term: "lifecycle rule", meaning: "A rule that moves old files to cheaper storage or deletes them after some days." },
+  { term: "multipart upload", meaning: "Send a big file in pieces, so a failed piece can be sent again alone." },
+  { term: "OIDC", meaning: "A standard way for one system to prove to another who it is, with a short-lived signed note." },
+  { term: "presigned URL", meaning: "A link that lets anyone who has it read or upload one file, for a short time." },
+  { term: "service account", meaning: "An identity for a program instead of a person, so you can say what it may do." },
+  { term: "smoke test", meaning: "A quick check right after a release: does it start, and do the main things work?" },
+  { term: "StatefulSet", meaning: "A way to run copies in Kubernetes where each one keeps its own name and its own disk." },
+  { term: "state file", meaning: "Terraform's own list of what it has made, used to work out what must change." },
+
+  // Watching a live system
+  { term: "golden signals", forms: ["four golden signals"], meaning: "The four numbers to watch first: how slow, how many requests, how many errors, and how full." },
+  { term: "histogram", meaning: "Counts how many values fell into each range, such as under 0.1 s and under 0.5 s." },
+  { term: "runbook", meaning: "Written steps for a problem, so whoever is woken at night knows what to do." },
+  { term: "scrape", forms: ["scraped", "scraping"], meaning: "Prometheus visits each app every few seconds and copies its current numbers." },
+  { term: "time series", meaning: "One number written down again and again over time, each with its time." },
+
   // Code
+  { term: "bulkhead", meaning: "Separate pools for separate jobs, so one slow job can't use up everything." },
+  { term: "compare-and-set", forms: ["compare-and-swap"], meaning: "Change a value only if it is still what you last saw. Otherwise read it again and retry." },
+  { term: "context switch", forms: ["context switches"], meaning: "The CPU puts one thread aside and picks up another. It costs a little time each time." },
+  { term: "critical section", meaning: "A piece of code that only one thread may run at a time." },
+  { term: "event loop", meaning: "One thread that goes round and round, running whichever small piece of work is ready next." },
+  { term: "GIL", meaning: "A lock in standard Python that lets only one thread run Python code at a time." },
+  { term: "graceful shutdown", meaning: "Stop taking new work, finish what has begun, then exit." },
+  { term: "livelock", meaning: "Everyone keeps moving out of each other's way, so all are busy and nothing gets done." },
+  { term: "starvation", meaning: "One thread never gets its turn, because others always go first." },
+  { term: "thread dump", meaning: "A list of every thread and what it is doing or waiting for at this moment." },
   { term: "composition", meaning: "Building an object by giving it other objects to use, instead of inheriting from a parent class." },
   { term: "copy-on-write", meaning: "Share one copy until someone wants to change it. Only then make a separate one." },
   { term: "deep copy", meaning: "A copy that also copies everything inside, so nothing is shared with the original." },
@@ -160,8 +224,8 @@ function pattern(form: string): string {
 const FORMS = GLOSSARY.flatMap((entry) => [entry.term, ...(entry.forms ?? [])].map((form) => ({ form, entry })));
 const BY_FORM = new Map(FORMS.map(({ form, entry }) => [form.toLowerCase(), entry]));
 // Longest first, so "network partition" wins over a shorter word inside it.
-const ALTERNATIVES = FORMS.map((f) => f.form).toSorted((a, b) => b.length - a.length).map(pattern);
-const TERMS = new RegExp(`(?<![\\w-])((?:${ALTERNATIVES.join("|")})s?)(?![\\w-])`, "g");
+const ALTERNATIVES = FORMS.toSorted((a, b) => b.form.length - a.form.length).map(({ form, entry }) => pattern(form) + (entry.noPlural ? "" : "s?"));
+const TERMS = new RegExp(`(?<![\\w-])(${ALTERNATIVES.join("|")})(?![\\w-])`, "g");
 
 export type TextPiece = { text: string; entry?: GlossaryEntry };
 

@@ -82,7 +82,7 @@ export default function Roadmap() {
         </Part>
 
         <Part id="path" title="Your path" intro="Pick the goal that fits you. The line shows what to learn, in order. Lessons you finish get a tick, saved in this browser.">
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {PATHS.map((p) => {
               const active = p.id === pathId;
               return (

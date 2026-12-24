@@ -4,8 +4,8 @@ import type { PatternId } from "./catalog";
 export type { PatternId };
 
 /** Tracks are the top-level sections of the library; each category belongs to one. */
-export type Track = "lld" | "hld" | "infra";
-export const TRACKS: readonly Track[] = ["lld", "hld", "infra"];
+export type Track = "lld" | "hld" | "ai" | "infra";
+export const TRACKS: readonly Track[] = ["lld", "hld", "ai", "infra"];
 
 export type Category =
   // LLD: principles and design patterns
@@ -14,8 +14,10 @@ export type Category =
   | "structural"
   | "behavioral"
   | "distributed"
+  | "concurrency"
   | "objectDesign"
   // HLD: system-design building blocks
+  | "internet"
   | "scaling"
   | "traffic"
   | "caching"
@@ -25,16 +27,22 @@ export type Category =
   | "security"
   | "reliability"
   | "caseStudies"
-  // Infra: containers and Kubernetes
+  // AI: how models work, and what to build with them
+  | "languageModels"
+  | "aiApps"
+  // Infra: containers, Kubernetes, the cloud, releases and monitoring
   | "containers"
-  | "orchestration";
+  | "orchestration"
+  | "cloud"
+  | "delivery"
+  | "observability";
 
 /** Languages whose listings are complete programs (compiled and run by `npm run snippets`). */
 export type ProgramLang = "java" | "cpp" | "go" | "python" | "rust";
 export const PROGRAM_LANGS: readonly ProgramLang[] = ["java", "cpp", "go", "python", "rust"];
 /** Real-world reference listings for system-design lessons: config files and CLI sessions. */
-export type RefLang = "nginx" | "redis" | "kafka" | "dockerfile" | "yaml" | "shell" | "sql";
-export const REF_LANGS: readonly RefLang[] = ["nginx", "redis", "kafka", "dockerfile", "yaml", "shell", "sql"];
+export type RefLang = "nginx" | "redis" | "kafka" | "dockerfile" | "yaml" | "shell" | "sql" | "hcl" | "promql" | "graphql" | "prompt";
+export const REF_LANGS: readonly RefLang[] = ["nginx", "redis", "kafka", "dockerfile", "yaml", "shell", "sql", "hcl", "promql", "graphql", "prompt"];
 export type Lang = ProgramLang | RefLang;
 /** Every code tab, in display order. A lesson shows the ones its snippets provide. */
 export const LANGS: readonly Lang[] = [...PROGRAM_LANGS, ...REF_LANGS];

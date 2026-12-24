@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, Pause, Play, Shuffle } from "lucide-react";
 import { getAnswers, keyOf } from "../../lib/answers";
-import { MOCK_CATEGORIES, PARTS, canMock, clock, getMock, nextPart, pause, resume, setMock, startMock, timeIn, totalTime, useMock, writeNote, type Mock } from "../../lib/mock";
+import { PARTS, canMock, clock, getMock, nextPart, pause, resume, setMock, startMock, timeIn, totalTime, useMock, writeNote, type Mock } from "../../lib/mock";
 import { drawUrl, lessonUrl, mockUrl } from "../../lib/site";
 import { CATEGORY_META, ink } from "../../lib/theme";
 import { loadLesson } from "../../patterns";
 import { LESSONS, isPatternId, lessonInfo } from "../../patterns/catalog";
-import type { PatternDefinition, PatternId } from "../../patterns/types";
+import type { LessonInfo, PatternDefinition, PatternId } from "../../patterns/types";
 import { explained, rich } from "../inspector/rich";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
 import { PracticePage } from "./PracticePage";
 import { boxNames, isObjectDesign, partsFor, type MockPart } from "./mockParts";
 
 const MINUTE = 60_000;
-const CASES = MOCK_CATEGORIES.map((category) => ({
-  title: category === "caseStudies" ? "Whole systems" : "Objects and classes",
-  lessons: LESSONS.filter((l) => l.category === category),
-}));
+const isObjects = (l: LessonInfo) => l.category === "objectDesign";
+const CASES = [
+  { title: "Whole systems", lessons: LESSONS.filter((l) => canMock(l.id) && !isObjects(l)) },
+  { title: "Objects and classes", lessons: LESSONS.filter((l) => canMock(l.id) && isObjects(l)) },
+];
 const CASE_IDS = CASES.flatMap((c) => c.lessons.map((l) => l.id));
 const shortName = (name: string) => name.replace(/^Design (an? )?/, "");
 
