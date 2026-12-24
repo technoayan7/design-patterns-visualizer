@@ -713,3 +713,41 @@ kbd {
 .react-flow__attribution a {
   color: var(--color-zinc-500) !important;
 }
+
+.scroll-none {
+  scrollbar-width: none;
+}
+
+/* ── the code panel: edges to drag, and opening it big ───────────── */
+.resize-line {
+  background: transparent;
+  transition: background 150ms;
+}
+
+.resize-grip {
+  background: var(--color-zinc-600);
+  transition: background 150ms;
+}
+
+.resize-handle:is(:hover, :active, :focus-visible) > .resize-line {
+  background: #0ea5e9;
+}
+
+.resize-handle:is(:hover, :active, :focus-visible) > .resize-grip {
+  background: #38bdf8;
+}
+
+.resize-handle:focus {
+  outline: none;
+}
+
+.panel-big {
+  animation: panel-big 220ms ease-out;
+}
+
+@keyframes panel-big {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}

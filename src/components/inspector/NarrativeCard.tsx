@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleSlash, Cpu, Gauge, Lightbulb, MessageSquareQuote, Ruler, Scale, ScrollText } from "lucide-react";
 import { CATEGORY_META, LEVEL_META, TRACK_META, ink, toneColor } from "../../lib/theme";
@@ -19,6 +19,8 @@ const KIND_STYLE: Record<HeapKind, { label: string; color: string }> = {
   error: { label: "wrong", color: "#f43f5e" },
 };
 
+export type NotesTab = "narrative" | "guide" | "interview";
+
 interface Props {
   lesson: PatternId;
   step: SimStep;
@@ -26,8 +28,8 @@ interface Props {
   total: number;
   accent: string;
   anti: boolean;
-  /** Take all available height (compact bottom sheet). */
-  fill?: boolean;
+  tab: NotesTab;
+  onTabChange: (tab: NotesTab) => void;
   /** Label before the insight line; defaults by mode. */
   insightLabel?: string;
   guide?: PatternGuide;
@@ -236,8 +238,7 @@ function GuideView({ lesson, guide, accent, onSelectPattern }: { lesson: Pattern
   );
 }
 
-export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, insightLabel, guide, interview, track, onSelectPattern, next }: Props) {
-  const [tab, setTab] = useState<"narrative" | "guide" | "interview">("narrative");
+export function NarrativeCard({ lesson, step, index, total, accent, anti, tab, onTabChange, insightLabel, guide, interview, track, onSelectPattern, next }: Props) {
   const meta = TRACK_META[track];
   const showGuide = tab === "guide" && !!guide;
   const showInterview = tab === "interview" && !!interview;
@@ -247,7 +248,7 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
     ...(interview ? ([["interview", "Interview", <MessageSquareQuote key="i" size={13} />]] as const) : []),
   ] as const;
   return (
-    <section aria-label="Lesson notes" data-arrow-scroll className={`scroll-thin flex flex-col overflow-y-auto border-t border-zinc-800/80 ${fill ? "min-h-0 flex-1" : "max-h-[52%] min-h-[260px]"}`}>
+    <section aria-label="Lesson notes" data-arrow-scroll className="scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/85 px-4 py-2.5 backdrop-blur-md sideways:px-2.5 sideways:py-1">
         <div className="flex items-center gap-0.5 text-[12px] font-medium" role="tablist" aria-label="Notes tabs">
           {tabs.map(([id, label, icon]) => (
@@ -257,17 +258,17 @@ export function NarrativeCard({ lesson, step, index, total, accent, anti, fill, 
               role="tab"
               aria-selected={tab === id}
               disabled={id === "guide" && !guide}
-              onClick={() => setTab(id)}
+              onClick={() => onTabChange(id)}
               className="relative z-0 flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 disabled:opacity-40"
               style={{ color: tab === id ? "var(--color-zinc-50)" : "var(--color-zinc-500)" }}
             >
               {tab === id && <motion.span layoutId="narrativeTab" transition={SPRING} className="absolute inset-0 -z-10 rounded-md bg-zinc-800" />}
-              <span className="sideways:hidden" style={{ color: tab === id ? ink(accent) : undefined }}>{icon}</span>
+              <span className="sideways:hidden @max-[360px]:hidden" style={{ color: tab === id ? ink(accent) : undefined }}>{icon}</span>
               {label}
             </button>
           ))}
         </div>
-        <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-zinc-400 max-xl:sr-only">
+        <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-zinc-400 @max-[430px]:sr-only">
           step {index + 1}/{total}
         </span>
       </header>

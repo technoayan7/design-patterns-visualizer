@@ -8,7 +8,7 @@ import { TopBar } from "./components/layout/TopBar";
 import { useAudioPulse } from "./hooks/useAudioPulse";
 import { useLessonProgress } from "./hooks/useLessonProgress";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
-import { useMediaQuery } from "./hooks/useMediaQuery";
+import { SIDEWAYS, useMediaQuery } from "./hooks/useMediaQuery";
 import { usePlayback, type Playback } from "./hooks/usePlayback";
 import { useRecorder } from "./hooks/useRecorder";
 import { useSnippets } from "./hooks/useSnippets";
@@ -16,6 +16,7 @@ import { buildShareUrl, readUrlState, useSyncUrl } from "./hooks/useUrlState";
 import { ANTI_COLOR, CATEGORY_META, SPRING, TRACK_META, ink, withAlpha } from "./lib/theme";
 import { lessonTitle } from "./lib/pages";
 import { getPath, nextLesson } from "./lib/paths";
+import { setPanel, usePanel } from "./lib/panel";
 import { useProgress } from "./lib/progress";
 import { lessonUrl } from "./lib/site";
 import { useTheme } from "./lib/themeMode";
@@ -76,6 +77,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   const { theme, pick: pickTheme, toggle: toggleTheme } = useTheme();
   const compact = useMediaQuery("(max-width: 1023px)");
   const phone = useMediaQuery("(max-width: 639px)");
+  const sideways = useMediaQuery(SIDEWAYS);
   const direction = phone ? "TB" : "LR";
   // On laptops the diagram needs the room more than the menu does.
   const [drawerOpen, setDrawerOpen] = useState(() => window.innerWidth >= 1560);
@@ -83,6 +85,9 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
   // Small screens use a separate, closed-by-default overlay sheet.
   const [sheetOpen, setSheetOpen] = useState(false);
   const [split, setSplit] = useState(false);
+  // The panel with the code and the explanation covers the diagram.
+  const [bigPanel, setBigPanel] = useState(false);
+  const { minimized } = usePanel();
   const [quiz, setQuiz] = useState(false);
   const [quizState, setQuizState] = useState<QuizState>(QUIZ_START);
   const [refactor, setRefactor] = useState(initial.refactor ?? false);
@@ -262,6 +267,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
 
   const toggleQuiz = () => {
     setQuiz((q) => !q);
+    setBigPanel(false); // the answers are boxes in the diagram
     setQuizState(QUIZ_START);
   };
 
@@ -279,7 +285,22 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
     onToggleSplit: () => !compact && setSplit((s) => !s),
     onToggleQuiz: toggleQuiz,
     onToggleRefactor: () => canRefactor && toggleRefactor(),
+    onTogglePanel: () => {
+      setPanel({ minimized: bigPanel || !minimized });
+      setBigPanel(false);
+    },
+    onToggleBigPanel: () => setBigPanel((b) => !b),
   });
+
+  useEffect(() => {
+    if (!bigPanel) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Escape first closes what is open on top of the panel.
+      if (e.key === "Escape" && !document.querySelector("dialog[open], [role=tooltip], header [aria-expanded=true]")) setBigPanel(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [bigPanel]);
 
   /* ── shareable state ──────────────────────────────────────────────── */
   const urlState = { pattern: patternId, step: playback.index, anti, refactor: refactorOn, speed: playback.speed, lang, config };
@@ -419,7 +440,7 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {`Step ${playback.index + 1} of ${steps.length}${anti ? `, ${TRACK_META[track].compareHint}` : ""}: ${step.title}. ${step.narrative.replace(/[`*]/g, "")}`}
       </div>
-      <main className={`flex min-h-0 flex-1 ${compact ? "flex-col sideways:flex-row" : ""}`}>
+      <main className="flex min-h-0 flex-1">
         <PatternDrawer
           open={compact ? sheetOpen : drawerOpen}
           onToggle={() => (compact ? setSheetOpen((o) => !o) : setDrawerOpen((o) => !o))}
@@ -427,68 +448,75 @@ export default function App({ initialLesson }: { initialLesson: PatternDefinitio
           onSelect={selectPattern}
           overlay={compact}
         />
-        <div className="relative flex min-h-0 min-w-0 flex-1">
-          {splitView ? (
-            <>
-              {([false, true] as const).map((isAnti) => (
-                <div
-                  key={String(isAnti)}
-                  className="relative min-w-0 flex-1 border-zinc-800/80 first:border-r"
-                  onPointerDown={() => isAnti !== anti && setAntiMode(isAnti)}
-                  style={{ boxShadow: isAnti === anti ? `inset 0 0 0 1px ${withAlpha(isAnti ? ANTI_COLOR : patternAccent, 0.45)}` : undefined }}
-                >
-                  {stageFor(isAnti)}
-                </div>
-              ))}
-            </>
-          ) : refactorOn ? (
-            <div className="relative min-w-0 flex-1">
-              <FlowStage
-                key={`${patternId}:refactor`}
-                pattern={refactorPattern}
-                steps={refactorSteps}
-                playback={gate(refactorPlayback, true)}
-                accent={patternAccent}
-                anti={false}
-                config={config}
-                onConfigChange={updateConfig}
-                compact={compact}
-                onNodeClick={quiz && expected ? answer : undefined}
-                overlay={quizOverlay}
-                follow={follow && !quiz}
-                onFollowChange={quiz ? undefined : setFollow}
-                caption={
-                  <div className="glass pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 text-[12.5px] font-medium text-zinc-200">
-                    <Hammer size={13} color={patternAccent} />
-                    {track === "lld" ? "Fixing it step by step" : "Building it up"} · {pattern.anti.title} → {pattern.name}
+        {/* The big panel covers this part, and leaves the lesson list and its search in reach. */}
+        <div className={`relative flex min-h-0 min-w-0 flex-1 ${compact ? "flex-col sideways:flex-row" : ""}`}>
+          <div inert={bigPanel} className={`relative order-2 flex min-h-0 flex-1 ${compact ? "min-w-0" : "min-w-[340px]"}`}>
+            {splitView ? (
+              <>
+                {([false, true] as const).map((isAnti) => (
+                  <div
+                    key={String(isAnti)}
+                    className="relative min-w-0 flex-1 border-zinc-800/80 first:border-r"
+                    onPointerDown={() => isAnti !== anti && setAntiMode(isAnti)}
+                    style={{ boxShadow: isAnti === anti ? `inset 0 0 0 1px ${withAlpha(isAnti ? ANTI_COLOR : patternAccent, 0.45)}` : undefined }}
+                  >
+                    {stageFor(isAnti)}
                   </div>
-                }
-              />
-            </div>
-          ) : (
-            <div className="relative min-w-0 flex-1">{stageFor(anti)}</div>
-          )}
+                ))}
+              </>
+            ) : refactorOn ? (
+              <div className="relative min-w-0 flex-1">
+                <FlowStage
+                  key={`${patternId}:refactor`}
+                  pattern={refactorPattern}
+                  steps={refactorSteps}
+                  playback={gate(refactorPlayback, true)}
+                  accent={patternAccent}
+                  anti={false}
+                  config={config}
+                  onConfigChange={updateConfig}
+                  compact={compact}
+                  onNodeClick={quiz && expected ? answer : undefined}
+                  overlay={quizOverlay}
+                  follow={follow && !quiz}
+                  onFollowChange={quiz ? undefined : setFollow}
+                  caption={
+                    <div className="glass pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 text-[12.5px] font-medium text-zinc-200">
+                      <Hammer size={13} color={patternAccent} />
+                      {track === "lld" ? "Fixing it step by step" : "Building it up"} · {pattern.anti.title} → {pattern.name}
+                    </div>
+                  }
+                />
+              </div>
+            ) : (
+              <div className="relative min-w-0 flex-1">{stageFor(anti)}</div>
+            )}
+          </div>
+          <Inspector
+            lesson={pattern.id}
+            source={snippets === null || snippets === "failed" ? snippets : anti && !refactorOn ? snippets.anti : snippets.code}
+            step={step}
+            index={playback.index}
+            total={steps.length}
+            lang={lang}
+            onLangChange={setLang}
+            accent={accent}
+            fileName={anti && !refactorOn ? `${pattern.id}.without` : pattern.id}
+            anti={anti && !refactorOn}
+            insightLabel={refactorOn ? (track === "lld" ? "Why this helps" : "Why this piece") : undefined}
+            guide={pattern.guide}
+            interview={pattern.interview}
+            track={track}
+            onSelectPattern={selectPattern}
+            next={finished && nextId ? { lesson: lessonInfo(nextId), path: learningPath.name } : undefined}
+            onSeekTag={seekTag}
+            shape={!compact ? "wide" : sideways ? "beside" : "bottom"}
+            big={bigPanel}
+            onBigChange={setBigPanel}
+            playback={focused}
+            waiting={quiz && !!expected}
+          />
         </div>
-        <Inspector
-          lesson={pattern.id}
-          source={snippets === null || snippets === "failed" ? snippets : anti && !refactorOn ? snippets.anti : snippets.code}
-          step={step}
-          index={playback.index}
-          total={steps.length}
-          lang={lang}
-          onLangChange={setLang}
-          accent={accent}
-          fileName={anti && !refactorOn ? `${pattern.id}.without` : pattern.id}
-          anti={anti && !refactorOn}
-          insightLabel={refactorOn ? (track === "lld" ? "Why this helps" : "Why this piece") : undefined}
-          guide={pattern.guide}
-          interview={pattern.interview}
-          track={track}
-          onSelectPattern={selectPattern}
-          next={finished && nextId ? { lesson: lessonInfo(nextId), path: learningPath.name } : undefined}
-          onSeekTag={seekTag}
-          compact={compact}
-        />
       </main>
     </div>
   );

@@ -109,7 +109,9 @@ The sitemap and the preview pictures need the site's full address. Vercel suppli
 
 ## Keyboard
 
-`/` search · `↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark
+`/` search · `↑` / `↓` switch lesson · `Space` play/pause · `←` / `→` step · `R` reset · `A` without the pattern · `F` fix it / build it step by step · `S` side by side · `Q` quiz · `T` light/dark · `C` hide/show the code panel · `E` code and explanation big, over the diagram (`Esc` closes it)
+
+Drag the edge of the code panel to resize it, or the line between the code and the explanation. Double-click for the usual size. Its buttons minimize it, open it big, or move it to the other side of the diagram; the site remembers this.
 
 After you click in the notes or the code, `↑` / `↓` scroll that text instead. Auto-play stays on each step long enough to read it.
 
