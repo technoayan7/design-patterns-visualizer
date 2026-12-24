@@ -33,7 +33,7 @@ function build(config: PatternConfig): SimStep[] {
 
   clients(s);
   s.infra("gw", 0, 0, {
-    caption: "api gateway",
+    caption: "API gateway",
     title: "api.shop.com",
     icon: "shield",
     props: [

@@ -58,7 +58,7 @@ Use short sentences and everyday words, at every level. If you need a hard word,
 
 - Every listing is a complete program that uses only the standard library and prints what happens.
 - Keep it under 40 non-empty lines, or 28 for the version without the pattern.
-- LLD lessons need Java, C++, Go, Python and Rust. HLD and Infra lessons need at least two of those, and can add a tab such as Redis, SQL or YAML.
+- LLD lessons need Java, C++, Go, Python and Rust. HLD, AI and Infra lessons need at least two of those, and can add a tab such as Redis, SQL, YAML or Terraform.
 - Mark the line each step runs with a trailing `«tag»`, using the same tags in every language. The markers are removed before the code is shown.
 
 ## Check your work

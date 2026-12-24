@@ -4,8 +4,8 @@ import type { PatternId } from "../patterns/types";
 import { savedStore } from "./storage";
 
 /** The kinds of lesson that make a good 45-minute question. */
-export const MOCK_CATEGORIES = ["caseStudies", "objectDesign"] as const;
-export const canMock = (id: PatternId) => MOCK_CATEGORIES.some((c) => c === lessonInfo(id).category);
+const MOCK_CATEGORIES = ["caseStudies", "objectDesign"] as const;
+export const canMock = (id: PatternId) => id === "aiChat" || MOCK_CATEGORIES.some((c) => c === lessonInfo(id).category);
 
 /** How many parts a mock interview has (see `INTERVIEW_STEPS`). */
 export const PARTS = 6;

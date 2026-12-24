@@ -30,7 +30,7 @@ const LiveLessonMissing = () => (
 );
 
 /** One from each part of the site: easy to follow, and asked about in many interviews. */
-const START_WITH: PatternId[] = ["observer", "cacheAside", "circuitBreaker", "kafkaGroups", "selfHealing", "urlShortener"];
+const START_WITH: PatternId[] = ["openWebsite", "observer", "cacheAside", "llm", "raceCondition", "urlShortener"];
 
 const HOW_IT_WORKS: Array<[string, string]> = [
   ["Step through it", "Play, pause and go back. Each step says what just happened and why it matters."],
@@ -40,9 +40,10 @@ const HOW_IT_WORKS: Array<[string, string]> = [
 ];
 
 const TRACK_INTRO: Record<Track, string> = {
-  lld: "The SOLID principles, the classic design patterns and a few for distributed systems, each told with an everyday example. Code in Java, C++, Go, Python and Rust. Each lesson has an interview card.",
-  hld: "Load balancers, caches, queues and databases under live traffic, then case studies that combine them. Each lesson has an interview card.",
-  infra: "What Docker and Kubernetes do with your containers, drawn as layers, nodes and pods. Each lesson has an interview card.",
+  lld: "The SOLID principles, the classic design patterns, a few for distributed systems, and threads, each told with an everyday example. Code in Java, C++, Go, Python and Rust. Each lesson has an interview card.",
+  hld: "How the internet works, then load balancers, caches, queues and databases under live traffic, then case studies that combine them. Each lesson has an interview card.",
+  ai: "How a model reads, answers and remembers, then what you build around it: search in your own documents, agents, tools and safety. Each lesson has an interview card.",
+  infra: "From a container to a service on the internet: Docker, Kubernetes, Terraform, releases without downtime, and dashboards that tell you what's wrong. Each lesson has an interview card.",
 };
 
 const lessonsIn = (track: Track) => LESSONS.filter((l) => CATEGORY_META[l.category].track === track);
@@ -151,7 +152,7 @@ export function Home() {
           <div>
             <h1 className="text-balance text-[40px] font-semibold leading-[1.06] tracking-tight text-zinc-50 sm:text-[56px] lg:text-[48px] xl:text-[56px]">Watch software design work</h1>
             <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-zinc-400 sm:text-[18px]">
-              {LESSONS.length} animated lessons on design patterns, system design and Kubernetes. Step through each one, break it, and read the code behind it.
+              {LESSONS.length} animated lessons on design patterns, system design, AI and the cloud. Step through each one, break it, and read the code behind it.
             </p>
             <StartOrContinue />
             <p className="mt-5 text-[14.5px] text-zinc-400">Free and open source. No account needed.</p>
@@ -176,7 +177,7 @@ export function Home() {
             What is your goal?
           </h2>
           <p className="mt-2 text-[15px] text-zinc-400">Each goal gives you a roadmap: which lessons to do, and in what order.</p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PATHS.map((path) => (
               <li key={path.id} className="last:sm:max-lg:col-span-2">
                 <a href={roadmapUrl(path.id)} className="group flex h-full items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-3.5 transition-colors hover:border-zinc-600 lg:flex-col lg:items-start lg:p-5">

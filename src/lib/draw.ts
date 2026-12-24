@@ -30,7 +30,7 @@ export const DRAWABLE = LESSONS.filter((l) => CATEGORY_META[l.category].track !=
 export const canDraw = (id: PatternId) => DRAWABLE.some((l) => l.id === id);
 
 function toBox({ id, data }: SimNode): Box | null {
-  if (data.kind === "infra") return { id, title: data.title, caption: data.caption, icon: data.icon };
+  if (data.kind === "infra" || data.kind === "stack") return { id, title: data.title, caption: data.caption, icon: data.icon };
   if (data.kind === "uml") return { id, title: data.title, caption: data.stereotype === "client" || data.stereotype === "external" ? (data.note ?? "outside the design") : data.stereotype, icon: data.icon ?? "box" };
   return null;
 }

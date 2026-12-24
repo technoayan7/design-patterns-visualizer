@@ -11,7 +11,7 @@ import { Stars } from "../night/Stars";
 import { CELL, LEVELS, LINKS, NEIGHBOURS, type MapLayout } from "./layout";
 
 /** Below this zoom, names are too small to read, so only the important ones are shown. */
-const READABLE = 0.62;
+const READABLE = 0.6;
 const FLY_MS = 900;
 const NOTHING: readonly string[] = [];
 

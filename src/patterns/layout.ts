@@ -207,6 +207,27 @@ function foldLongRows(pos: Map<string, Pos>, sizes: Map<string, { w: number; h: 
   }
 }
 
+/** Dagre leaves no room for the title of a group. A box from outside that covers it moves up, if there is space. */
+function clearGroupTitles(steps: SimStep[], pos: Map<string, Pos>, sizes: Map<string, Size>) {
+  const groups = new Map(
+    fitGroups(steps.map((step) => ({ ...step, nodes: step.nodes.map((n) => ({ ...n, ...pos.get(n.id) })) }))).flatMap((step) =>
+      step.nodes.flatMap((n) => (n.data.kind === "group" ? [[n.id, { x: n.x, y: n.y, members: n.data.members, ...estimateSize(n) }] as const] : [])),
+    ),
+  );
+  const isInside = (id: string, group: string): boolean => (groups.get(group)?.members ?? []).some((m) => m === id || isInside(id, m));
+  const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const [groupId, group] of groups) {
+    for (const [id, p] of pos) {
+      const box = { x: p.x, y: p.y, ...sizes.get(id)! };
+      if (isInside(id, groupId) || p.cy > group.y || !meets(box, group)) continue;
+      const up = Math.round(box.y + box.h - group.y + 14);
+      const moved = { ...box, y: box.y - up };
+      if ([...pos].some(([other, o]) => other !== id && meets(moved, { x: o.x, y: o.y, ...sizes.get(other)! }))) continue;
+      pos.set(id, { ...p, y: p.y - up, cy: p.cy - up });
+    }
+  }
+}
+
 /**
  * Lays out every step with one dagre pass over the union of all nodes/edges,
  * so a node keeps the same spot for the whole run (no jumping between steps).
@@ -267,6 +288,7 @@ export function applyAutoLayout(steps: SimStep[], direction: LayoutDirection = "
     spreadColumns(pos, sizes);
     makeRoomForLabels(pos, sizes, new Map(steps.flatMap((s) => s.edges.map((e) => [e.id, e]))).values());
     foldLongRows(pos, sizes);
+    clearGroupTitles(steps, pos, sizes);
   }
 
   const handles = (source: string, target: string): { sh: Side; th: Side } => {

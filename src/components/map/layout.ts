@@ -4,12 +4,12 @@ import type { LessonInfo, PatternId } from "../../patterns/types";
 import { CATEGORY_META } from "../../lib/theme";
 
 /** The levels of the map, from the thing people use down to the machines under it. */
-export const LEVELS = ["Whole systems", "Building blocks", "Code", "Machines"] as const;
+export const LEVELS = ["Whole systems", "AI systems", "Building blocks", "Code", "Machines"] as const;
 
 const levelOf = ({ category }: LessonInfo) => {
   if (category === "caseStudies") return 0;
-  if (category === "distributed") return 1;
-  return { hld: 1, lld: 2, infra: 3 }[CATEGORY_META[category].track];
+  if (category === "distributed") return 2;
+  return { ai: 1, hld: 2, lld: 3, infra: 4 }[CATEGORY_META[category].track];
 };
 
 /** Every pair of related lessons, once. */
@@ -22,7 +22,7 @@ export const NEIGHBOURS: Record<PatternId, ReadonlySet<PatternId>> = Object.from
 ) as Record<PatternId, Set<PatternId>>;
 
 /** Room for one star and its name. */
-export const CELL = { w: 146, h: 92 };
+export const CELL = { w: 146, h: 104 };
 const LEVEL_GAP = 54;
 
 export interface MapLayout {
@@ -61,7 +61,7 @@ export function layoutMap(columns: number): MapLayout {
       for (let i = 0; i < count; i++) {
         const n = slots.length;
         const free = Math.min(step - CELL.w, 40);
-        slots.push({ x: width / 2 + shift + (i - (count - 1) / 2) * (count === columns ? CELL.w : step) + nudge(n, count === columns ? 0 : free), y: y + (row + 0.5) * CELL.h + nudge(n + 99, 22) });
+        slots.push({ x: width / 2 + shift + (i - (count - 1) / 2) * (count === columns ? CELL.w : step) + nudge(n, count === columns ? 0 : free), y: y + (row + 0.5) * CELL.h + nudge(n + 99, 16) });
       }
     }
     ids.push(...lessons.map((l) => l.id));

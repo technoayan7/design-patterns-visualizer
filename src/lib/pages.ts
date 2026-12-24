@@ -21,8 +21,8 @@ export const VIEW_INFO: Record<View, PageInfo> = {
   home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
   foodOrder: info(foodOrderUrl(), "What happens when you order food", "Follow one food order from your phone to the kitchen and back. An animated journey through a gateway, copies of a service, a database and a queue, in simple words."),
   zoom: info(zoomUrl(), "Zoom into a payment system", "Fly from a whole payment system into one service, then into the design pattern inside it, and down to the code. Animated, in simple words."),
-  map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design and Kubernetes fit together. Lessons light up as you learn them."),
-  roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, mid-level, senior and staff interviews, and for Docker and Kubernetes. Each one lists what to learn, in order."),
+  map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design, AI and the cloud fit together. Lessons light up as you learn them."),
+  roadmap: info(roadmapUrl(), "Roadmap", "Learning paths for your first job, for mid-level, senior and staff interviews, for Kubernetes and the cloud, and for AI. Each one lists what to learn, in order."),
   practice: info(practiceUrl(), "Interview practice", "Software design interview questions with short answers, for beginners, experienced engineers and senior or staff engineers. Missed questions come back later."),
   mock: info(mockUrl(), "Mock interview", "Practise a system design or low-level design interview: one question, 45 minutes and six timed parts. Then compare your notes with a worked answer."),
   draw: info(drawUrl(), "Draw it, then defend it", "Draw a system from memory. Then watch it run, see it break, and answer the question every interviewer asks: what happens now?"),
@@ -35,7 +35,8 @@ const fullName = ({ name, category }: LessonInfo) => (PATTERN_GROUPS.includes(ca
 const KIND = {
   lld: "An animated software design lesson, with runnable code in five languages and interview questions.",
   hld: "An animated system design lesson, with failures you can cause, runnable code and interview questions.",
-  infra: "An animated Docker and Kubernetes lesson, with real config files and interview questions.",
+  ai: "An animated lesson on AI systems in simple words, with runnable code and interview questions.",
+  infra: "An animated infrastructure lesson, with real config files and interview questions.",
 } as const;
 
 export const lessonTitle = (lesson: LessonInfo) => `${fullName(lesson)} · ${SITE_NAME}`;

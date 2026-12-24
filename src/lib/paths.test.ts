@@ -15,10 +15,10 @@ describe("learning paths", () => {
   });
 
   it("offers the next unfinished lesson, and starts over for skipped ones", () => {
-    const infra = getPath("infra"); // containerVsVm, dockerLayers, k8sBasics, …, monitoring
+    const infra = getPath("infra"); // containerVsVm, dockerLayers, ecr, k8sBasics, loadBalancer, …, monitoring
     expect(nextLesson(infra, new Set())).toBe("containerVsVm");
-    expect(nextLesson(infra, new Set(["dockerLayers", "k8sBasics"]), "dockerLayers")).toBe("loadBalancer");
-    expect(nextLesson(infra, new Set(["dockerLayers"]), "monitoring")).toBe("containerVsVm");
+    expect(nextLesson(infra, new Set(["dockerLayers", "ecr", "k8sBasics"]), "dockerLayers")).toBe("loadBalancer");
+    expect(nextLesson(infra, new Set(["dockerLayers"]), "liveService")).toBe("containerVsVm");
     expect(nextLesson(infra, new Set(["containerVsVm"]), "observer")).toBe("dockerLayers"); // not in this path
     expect(nextLesson(infra, new Set(lessonsOf(infra)))).toBeNull();
   });
@@ -42,6 +42,11 @@ describe("search", () => {
     ["redis cache", "cacheAside"],
     ["uber", "rideSharing"],
     ["k8s", "k8sBasics"],
+    ["race condition", "raceCondition"],
+    ["cname", "dns"],
+    ["argocd", "argoCd"],
+    ["chatgpt", "aiChat"],
+    ["hashicorp vault", "vault"],
     ["  Factory ", "factory"],
   ])("%s finds %s", (query, id) => expect(first(query)).toBe(id));
 

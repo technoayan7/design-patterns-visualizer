@@ -15,7 +15,7 @@ const wanted = process.argv.slice(2);
 const unknown = wanted.filter((id) => !LESSONS.some((l) => l.id === id));
 if (unknown.length > 0) throw new Error(`No such lesson: ${unknown.join(", ")}`);
 
-const TRACKS = { lld: "Software design", hld: "System design", infra: "Docker and Kubernetes" };
+const TRACKS = { lld: "Software design", hld: "System design", ai: "AI systems", infra: "Infrastructure" };
 const cards = LESSONS.filter((l) => wanted.length === 0 || wanted.includes(l.id)).map((l) => ({
   file: `public/og/${slugOf(l.id)}.jpg`,
   lesson: l.id,
@@ -25,7 +25,7 @@ const cards = LESSONS.filter((l) => wanted.length === 0 || wanted.includes(l.id)
   label: `${TRACKS[CATEGORY_META[l.category].track]} · ${CATEGORY_META[l.category].label}`,
 }));
 // The picture of the site itself, for every page that isn't a lesson.
-if (wanted.length === 0) cards.push({ file: "public/og.jpg", lesson: "urlShortener", title: "Watch software design work", text: "Animated lessons on design patterns, system design and Kubernetes", color: "#22d3ee", label: "Free and open source" });
+if (wanted.length === 0) cards.push({ file: "public/og.jpg", lesson: "urlShortener", title: "Watch software design work", text: "Animated lessons on design patterns, system design, AI and Kubernetes", color: "#22d3ee", label: "Free and open source" });
 
 /** Runs in the page: hides the controls, so only the diagram is left, and puts the name above it, or beside a tall one. */
 function dressUp({ title, text, color, label, site }) {

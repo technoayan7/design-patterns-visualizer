@@ -67,11 +67,24 @@ const SQL_KEYWORDS = [
   "PRIMARY", "KEY", "UNIQUE", "BEGIN", "COMMIT", "ROLLBACK", "AND", "OR", "NOT", "NULL", "ON", "CONFLICT", "DO", "NOTHING",
 ];
 
+const HCL_KEYWORDS = ["terraform", "provider", "resource", "data", "module", "variable", "output", "locals", "backend", "required_providers", "for_each", "count", "depends_on", "lifecycle", "true", "false"];
+
+const PROMQL_KEYWORDS = ["sum", "avg", "max", "min", "count", "topk", "by", "without", "on", "and", "or", "unless", "offset", "bool"];
+
+const GRAPHQL_KEYWORDS = ["query", "mutation", "subscription", "type", "input", "enum", "interface", "fragment", "on", "schema", "true", "false", "null"];
+
+/** The parts of a conversation with a model. */
+const PROMPT_KEYWORDS = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "DOCUMENT", "EXAMPLE"];
+
 const KEYWORDS: Record<Lang, Set<string>> = {
   dockerfile: new Set(DOCKERFILE_KEYWORDS),
   yaml: new Set(YAML_KEYWORDS),
   shell: new Set(SHELL_KEYWORDS),
   sql: new Set(SQL_KEYWORDS),
+  hcl: new Set(HCL_KEYWORDS),
+  promql: new Set(PROMQL_KEYWORDS),
+  graphql: new Set(GRAPHQL_KEYWORDS),
+  prompt: new Set(PROMPT_KEYWORDS),
   nginx: new Set(NGINX_KEYWORDS),
   redis: new Set(REDIS_KEYWORDS),
   kafka: new Set(KAFKA_KEYWORDS),

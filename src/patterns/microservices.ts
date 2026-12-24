@@ -15,7 +15,7 @@ function build(config: PatternConfig): SimStep[] {
   const s = new Scene();
 
   s.infra("users", 0, 0, { caption: "clients", title: "Shoppers", icon: "users", props: [{ key: "browsing", value: "yes", tone: "success" }] });
-  s.infra("gw", 0, 0, { caption: "api gateway", title: "Gateway", icon: "split", props: [{ key: "routes", value: "/catalog · /cart · /payments" }] });
+  s.infra("gw", 0, 0, { caption: "API gateway", title: "Gateway", icon: "split", props: [{ key: "routes", value: "/catalog · /cart · /payments" }] });
   s.edge("users-gw", "users", "gw", { label: "shop.example.com" });
   for (const id of SERVICES) {
     s.infra(id, 0, 0, {

@@ -20,6 +20,10 @@ const TABS: Array<{ id: Lang; label: string; file: string }> = [
   { id: "yaml", label: "YAML", file: ".yaml" },
   { id: "shell", label: "Shell", file: ".sh" },
   { id: "sql", label: "SQL", file: ".sql" },
+  { id: "hcl", label: "Terraform", file: ".tf" },
+  { id: "promql", label: "PromQL", file: ".promql" },
+  { id: "graphql", label: "GraphQL", file: ".graphql" },
+  { id: "prompt", label: "Prompt", file: ".txt" },
 ];
 const EMPTY: ParsedCode = { lines: [], tags: {} };
 
