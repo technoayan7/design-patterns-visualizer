@@ -89,11 +89,14 @@ func main() {
 FROM python:3.12-slim «from»
 WORKDIR /app
 
-COPY requirements.txt .             # changes rarely «deps-copy»
+# The list of libraries changes rarely
+COPY requirements.txt . «deps-copy»
 RUN pip install --no-cache-dir -r requirements.txt «deps»
 
-COPY . .                            # changes on every commit «code»
-CMD ["python", "app.py"]            # what the container runs «run»
+# Your code changes on every commit
+COPY . . «code»
+# What the container runs
+CMD ["python", "app.py"] «run»
 
 # .dockerignore (next to the Dockerfile):
 #   .git
@@ -181,8 +184,10 @@ func main() {
 FROM python:3.12-slim
 WORKDIR /app
 
-COPY . .                            # any code change busts the cache here… «copy-all»
-RUN pip install -r requirements.txt # …so this reruns on every build «install»
+# Any code change makes the cache useless from here on …
+COPY . . «copy-all»
+# … so all libraries are installed again in every build
+RUN pip install -r requirements.txt «install»
 
 CMD ["python", "app.py"]
 `,

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { Check, Search } from "lucide-react";
 import { useProgress } from "../../lib/progress";
-import { searchLessons } from "../../lib/search";
-import { lessonUrl } from "../../lib/site";
+import { searchLessons, searchTopics } from "../../lib/search";
+import { courseUrl, lessonUrl } from "../../lib/site";
 import { CATEGORY_META } from "../../lib/theme";
 import type { PatternId } from "../../patterns/types";
 
@@ -22,6 +22,7 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
   const [query, setQuery] = useState("");
   const { done } = useProgress();
   const results = searchLessons(query);
+  const topics = searchTopics(query);
 
   const open = () => {
     setQuery("");
@@ -118,7 +119,7 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
           </button>
         </div>
 
-        <ul aria-label="Lessons found" className="scroll-thin max-h-[50vh] overflow-y-auto empty:hidden">
+        <ul aria-label="Lessons and topics found" className="scroll-thin max-h-[50vh] overflow-y-auto empty:hidden">
           {results.map((l) => (
             <li key={l.id}>
               <a
@@ -136,6 +137,16 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
               </a>
             </li>
           ))}
+          {topics.length > 0 && <li className="px-4 pb-1 pt-3 text-[12.5px] font-medium text-zinc-500">Short topics</li>}
+          {topics.map(({ course, topic }) => (
+            <li key={`${course.id}/${topic.id}`}>
+              <a href={courseUrl(course.id, topic.id)} data-result onClick={() => dialog.current?.close()} className="flex items-center gap-3 px-4 py-2 -outline-offset-2 hover:bg-zinc-800 focus-visible:bg-zinc-800">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: course.color }} aria-hidden />
+                <span className="min-w-0 flex-1 text-[14.5px] text-zinc-200">{topic.name}</span>
+                <span className="shrink-0 text-[13px] text-zinc-400">{course.name}</span>
+              </a>
+            </li>
+          ))}
         </ul>
         <div aria-live="polite" className="px-4 py-3 text-[13.5px] text-zinc-400 empty:hidden">
           {query.trim() === "" ? (
@@ -147,8 +158,8 @@ export function SearchButton({ onSelect, look = "icon", className = "" }: Props)
                 </button>
               ))}
             </span>
-          ) : results.length === 0 ? (
-            `No lesson matches "${query.trim()}". Try one shorter word.`
+          ) : results.length + topics.length === 0 ? (
+            `Nothing matches "${query.trim()}". Try one shorter word.`
           ) : null}
         </div>
       </dialog>

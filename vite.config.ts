@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { ALL_PAGES, VIEW_INFO, lessonPage, pageAt, type PageInfo } from "./src/lib/pages.ts";
+import { ALL_PAGES, VIEW_INFO, coursePage, lessonPage, pageAt, type PageInfo } from "./src/lib/pages.ts";
 import { SITE_NAME } from "./src/lib/site.ts";
 
 /** The site's address, without a slash at the end. Vercel provides it at build time; elsewhere, set SITE_URL. */
@@ -50,7 +50,8 @@ function staticPages(): Plugin {
     transformIndexHtml: (html, { server, originalUrl }) => {
       if (!server) return html;
       const page = pageAt((originalUrl ?? "/").split(/[?#]/)[0]);
-      return html.replace(HEAD, () => headOf(page && ("lesson" in page ? lessonPage(page.lesson) : VIEW_INFO[page.view])));
+      const info = page && ("lesson" in page ? lessonPage(page.lesson) : "course" in page ? coursePage(page.course) : VIEW_INFO[page.view]);
+      return html.replace(HEAD, () => headOf(info));
     },
     writeBundle() {
       const html = readFileSync(join(outDir, "index.html"), "utf8");

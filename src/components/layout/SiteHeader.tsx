@@ -1,18 +1,20 @@
-import { Map as MapIcon, MessageSquareQuote, Orbit, Workflow } from "lucide-react";
+import { BookOpen, Map as MapIcon, MessageSquareQuote, Orbit, Workflow } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { SITE_NAME, mapUrl, practiceUrl, roadmapUrl } from "../../lib/site";
+import { SITE_NAME, coursesUrl, mapUrl, practiceUrl, roadmapUrl } from "../../lib/site";
 import { useTheme } from "../../lib/themeMode";
 import { SearchButton } from "./SearchButton";
 import { ThemePicker } from "./ThemePicker";
 
 const LINKS = [
-  { view: "map", label: "Map", href: mapUrl(), icon: Orbit },
+  { view: "courses", label: "Courses", href: coursesUrl(), icon: BookOpen },
+  // Four links don't fit on a phone. The home page has a big picture of the map.
+  { view: "map", label: "Map", href: mapUrl(), icon: Orbit, wide: true },
   { view: "roadmap", label: "Roadmap", href: roadmapUrl(), icon: MapIcon },
   { view: "practice", label: "Practice", href: practiceUrl(), icon: MessageSquareQuote },
 ] as const;
 
 /** Top of every page that isn't a lesson. */
-export function SiteHeader({ view, full }: { view?: "map" | "roadmap" | "practice"; /** For pages that use the whole width. */ full?: boolean }) {
+export function SiteHeader({ view, full }: { view?: "courses" | "map" | "roadmap" | "practice"; /** For pages that use the whole width. */ full?: boolean }) {
   const { theme, pick } = useTheme();
   const phone = useMediaQuery("(max-width: 639px)");
   return (
@@ -22,12 +24,12 @@ export function SiteHeader({ view, full }: { view?: "map" | "roadmap" | "practic
         <span className="text-[15px] font-semibold text-zinc-50 max-md:hidden">{SITE_NAME}</span>
       </a>
       <nav aria-label="Main" className="flex">
-        {LINKS.map(({ view: id, label, href, icon: Icon }) => (
+        {LINKS.map(({ view: id, label, href, icon: Icon, ...link }) => (
           <a
             key={id}
             href={href}
             aria-current={view === id ? "page" : undefined}
-            className={`flex items-center gap-1.5 rounded-lg px-2 py-2 text-[14px] sm:px-3 ${view === id ? "font-semibold text-zinc-50" : "text-zinc-300 hover:text-zinc-50"}`}
+            className={`flex items-center gap-1.5 rounded-lg px-2 py-2 text-[14px] max-[374px]:px-1.5 sm:px-3 ${"wide" in link ? "max-sm:hidden" : ""} ${view === id ? "font-semibold text-zinc-50" : "text-zinc-300 hover:text-zinc-50"}`}
           >
             <Icon size={15} aria-hidden className="max-sm:hidden" />
             {label}

@@ -55,6 +55,10 @@ Every lesson has an interview card with questions for beginners, experienced eng
 
 Each pattern tells an everyday story — coffee add-ons for Decorator, a travel plug for Adapter, a vending machine for State, a YouTube channel for Observer, redialling a busy friend for Retry — with trigger chips that change the run. Every listing is a short (≈20–35 line), complete program with a tiny `main` that compiles and runs with only the standard library.
 
+### Courses
+
+`/courses` has ten short courses for the first weeks at work, 183 topics in all: Go, Java and Spring Boot, Kafka, Prometheus, Grafana, AWS, MySQL, Redis, Docker and Kubernetes. A topic has two to five points and, where it helps, the part people mix up, a small table, a question with its answer, one code example and a small animated diagram. Topics link to the full lessons.
+
 ## Features
 
 - **A camera that follows the story**: when a diagram is too big to read whole, each step zooms in on the boxes it is about (`src/lib/camera.ts`). **Whole diagram** in the player zooms back out. Phones lay diagrams out top to bottom.
@@ -119,6 +123,8 @@ After you click in the notes or the code, `↑` / `↓` scroll that text instead
 src/
   patterns/            one file per pattern (each loads when it is opened), catalog of all lessons, Scene builder, types, dagre auto-layout, validator, coupling metrics
   patterns/snippets/   code listings per pattern (lazy-loaded chunks)
+  courses/             the list of all courses and topics, their texts (one download per course), and a short way to write small diagrams
+  components/courses/  the course pages and their diagram player
   components/flow/     React Flow stage, UML / infra / group / payload nodes, packet edge, dock, chips
   components/night/    what every diagram shares: the night window, star dust, the light with a tail, the working icon
   components/inspector code panel, tokenizer, narrative & heap card
@@ -135,7 +141,7 @@ src/
 scripts/check-pattern.mjs
 ```
 
-Want to add a lesson? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to add a lesson or a course topic? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### How a pattern is defined
 

@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import { ErrorBoundary, NotFoundPage } from "./components/ErrorPage";
 import { Home } from "./components/home/Home";
+import { loadCourse } from "./courses";
+import type { CourseInfo } from "./courses/types";
 import { movedTo, pageAt, type View } from "./lib/pages";
 import { loadLesson } from "./patterns";
 import type { PatternId } from "./patterns/catalog";
@@ -15,8 +17,15 @@ const lessonPage = (id: PatternId) =>
     return { default: () => <App initialLesson={lesson} /> };
   });
 
+const coursePage = (course: CourseInfo) =>
+  lazy(async () => {
+    const [{ CoursePage }, content] = await Promise.all([import("./components/courses/CoursePage"), loadCourse(course.id)]);
+    return { default: () => <CoursePage course={course} content={content} /> };
+  });
+
 const PAGES: Record<View, ComponentType> = {
   home: Home,
+  courses: lazy(() => import("./components/courses/Courses")),
   foodOrder: lazy(() => import("./components/journey/FoodOrder")),
   zoom: lazy(() => import("./components/zoom/Zoom")),
   map: lazy(() => import("./components/map/LessonMap")),
@@ -29,7 +38,7 @@ const PAGES: Record<View, ComponentType> = {
 const moved = movedTo(window.location.search, window.location.hash);
 if (moved) window.history.replaceState(null, "", moved);
 const page = pageAt(window.location.pathname);
-const Page = !page ? NotFoundPage : "lesson" in page ? lessonPage(page.lesson) : PAGES[page.view];
+const Page = !page ? NotFoundPage : "lesson" in page ? lessonPage(page.lesson) : "course" in page ? coursePage(page.course) : PAGES[page.view];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
