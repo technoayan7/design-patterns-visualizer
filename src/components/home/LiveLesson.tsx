@@ -1,72 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ReactFlow, ReactFlowProvider, useNodesState, useReactFlow } from "@xyflow/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Pause, Play, RotateCcw, Zap } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { lessonUrl } from "../../lib/site";
 import { ANTI_COLOR, CATEGORY_META, ink, toneColor, withAlpha } from "../../lib/theme";
 import { buildSteps } from "../../patterns";
-import type { PatternDefinition, SimStep } from "../../patterns/types";
-import { Stars } from "../night/Stars";
-import { StageContext, toFlow, type FlowNode } from "../flow/flowTypes";
-import { edgeTypes, nodeTypes } from "../flow/nodeTypes";
+import type { PatternDefinition } from "../../patterns/types";
+import { SmallDiagram } from "../flow/SmallDiagram";
+import { StageContext } from "../flow/flowTypes";
 import { rich } from "../inspector/rich";
 import { DEMO_GAP, twoColumns } from "./demo";
 
 /** The messages of a step are sent once per beat. A step lasts two beats: enough to read two short sentences. */
 const BEAT_MS = 2900;
 const BEATS = 2;
-const FIT = { padding: { x: "20px", y: "26px" }, maxZoom: 1.1 } as const;
-
-/** Only a picture: it never catches the wheel or a finger, so the page scrolls as usual. */
-function Diagram({ step, beat, accent, alarm }: { step: SimStep; beat: number; accent: string; alarm: boolean }) {
-  const flow = useMemo(() => toFlow(step, `${step.title}:${beat}`, accent), [step, beat, accent]);
-  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(flow.nodes);
-  const { fitView } = useReactFlow();
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Keep the measured sizes, so the lines don't disappear between steps.
-    setNodes((prev) => flow.nodes.map((n) => ({ ...n, measured: prev.find((p) => p.id === n.id)?.measured }) as FlowNode));
-  }, [flow.nodes, setNodes]);
-
-  useEffect(() => {
-    const observer = new ResizeObserver(() => void fitView(FIT));
-    if (box.current) observer.observe(box.current);
-    return () => observer.disconnect();
-  }, [fitView]);
-
-  return (
-    <ReactFlow
-      ref={box}
-      nodes={nodes}
-      edges={flow.edges}
-      nodeTypes={nodeTypes}
-      edgeTypes={edgeTypes}
-      onNodesChange={onNodesChange}
-      fitView
-      fitViewOptions={FIT}
-      minZoom={0.1}
-      nodesDraggable={false}
-      nodesConnectable={false}
-      nodesFocusable={false}
-      edgesFocusable={false}
-      elementsSelectable={false}
-      panOnDrag={false}
-      zoomOnScroll={false}
-      zoomOnPinch={false}
-      zoomOnDoubleClick={false}
-      preventScrolling={false}
-      disableKeyboardA11y
-      forceColorMode="dark"
-      attributionPosition="bottom-left"
-      className="pointer-events-none !bg-transparent [&_.react-flow__attribution]:pointer-events-auto"
-      aria-label="Load Balancer diagram"
-    >
-      <Stars lit={step.active} color={alarm ? ANTI_COLOR : accent} />
-    </ReactFlow>
-  );
-}
 
 /** The Load Balancer lesson, playing by itself. The button crashes a server, and the balancer sends traffic around it. */
 export function LiveLesson({ lesson }: { lesson: PatternDefinition }) {
@@ -116,7 +64,7 @@ export function LiveLesson({ lesson }: { lesson: PatternDefinition }) {
       <div className="relative min-h-0 flex-1">
         <StageContext.Provider value={{ accent, speed: 1, anti: false }}>
           <ReactFlowProvider key={String(phone)}>
-            <Diagram step={step} beat={beat} accent={accent} alarm={alarm} />
+            <SmallDiagram step={step} beat={beat} accent={accent} glow={alarm ? ANTI_COLOR : accent} label="Load Balancer diagram" />
           </ReactFlowProvider>
         </StageContext.Provider>
       </div>

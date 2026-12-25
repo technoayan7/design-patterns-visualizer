@@ -103,7 +103,7 @@ test("search inside a lesson doesn't trigger the lesson's own keys", async ({ pa
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("star qaf zz"); // s, t, a, r, q and f are shortcuts
-  await expect(search(page).getByText(/No lesson matches/)).toBeVisible();
+  await expect(search(page).getByText(/Nothing matches/)).toBeVisible();
   await search(page).getByRole("textbox").fill("cache");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
@@ -133,7 +133,7 @@ test("practice: shows the answer when asked, and counts what you knew", async ({
   await expect(page.getByText(/answered/)).toHaveCount(0);
 });
 
-for (const url of ["/", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/zoom", "/map", "/map?at=saga"]) {
+for (const url of ["/", "/roadmap?path=all", "/practice", "/mock-interview", "/draw?lesson=paymentSystem", "/journeys/food-order", "/zoom", "/map", "/map?at=saga", "/courses", "/courses/redis"]) {
   test(`fits on a small phone: ${url}`, async ({ page }) => {
     await page.setViewportSize({ width: 340, height: 700 });
     await page.goto(url);

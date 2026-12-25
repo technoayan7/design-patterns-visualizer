@@ -7,6 +7,7 @@ import { CATEGORY_META, TRACK_META, withAlpha } from "../../lib/theme";
 import { loadLesson } from "../../patterns";
 import { CATEGORIES, LESSONS, lessonInfo } from "../../patterns/catalog";
 import { TRACKS, type LessonInfo, type PatternId, type Track } from "../../patterns/types";
+import { CourseCards } from "../courses/CourseCards";
 import { MiniPreview } from "../layout/MiniPreview";
 import { SiteHeader } from "../layout/SiteHeader";
 import { PRIMARY, SECONDARY } from "../layout/buttons";
@@ -194,6 +195,14 @@ export function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="courses" className="border-t border-zinc-800 py-12">
+          <h2 id="courses" className={SECTION_TITLE}>
+            Learn a tool, one short topic at a time
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-zinc-400">For your first weeks at work: the main points, the part people mix up, and a small diagram where it helps.</p>
+          <CourseCards />
         </section>
 
         <section aria-labelledby="start-with" className="border-t border-zinc-800 py-12">

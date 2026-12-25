@@ -1,6 +1,8 @@
+import { COURSES, courseInfo, topicsOf } from "../courses/catalog.ts";
+import type { CourseInfo } from "../courses/types.ts";
 import { LESSONS, isPatternId, lessonInfo } from "../patterns/catalog.ts";
 import type { LessonInfo, PatternId } from "../patterns/types.ts";
-import { SITE_DESCRIPTION, SITE_NAME, drawUrl, foodOrderUrl, idOf, lessonUrl, mapUrl, mockUrl, practiceUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
+import { SITE_DESCRIPTION, SITE_NAME, courseUrl, coursesUrl, drawUrl, foodOrderUrl, idOf, lessonUrl, mapUrl, mockUrl, practiceUrl, roadmapUrl, slugOf, zoomUrl } from "./site.ts";
 import { CATEGORY_META } from "./theme.ts";
 
 /** What search engines and link previews show for a page. */
@@ -12,13 +14,14 @@ export interface PageInfo {
   image: string;
 }
 
-export const VIEWS = ["home", "foodOrder", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
+export const VIEWS = ["home", "courses", "foodOrder", "zoom", "map", "roadmap", "practice", "mock", "draw"] as const;
 export type View = (typeof VIEWS)[number];
 
 const info = (path: string, title: string, description: string): PageInfo => ({ path, title: `${title} · ${SITE_NAME}`, description, image: "/og.jpg" });
 
 export const VIEW_INFO: Record<View, PageInfo> = {
   home: { path: "/", title: `${SITE_NAME}: animated design patterns and system design`, description: SITE_DESCRIPTION, image: "/og.jpg" },
+  courses: info(coursesUrl(), "Courses", "Ten short courses on the tools you use at work: Go, Java and Spring Boot, Kafka, MySQL, Redis, Docker, Kubernetes, AWS, Prometheus and Grafana. In simple words."),
   foodOrder: info(foodOrderUrl(), "What happens when you order food", "Follow one food order from your phone to the kitchen and back. An animated journey through a gateway, copies of a service, a database and a queue, in simple words."),
   zoom: info(zoomUrl(), "Zoom into a payment system", "Fly from a whole payment system into one service, then into the design pattern inside it, and down to the code. Animated, in simple words."),
   map: info(mapUrl(), "Map of software design", "All lessons as one living map: see how design patterns, system design, AI and the cloud fit together. Lessons light up as you learn them."),
@@ -51,13 +54,18 @@ export function lessonPage(id: PatternId): PageInfo {
   };
 }
 
-export const ALL_PAGES: PageInfo[] = [...VIEWS.map((v) => VIEW_INFO[v]), ...LESSONS.map((l) => lessonPage(l.id))];
+export const coursePage = (course: CourseInfo): PageInfo =>
+  info(courseUrl(course.id), `${course.name} course`, `${course.tagline}. ${topicsOf(course).length} short topics with small animated diagrams, in simple words.`);
+
+export const ALL_PAGES: PageInfo[] = [...VIEWS.map((v) => VIEW_INFO[v]), ...COURSES.map(coursePage), ...LESSONS.map((l) => lessonPage(l.id))];
 
 /** Which page an address belongs to, or `null` when there is no such page. */
-export function pageAt(pathname: string): { lesson: PatternId } | { view: View } | null {
+export function pageAt(pathname: string): { lesson: PatternId } | { course: CourseInfo } | { view: View } | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   const view = VIEWS.find((v) => VIEW_INFO[v].path === path);
   if (view) return { view };
+  const course = path.startsWith("/courses/") && courseInfo(path.slice("/courses/".length));
+  if (course) return { course };
   const id = idOf(path.replace(/^\/lessons\//, ""));
   return path.startsWith("/lessons/") && isPatternId(id) ? { lesson: id } : null;
 }

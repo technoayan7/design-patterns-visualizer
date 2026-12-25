@@ -1,3 +1,5 @@
+import { COURSES } from "../courses/catalog";
+import type { CourseInfo, TopicInfo } from "../courses/types";
 import { CATEGORY_META } from "./theme";
 import { LESSONS } from "../patterns/catalog";
 import type { LessonInfo } from "../patterns/types";
@@ -20,12 +22,22 @@ function rank(places: string[][], term: string): number {
   return best;
 }
 
-/** Lessons that match every word of the query, best first. Equal matches keep the menu order. */
-export function searchLessons(query: string): LessonInfo[] {
+/** Everything that matches every word of the query, best first. Equal matches keep their order. */
+function find<T extends { places: string[][] }>(index: T[], query: string): T[] {
   const terms = words(query);
   if (terms.length === 0) return [];
-  return INDEX.map(({ lesson, places }) => ({ lesson, score: terms.reduce((sum, term) => sum + rank(places, term), 0) }))
+  return index
+    .map((entry) => ({ entry, score: terms.reduce((sum, term) => sum + rank(entry.places, term), 0) }))
     .filter((hit) => hit.score < Infinity)
     .sort((a, b) => a.score - b.score)
-    .map((hit) => hit.lesson);
+    .map((hit) => hit.entry);
 }
+
+export const searchLessons = (query: string): LessonInfo[] => find(INDEX, query).map((hit) => hit.lesson);
+
+const TOPICS = COURSES.flatMap((course) =>
+  course.sections.flatMap((section) => section.topics.map((topic) => ({ course, topic, places: [words(topic.name), words(topic.words ?? ""), words(`${course.name} ${section.name}`)] }))),
+);
+
+/** Topics of all courses. "redis cluster" finds the topic Cluster in the Redis course. */
+export const searchTopics = (query: string): Array<{ course: CourseInfo; topic: TopicInfo }> => find(TOPICS, query);

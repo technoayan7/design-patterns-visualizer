@@ -61,6 +61,22 @@ Use short sentences and everyday words, at every level. If you need a hard word,
 - LLD lessons need Java, C++, Go, Python and Rust. HLD, AI and Infra lessons need at least two of those, and can add a tab such as Redis, SQL, YAML or Terraform.
 - Mark the line each step runs with a trailing `«tag»`, using the same tags in every language. The markers are removed before the code is shown.
 
+## Add to a course
+
+A course (`/courses/<id>`) is a list of short topics. `src/courses/catalog.ts` holds the names, and `src/courses/content/<id>.ts` holds the texts. `content/redis.ts` is a good example of all of this.
+
+- **Points first.** Two to five, each one or two short sentences. Everyday words, and explain a technical word the first time you use it. No idioms.
+- **Add only what helps.** Most topics need one or two of these, not all:
+  - `mixup`: what people really get wrong. Start with the wrong idea in bold, then say what is true.
+  - `compare`: a small table, when two or more things look alike.
+  - `ask`: a question an interviewer or a colleague would ask, with an answer of two to five sentences. Don't repeat the points.
+  - `code`: one example in one language, at most about 20 lines. Leave it out when the topic isn't about code.
+  - `diagram`: when something moves, waits, breaks or is hard to picture. Not for lists or settings.
+- **Diagrams** use `sketch()`: `box(id, title, caption, icon, rows)`, `line(from, to, label?)`, then `show(title, text, { send, lit })` for each step. Two to four steps, two to six boxes, at most about 20 characters per label and 24 per row. Change a row with `prop(id, key, value, tone)` *before* the `show` where it happened. Messages in `send` wait for the one that caused them. Tell a small story: normal, then trouble, then the fix.
+- **Be right.** Check versions, defaults and commands in the official documents. Say so when something changed, because readers will find old advice elsewhere.
+
+`npx vitest run src/courses` checks the lengths, the lines and the names.
+
 ## Check your work
 
 ```bash
