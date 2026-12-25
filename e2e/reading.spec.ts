@@ -174,11 +174,11 @@ test("far-apart calls are shown whole before the camera zooms in", async ({ page
   await expect(feeds).not.toBeInViewport({ ratio: 0.95 }); // then it zooms in on the receiver
 });
 
-test("accent text is readable in the light theme, in every category", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  const onePerCategory = Object.keys(CATEGORY_META).map((c) => LESSONS.find((l) => l.category === c)!.id);
-  for (const id of onePerCategory) {
-    await openLesson(page, lessonUrl(id));
+// One test per category: together they take longer than one test may, on a slow machine.
+for (const [category, { label: name }] of Object.entries(CATEGORY_META)) {
+  test(`accent text is readable in the light theme: ${name}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await openLesson(page, lessonUrl(LESSONS.find((l) => l.category === category)!.id));
     const label = page.getByText(/^Why it (helps|matters) ·/);
     await expect(label).toBeVisible();
     const contrast = await label.evaluate((el) => {
@@ -198,9 +198,9 @@ test("accent text is readable in the light theme, in every category", async ({ p
       paint(getComputedStyle(el).color);
       return (back + 0.05) / (luminance() + 0.05);
     });
-    expect(contrast, id).toBeGreaterThan(4.5);
-  }
-});
+    expect(contrast).toBeGreaterThan(4.5);
+  });
+}
 
 test("a box changes when the light reaches it, not before", async ({ page }) => {
   await openLesson(page, "/lessons/load-balancer?step=3");

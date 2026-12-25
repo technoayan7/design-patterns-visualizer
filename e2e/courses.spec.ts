@@ -39,6 +39,7 @@ test("courses: search finds a topic and jumps to it", async ({ page }) => {
 
 for (const course of COURSES) {
   test(`courses: every topic of ${course.name} opens, fits and has no errors`, async ({ page }) => {
+    test.slow(); // up to 11 diagrams, each played to its end
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
